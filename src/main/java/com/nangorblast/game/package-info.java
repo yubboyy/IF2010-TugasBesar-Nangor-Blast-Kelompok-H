@@ -1,9 +1,8 @@
 /**
- * Inti permainan: game loop, game state, menu, pause, inisialisasi, restart, gerak player.
+ * Inti permainan: game loop & thread, gerak player, nyawa & respawn, menu, pause, restart, inisialisasi.
  *
- * PIC: Yubi (System Architect & Orchestrator).
- * Fitur: F00 (inisialisasi, restart), F01 (gerak & aksi player), F09 (game flow).
- * Catatan concurrency: tentukan di sini thread mana yang boleh mengubah state game,
- * dan bagaimana timer berhenti saat PAUSED.
+ * Person 1 - Yubi. Tugas: C-02, C-04, C-05, C-06, C-07, C-09 (lihat TODO.md).
+ * Spek: F00.2, F00.4, F01, F09.
+ * Koordinasi: Person 3 (cek WIN/LOSE C-08 dipanggil dari game loop), Person 4 (Ice Tile M-04).
  */
 package com.nangorblast.game;

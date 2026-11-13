@@ -1,9 +1,10 @@
 /**
- * Loader & validasi map, Block, dan mekanisme lingkungan White Glacier (Ice Tile).
+ * Format & loader map, validator map, Ice Tile, dan file konfigurasi.
  *
- * PIC: Nagita (Map, Environment & Presentation).
- * Fitur: F00.3 (validasi map), F04, F07.
+ * Person 4 - Nagita. Tugas: M-01 s.d. M-05 (lihat TODO.md).
+ * Spek: F00.3, F07, F07.3.4 (White Glacier).
  * File map: config/maps/white_glacier.txt
- * Koordinasi: Yubi (aturan gerak di Ice Tile), Almer (explosion vs block).
+ * Catatan: Block (F04) milik Person 2, bukan bagian dari package ini.
+ * Koordinasi: Person 1 (gerak player di Ice Tile), Person 2 (Block).
  */
 package com.nangorblast.map;
