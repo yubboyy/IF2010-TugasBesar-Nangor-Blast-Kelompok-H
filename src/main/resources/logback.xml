@@ -1,0 +1,18 @@
+<configuration>
+    <!--
+        Log ditulis ke FILE, bukan console.
+        Console dipakai Lanterna untuk menggambar layar game; println/log ke stdout akan merusak tampilan.
+        Pantau log saat main:  tail -f logs/nangor-blast.log
+    -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>logs/nangor-blast.log</file>
+        <append>false</append>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{30} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="DEBUG">
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>
