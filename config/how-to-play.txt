@@ -1,0 +1,20 @@
+; How to Play page for the main menu (F09.1.1, task M-06, owner: Nagita).
+; Lines starting with ';' are notes and are not shown. "## " starts a heading.
+; Max 76 characters per line and 20 lines, so it fits an 80 x 24 terminal (a test checks this).
+; Keys follow decision D-19; update this file if KeyBindings changes.
+## Goal
+Defeat all 5 Normal Enemies and Mantis, then reach the exit X within 300 s.
+## Controls
+W A S D  move        B  place bomb        Q  detonate your Remote Bombs
+N / E / R  choose a Normal, Pumped or Remote Bomb        P  pause
+## Bombs
+Normal: 3 s fuse.  Pumped: 4.5 s fuse, +2 range, 2 damage to Mantis.
+Remote: needs the Remote Detonator, explodes when you press Q.
+Your own blast hurts you too, so step out of its cross!
+## White Glacier
+Ice (I) is slippery: you keep sliding until normal ground or an obstacle.
+## Mantis
+Watch the ! tiles: an attack lands there 1 s later. Mantis can only be
+hurt for 4 s right after Scythe Swipe or Jump Slam (HUD: VULNERABLE).
+## Power-ups (sometimes inside D blocks)
++ more bombs   f longer blast   s faster   r Remote Detonator   h extra life
