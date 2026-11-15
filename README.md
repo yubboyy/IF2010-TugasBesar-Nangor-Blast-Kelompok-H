@@ -37,7 +37,7 @@ Pemain mengendalikan **Deeper** di kawasan **White Glacier**. Untuk menang, Deep
 | JDK | **21 atau lebih baru** | Cek dengan `java -version` |
 | Gradle | — | Tidak perlu dipasang. Repo sudah berisi Gradle Wrapper (`gradlew`) yang mengunduh Gradle 9.1 otomatis |
 | GNU Make | — | Opsional. Windows: tersedia di Git Bash / WSL; kalau tidak ada, pakai perintah Gradle langsung |
-| Terminal | — | Terminal Linux/macOS, atau PowerShell/cmd di Windows (lihat catatan di bagian Menjalankan Program). Jangan dijalankan dari panel output IDE |
+| Terminal | minimal 80 × 24 | Terminal Linux/macOS, atau PowerShell/cmd di Windows (lihat catatan di bagian Menjalankan Program). Jangan dijalankan dari panel output IDE |
 
 Saat build pertama, Gradle mengunduh library (Lanterna, SLF4J, Logback, JUnit), jadi butuh koneksi internet.
 
@@ -82,8 +82,9 @@ java -jar build/libs/nangor-blast.jar
 
 Catatan:
 
-- Jalankan dari **root repository**. Program direncanakan membaca map White Glacier dari folder `config/` (loader map belum selesai).
-- Di Windows, Lanterna dapat membuka jendela terminal sendiri jika dijalankan dari PowerShell/cmd. Terminal yang dipakai masih diuji (S-02).
+- **Kondisi saat ini:** `make run` baru menampilkan pesan bahwa program siap. Map, renderer, dan layar menu sudah ada, tetapi belum dirakit menjadi game yang bisa dimainkan (C-05).
+- Jalankan dari **root repository**, karena program membaca file di folder `config/`: `white_glacier.properties` (rute enemy, arena Mantis, Remote Detonator), `maps/white_glacier.txt` (layout), dan `how-to-play.txt` (teks How to Play).
+- Di Windows, Lanterna 3.1.5 tidak bisa memakai console PowerShell/cmd secara langsung, sehingga game membuka jendela terminal Lanterna sendiri (tetap berbasis teks).
 - Log permainan ditulis ke `logs/nangor-blast.log`, bukan ke layar.
 
 ---
@@ -159,19 +160,25 @@ Rincian tugas per ID, tenggat, dan kriteria selesai dicatat di tracker tim yang 
 
 | Kode | Fitur | PIC | Status |
 | --- | --- | --- | --- |
-| — | Kontrak bersama: tipe inti, interface antarsistem, `Player` (C-01) | Yubi | 🟡 |
-| F00 | Inisialisasi permainan, validasi map, restart | Yubi, Nagita | ⬜ |
+| — | Kontrak bersama: tipe inti, interface antarsistem, `Player` (C-01) | Yubi | ✅ |
+| — | Renderer CLI, HUD, layar menu / How to Play / pause / game over (C-03) | Nagita | ✅ |
+| F00 | Inisialisasi permainan, validasi map, restart | Yubi, Nagita | 🟡 |
 | F01 | Player: gerak, nyawa, respawn, interaksi dengan bomb | Yubi | ⬜ |
 | F02 | Bomb: Normal, Pumped, Remote | Almer | ⬜ |
 | F03 | Explosion dan chain reaction | Almer | ⬜ |
-| F04 | Block: Indestructible, Destructible, Reinforced | Almer | ⬜ |
+| F04 | Block: Indestructible, Destructible, Reinforced | Almer | 🟡 |
 | F05 | Enemy: Patrol, Chase, boss Mantis | Leon | ⬜ |
 | F06 | Power-Up: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | Almer | ⬜ |
 | F07 | Map White Glacier dan Ice Tile | Nagita | 🟡 |
 | F08 | Score | Almer | ⬜ |
-| F09 | Game Flow: menu, state, pause, game over | Yubi, Leon, Nagita | ⬜ |
+| F09 | Game Flow: menu, state, pause, game over | Yubi, Leon, Nagita | 🟡 |
 
-Catatan F07: layout White Glacier sudah ada di `config/maps/white_glacier.txt`; loader dan Ice Tile belum.
+Catatan status 🟡:
+
+- **F00:** loader dan validator map sudah ada (ukuran, jumlah spawn, posisi spawn, jalur ke boss dan exit). Inisialisasi dunia game dan restart belum.
+- **F04:** tiga kelas block dan `BlockFactory` sudah ada. Interaksi dengan ledakan menunggu F03.
+- **F07:** layout, config, dan aturan Ice Tile (`IceTileRule`, `SlideSimulator`) sudah ada. Pemanggilannya dari gerak player menunggu C-04.
+- **F09:** layar menu, How to Play, pause, dan game over sudah ada di CLI. Alur state dan game loop belum.
 
 ### Bonus (target, dikerjakan setelah fitur wajib selesai)
 
@@ -196,19 +203,21 @@ Catatan F07: layout White Glacier sudah ada di `config/maps/white_glacier.txt`; 
 │   │   ├── core/         Tipe inti dan kontrak bersama              (Yubi)
 │   │   ├── engine/       Game loop, thread, GameSnapshot            (Yubi)
 │   │   ├── input/        Command, KeyInput, InputSource             (Yubi)
-│   │   ├── player/       Player dan PlayerController                (Yubi)
+│   │   ├── player/       Player                                     (Yubi)
 │   │   ├── bomb/         Bomb dan Explosion                         (Almer)
-│   │   ├── block/        Block                                      (Almer)
+│   │   ├── block/        Block, tiga jenis block, BlockFactory      (Almer)
 │   │   ├── powerup/      Power-Up                                   (Almer)
 │   │   ├── score/        ScoreService                               (Almer)
 │   │   ├── enemy/        Normal Enemy, Hatchling                    (Leon)
 │   │   │   └── boss/     Mantis dan serangannya                     (Leon)
 │   │   ├── rules/        Cek menang/kalah                           (Leon)
-│   │   ├── map/          Map, loader, validator, Ice Tile           (Nagita)
+│   │   ├── map/          GameMap, Ice Tile, EntityFactory           (Nagita)
+│   │   │   └── loading/  Loader dan validator map + config          (Nagita)
 │   │   └── view/         GameView · cli/ renderer · gui/ (bonus)    (Nagita)
 │   ├── main/resources/   logback.xml
 │   └── test/java/        Unit test (JUnit 5)
-├── config/maps/          white_glacier.txt
+├── config/              white_glacier.properties, how-to-play.txt
+│   └── maps/             white_glacier.txt
 ├── doc/                  PDF: pembagian tugas, class diagram, buklet, log activity
 ├── Makefile
 ├── build.gradle
@@ -219,19 +228,19 @@ Catatan F07: layout White Glacier sudah ada di `config/maps/white_glacier.txt`; 
 
 ## Konsep OOP, Design Pattern, dan SOLID
 
-Tabel ini diperbarui seiring pengerjaan. Kolom **Lokasi** menunjuk kelas yang sudah ada atau yang direncanakan. Status 🟡 berarti kontraknya sudah dibuat (C-01) tetapi belum dipakai oleh fitur.
+Tabel ini diperbarui seiring pengerjaan. Kolom **Lokasi** menunjuk kelas yang sudah ada di `main` atau yang direncanakan. Status 🟡 berarti kelasnya sudah ada tetapi belum dipakai dalam game yang berjalan.
 
 ### Tujuh Konsep Wajib
 
 | Konsep | Penerapan | Lokasi |
 | --- | --- | --- |
-| Inheritance | Semua benda di map turunan `Entity`; semua exception turunan `GameException` | `core.Entity`, `player.Player`, `core.GameException` |
-| Abstract Class / Interface | `Entity`, `GameException` (abstract); `Tickable`, `Damageable`, `WorldView`, `GameView`, `InputSource` (interface) | `core`, `view`, `input` |
-| Polymorphism | `kind()`, `tick(dt)`, dan `takeDamage(...)` dipanggil tanpa perlu tahu jenis konkretnya | `core.Entity`, `core.Damageable`, `core.Tickable` |
-| Generics | `EventBus.subscribe(Class<E>, Consumer<? super E>)`, `WorldView.entitiesOf(Class<T>)` | `core.EventBus`, `core.WorldView` |
+| Inheritance | Semua benda di map turunan `Entity`; tiga jenis block turunan `Block`; semua exception turunan `GameException` | `core.Entity`, `player.Player`, `block.Block`, `core.GameException` |
+| Abstract Class / Interface | `Entity`, `Block`, `GameException` (abstract); `Tickable`, `Damageable`, `WorldView`, `GameView`, `InputSource`, `TerrainRule`, `ValidationRule` (interface) | `core`, `block`, `map`, `view`, `input` |
+| Polymorphism | `kind()`, `tick(dt)`, `takeDamage(...)`, dan `Block.isDestroyedBy(BombType)` dipanggil tanpa perlu tahu jenis konkretnya | `core.Entity`, `core.Damageable`, `block.Block` |
+| Generics | `EventBus.subscribe(Class<E>, Consumer<? super E>)`, `WorldView.entitiesOf(Class<T>)`, `EntityFactory<B, E, U>`, `ValidationRule<T>` | `core.EventBus`, `core.WorldView`, `map.EntityFactory`, `map.loading` |
 | Exceptions | Checked exception untuk map/config rusak dan input menu tidak valid (F00.3.7, F09.1.2.6) | `core.InvalidMapException`, `core.ConfigException`, `core.InvalidInputException` |
 | Collections | `List`, `Set`, `Map`, `ConcurrentHashMap`, `CopyOnWriteArrayList` | `core.EventBus`, `engine.GameSnapshot` |
-| Concurrency | `GameSnapshot` immutable untuk render, `AtomicLong` untuk ID serangan, koleksi concurrent di `EventBus`; direncanakan (C-02): thread bernama untuk input, logika, enemy, bomb/map, dan render dengan satu lock untuk dunia game | `engine`, `core.DamageSource`, `core.EventBus` |
+| Concurrency | `GameSnapshot` immutable untuk render, `AtomicLong` untuk ID serangan, koleksi concurrent di `EventBus`, akses layar Lanterna di-`synchronized` agar thread render dan input tidak bentrok; direncanakan (C-02): thread bernama untuk input, logika, enemy, bomb/map, dan render dengan satu lock untuk dunia game | `engine`, `core.DamageSource`, `core.EventBus`, `view.cli.TerminalSession` |
 
 ### Design Pattern
 
@@ -241,16 +250,17 @@ Tabel ini diperbarui seiring pengerjaan. Kolom **Lokasi** menunjuk kelas yang su
 | Command | `input.Command` dikirim dari thread input ke thread logika | 🟡 |
 | MVC | Model terpisah dari `GameView`; CLI dan GUI memakai model yang sama | 🟡 |
 | State | Perilaku Mantis per fase / alur menu–playing–paused | ⬜ |
-| Strategy / Factory | Pola gerak enemy; pembuatan bomb dan Power-Up | ⬜ |
+| Factory | `BlockFactory` membuat block sesuai jenis; `EntityFactory` membuat entitas dari map tanpa bergantung pada package lain | 🟡 |
+| Strategy | Aturan validasi map dapat ditukar (`ValidationRule`); pola gerak enemy (direncanakan) | 🟡 |
 
 ### Prinsip SOLID
 
 | Prinsip | Contoh |
 | --- | --- |
 | Single Responsibility | `Player` hanya menyimpan keadaan; gerak dan respawn akan diatur `PlayerController` (direncanakan) |
-| Open/Closed | Jenis entitas dan event baru ditambahkan tanpa mengubah `core` |
+| Open/Closed | Jenis entitas dan event baru ditambahkan tanpa mengubah `core`; aturan validasi map baru cukup menambah `ValidationRule` |
 | Interface Segregation | `WorldView` (baca saja) dipisah dari `WorldMutator` (baca + ubah) |
-| Dependency Inversion | Engine bergantung pada interface `GameView` dan `WorldView`, bukan kelas konkret |
+| Dependency Inversion | Engine bergantung pada interface `GameView` dan `WorldView`; `EntityFactory` menerima fungsi pembuat entitas, sehingga `map` tidak bergantung pada `block` atau `enemy` |
 
 ---
 
