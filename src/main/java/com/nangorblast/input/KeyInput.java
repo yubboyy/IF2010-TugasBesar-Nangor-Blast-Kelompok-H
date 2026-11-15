@@ -15,7 +15,12 @@ public record KeyInput(Type type, char character) {
         ARROW_LEFT,
         ARROW_RIGHT,
         ENTER,
-        ESCAPE
+        ESCAPE,
+        /**
+         * The input stream ended, for example because the terminal window was closed (CCR-B).
+         * The engine should stop the game cleanly when it reads this.
+         */
+        CLOSED
     }
 
     public static KeyInput of(char character) {

@@ -6,6 +6,8 @@ package com.nangorblast.core;
  */
 public class InvalidMapException extends GameException {
 
+    private static final long serialVersionUID = 1L;
+
     public InvalidMapException(String message) {
         super(message);
     }
