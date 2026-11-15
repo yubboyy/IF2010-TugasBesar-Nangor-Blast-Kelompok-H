@@ -1,3 +1,8 @@
+; Map Type D - White Glacier (spec F07.3.4), the exact layout from the specification.
+; One line per row, one legend symbol per tile (F07.2). Lines starting with ';' are comments.
+; # Indestructible  D Destructible  R Reinforced  . floor  I Ice Tile  X exit
+; P player spawn    E Normal Enemy spawn          B boss spawn (Mantis)
+; Power-ups may be placed too: + Bomb Up  f Fire Up  s Speed Up  r Remote Detonator  h Heart
 ##############
 #P..I...D...X#
 #.##I##.##.E.#
