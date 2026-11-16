@@ -82,7 +82,7 @@ java -jar build/libs/nangor-blast.jar
 
 Catatan:
 
-- **Kondisi saat ini:** `make run` baru menampilkan pesan bahwa program siap. Map, renderer, dan layar menu sudah ada, tetapi belum dirakit menjadi game yang bisa dimainkan (C-05).
+- **Kondisi saat ini:** `make run` membuka menu utama. Start Game menjalankan White Glacier: player bisa bergerak (termasuk meluncur di Ice Tile), memasang Normal Bomb, mengambil power-up, dan dikejar enemy serta Mantis. Ledakan bomb (F03) dan skor (F08) masih dikerjakan, jadi enemy dan block belum bisa dihancurkan.
 - Jalankan dari **root repository**, karena program membaca file di folder `config/`: `white_glacier.properties` (rute enemy, arena Mantis, Remote Detonator), `maps/white_glacier.txt` (layout), dan `how-to-play.txt` (teks How to Play).
 - Di Windows, Lanterna 3.1.5 tidak bisa memakai console PowerShell/cmd secara langsung, sehingga game membuka jendela terminal Lanterna sendiri (tetap berbasis teks).
 - Log permainan ditulis ke `logs/nangor-blast.log`, bukan ke layar.
@@ -143,7 +143,7 @@ Permainan kalah jika nyawa habis atau timer mencapai 0.
 
 | Nama | NIM | Peran | Tanggung jawab | Package |
 | --- | --- | --- | --- | --- |
-| Muhammad Alfath Yubi Sanovan | 18225100 | System Architect & Orchestrator | Kontrak antarsistem, game loop & concurrency, gerak/nyawa/respawn player, menu & alur game, integrasi, asistensi, release | `App.java`, `core`, `engine`, `input`, `player` |
+| Muhammad Alfath Yubi Sanovan | 18225100 | System Architect & Orchestrator | Kontrak antarsistem, game loop & concurrency, gerak/nyawa/respawn player, menu & alur game, integrasi, asistensi, release | `app`, `core`, `engine`, `input`, `player` |
 | Almer Elrasha Putra Kartaga | 18225012 | Bomb, Explosion, Block, Power-Up & Score | Tiga jenis bomb, ledakan & chain reaction, tiga jenis block, Power-Up, skor | `bomb`, `block`, `powerup`, `score` |
 | Leonardo Christian Lie | 18225114 | Enemy, Boss & Combat | Patrol & Chase Enemy, boss Mantis (2 fase, 4 serangan, Hatchling), cek menang/kalah | `enemy`, `enemy.boss`, `rules` |
 | Ayu Nagita Cahyaning Wulan | 18225024 | Map, Environment, Renderer, GUI & Dokumentasi | Loader & validator map, Ice Tile, file konfigurasi, tampilan CLI & HUD, How to Play, buklet, log activity | `map`, `view.cli`, `view.gui`, `config/`, `doc/` |
@@ -162,23 +162,23 @@ Rincian tugas per ID, tenggat, dan kriteria selesai dicatat di tracker tim yang 
 | --- | --- | --- | --- |
 | — | Kontrak bersama: tipe inti, interface antarsistem, `Player` (C-01) | Yubi | ✅ |
 | — | Renderer CLI, HUD, layar menu / How to Play / pause / game over (C-03) | Nagita | ✅ |
-| F00 | Inisialisasi permainan, validasi map, restart | Yubi, Nagita | 🟡 |
-| F01 | Player: gerak, nyawa, respawn, interaksi dengan bomb | Yubi | ⬜ |
-| F02 | Bomb: Normal, Pumped, Remote | Almer | ⬜ |
+| F00 | Inisialisasi permainan, validasi map, restart | Yubi, Nagita | ✅ |
+| F01 | Player: gerak, nyawa, respawn, interaksi dengan bomb | Yubi | ✅ |
+| F02 | Bomb: Normal, Pumped, Remote | Almer | 🟡 |
 | F03 | Explosion dan chain reaction | Almer | ⬜ |
 | F04 | Block: Indestructible, Destructible, Reinforced | Almer | 🟡 |
-| F05 | Enemy: Patrol, Chase, boss Mantis | Leon | ⬜ |
-| F06 | Power-Up: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | Almer | ⬜ |
-| F07 | Map White Glacier dan Ice Tile | Nagita | 🟡 |
+| F05 | Enemy: Patrol, Chase, boss Mantis | Leon | ✅ |
+| F06 | Power-Up: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | Almer | 🟡 |
+| F07 | Map White Glacier dan Ice Tile | Nagita, Yubi | ✅ |
 | F08 | Score | Almer | ⬜ |
 | F09 | Game Flow: menu, state, pause, game over | Yubi, Leon, Nagita | 🟡 |
 
 Catatan status 🟡:
 
-- **F00:** loader dan validator map sudah ada (ukuran, jumlah spawn, posisi spawn, jalur ke boss dan exit). Inisialisasi dunia game dan restart belum.
+- **F02:** Normal Bomb sudah bisa dipasang dan fuse-nya berjalan. Pumped dan Remote Bomb belum.
 - **F04:** tiga kelas block dan `BlockFactory` sudah ada. Interaksi dengan ledakan menunggu F03.
-- **F07:** layout, config, dan aturan Ice Tile (`IceTileRule`, `SlideSimulator`) sudah ada. Pemanggilannya dari gerak player menunggu C-04.
-- **F09:** layar menu, How to Play, pause, dan game over sudah ada di CLI. Alur state dan game loop belum.
+- **F06:** efek kelima power-up, pengambilan, dan drop dari block sudah ada. Drop baru terjadi setelah ledakan (F03) bisa menghancurkan block.
+- **F09:** menu, How to Play, pause (lanjut / restart / kembali ke menu), game over, dan cek WIN/LOSE sudah berjalan. Skor akhir menunggu F08.
 
 ### Bonus (target, dikerjakan setelah fitur wajib selesai)
 
@@ -199,11 +199,11 @@ Catatan status 🟡:
 .
 ├── src/
 │   ├── main/java/com/nangorblast/
-│   │   ├── App.java      Entry point dan perakitan objek            (Yubi)
+│   │   ├── app/          App: entry point, menu utama               (Yubi)
 │   │   ├── core/         Tipe inti dan kontrak bersama              (Yubi)
-│   │   ├── engine/       Game loop, thread, GameSnapshot            (Yubi)
-│   │   ├── input/        Command, KeyInput, InputSource             (Yubi)
-│   │   ├── player/       Player                                     (Yubi)
+│   │   ├── engine/       World, GameSession, 5 thread, GameSnapshot (Yubi)
+│   │   ├── input/        Command, KeyInput, KeyBindings             (Yubi)
+│   │   ├── player/       Player, PlayerController (gerak, Ice Tile) (Yubi)
 │   │   ├── bomb/         Bomb dan Explosion                         (Almer)
 │   │   ├── block/        Block, tiga jenis block, BlockFactory      (Almer)
 │   │   ├── powerup/      Power-Up                                   (Almer)
@@ -234,30 +234,30 @@ Tabel ini diperbarui seiring pengerjaan. Kolom **Lokasi** menunjuk kelas yang su
 
 | Konsep | Penerapan | Lokasi |
 | --- | --- | --- |
-| Inheritance | Semua benda di map turunan `Entity`; tiga jenis block turunan `Block`; semua exception turunan `GameException` | `core.Entity`, `player.Player`, `block.Block`, `core.GameException` |
+| Inheritance | Semua benda di map turunan `Entity`; `Enemy` → `NormalEnemy` → Patrol/Chase/Hatchling dan `Enemy` → `Boss` → `Mantis`; tiga jenis block turunan `Block`; semua exception turunan `GameException` | `core.Entity`, `enemy`, `block.Block`, `core.GameException` |
 | Abstract Class / Interface | `Entity`, `Block`, `GameException` (abstract); `Tickable`, `Damageable`, `WorldView`, `GameView`, `InputSource`, `TerrainRule`, `ValidationRule` (interface) | `core`, `block`, `map`, `view`, `input` |
 | Polymorphism | `kind()`, `tick(dt)`, `takeDamage(...)`, dan `Block.isDestroyedBy(BombType)` dipanggil tanpa perlu tahu jenis konkretnya | `core.Entity`, `core.Damageable`, `block.Block` |
 | Generics | `EventBus.subscribe(Class<E>, Consumer<? super E>)`, `WorldView.entitiesOf(Class<T>)`, `EntityFactory<B, E, U>`, `ValidationRule<T>` | `core.EventBus`, `core.WorldView`, `map.EntityFactory`, `map.loading` |
 | Exceptions | Checked exception untuk map/config rusak dan input menu tidak valid (F00.3.7, F09.1.2.6) | `core.InvalidMapException`, `core.ConfigException`, `core.InvalidInputException` |
 | Collections | `List`, `Set`, `Map`, `ConcurrentHashMap`, `CopyOnWriteArrayList` | `core.EventBus`, `engine.GameSnapshot` |
-| Concurrency | `GameSnapshot` immutable untuk render, `AtomicLong` untuk ID serangan, koleksi concurrent di `EventBus`, akses layar Lanterna di-`synchronized` agar thread render dan input tidak bentrok; direncanakan (C-02): thread bernama untuk input, logika, enemy, bomb/map, dan render dengan satu lock untuk dunia game | `engine`, `core.DamageSource`, `core.EventBus`, `view.cli.TerminalSession` |
+| Concurrency | `GameSnapshot` immutable untuk render, `AtomicLong` untuk ID serangan, koleksi concurrent di `EventBus`, akses layar Lanterna di-`synchronized`; 5 thread bernama (`nb-input`, `nb-logic`, `nb-enemy`, `nb-bomb-map`, `nb-render`) dengan satu `ReentrantLock` untuk World, antrean `LinkedBlockingQueue` dari input ke logika, dan `AtomicReference<GameSnapshot>` ke render | `engine.GameEngine`, `engine.World`, `core.DamageSource`, `core.EventBus`, `view.cli.TerminalSession` |
 
 ### Design Pattern
 
 | Pattern | Penerapan | Status |
 | --- | --- | --- |
-| Observer | `EventBus` + `GameEvent` (contoh: musuh kalah → skor bertambah) | 🟡 |
-| Command | `input.Command` dikirim dari thread input ke thread logika | 🟡 |
-| MVC | Model terpisah dari `GameView`; CLI dan GUI memakai model yang sama | 🟡 |
-| State | Perilaku Mantis per fase / alur menu–playing–paused | ⬜ |
+| Observer | `EventBus` + `GameEvent`; contoh: `PowerUpDropper` mendengar `BlockDestroyed`, engine mengirim `PlayerDamaged` | ✅ |
+| Command | Tombol diubah `KeyBindings` menjadi `input.Command`, dikirim lewat antrean dari thread input ke thread logika | ✅ |
+| MVC | Model (`World`, `GameSession`) terpisah dari `GameView`; engine hanya kenal interface, CLI dari Nagita | ✅ |
+| State | `Boss.Stage` dan `ChaseEnemy.Mode` (Leon); alur PLAYING–PAUSED–WIN/LOSE menentukan arti tombol di `GameEngine` | ✅ |
 | Factory | `BlockFactory` membuat block sesuai jenis; `EntityFactory` membuat entitas dari map tanpa bergantung pada package lain | 🟡 |
-| Strategy | Aturan validasi map dapat ditukar (`ValidationRule`); pola gerak enemy (direncanakan) | 🟡 |
+| Strategy | `PatrolMovement` / `ChaseMovement` dan tiap serangan Mantis (`BossAttack`); aturan validasi map (`ValidationRule`) | ✅ |
 
 ### Prinsip SOLID
 
 | Prinsip | Contoh |
 | --- | --- |
-| Single Responsibility | `Player` hanya menyimpan keadaan; gerak dan respawn akan diatur `PlayerController` (direncanakan) |
+| Single Responsibility | `Player` menyimpan keadaan, `PlayerController` mengatur gerak, `World` menyimpan dunia, `GameSession` menjalankan aturan satu permainan, `GameEngine` mengatur thread |
 | Open/Closed | Jenis entitas dan event baru ditambahkan tanpa mengubah `core`; aturan validasi map baru cukup menambah `ValidationRule` |
 | Interface Segregation | `WorldView` (baca saja) dipisah dari `WorldMutator` (baca + ubah) |
 | Dependency Inversion | Engine bergantung pada interface `GameView` dan `WorldView`; `EntityFactory` menerima fungsi pembuat entitas, sehingga `map` tidak bergantung pada `block` atau `enemy` |

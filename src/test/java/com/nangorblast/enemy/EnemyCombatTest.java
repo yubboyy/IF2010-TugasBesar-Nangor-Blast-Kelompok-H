@@ -89,6 +89,7 @@ class EnemyCombatTest {
 
         for (int i = 0; i < 3; i++) {
             enemy.tick(STEP_SECONDS);  // onto the player, back off, onto the player again
+            player.tick(GameConstants.RESPAWN_INVULNERABILITY_SECONDS + 0.1); // let the 1.5 s invulnerability pass
         }
 
         assertEquals(GameConstants.PLAYER_START_LIVES - 2, player.getLives());

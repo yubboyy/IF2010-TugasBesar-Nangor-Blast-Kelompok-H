@@ -11,6 +11,7 @@ import com.nangorblast.core.Position;
 import com.nangorblast.core.Tickable;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The player's state and the rules that only depend on that state (F01.1, F01.2.2, F06.2).
@@ -36,6 +37,7 @@ public class Player extends Entity implements Damageable, Tickable {
     private boolean remoteUnlocked;
     private BombType selectedBombType = BombType.NORMAL;
     private long lastHitActivationId = NO_HIT_YET;
+    private DamageSource pendingHit;
 
     public Player(Position spawn) {
         super(spawn);
@@ -64,7 +66,19 @@ public class Player extends Entity implements Damageable, Tickable {
         }
         lastHitActivationId = source.activationId();
         lives--;
+        invulnerableSecondsLeft = GameConstants.RESPAWN_INVULNERABILITY_SECONDS; // F01.2.4: no second hit this tick
+        pendingHit = source;
         return true;
+    }
+
+    /**
+     * Returns the hit that has not been handled yet and forgets it, so one lost life leads to exactly
+     * one respawn (C-06). Only the engine calls this, under the world lock, right after each system tick.
+     */
+    public Optional<DamageSource> consumePendingHit() {
+        Optional<DamageSource> hit = Optional.ofNullable(pendingHit);
+        pendingHit = null;
+        return hit;
     }
 
     /** Moves one tile. The caller has already checked the target with WorldView.isWalkableFor (C-04). */
