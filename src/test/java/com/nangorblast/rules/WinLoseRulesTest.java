@@ -137,6 +137,7 @@ class WinLoseRulesTest {
 
     private static void loseAllLives(Player player) {
         for (int i = 0; i < GameConstants.PLAYER_START_LIVES; i++) {
+            player.tick(GameConstants.RESPAWN_INVULNERABILITY_SECONDS + 0.1); // each hit starts 1.5 s invulnerability
             player.takeDamage(DamageSource.newActivation(DamageType.EXPLOSION, 1));
         }
     }

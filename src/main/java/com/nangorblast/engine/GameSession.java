@@ -1,0 +1,277 @@
+package com.nangorblast.engine;
+
+import com.nangorblast.block.Block;
+import com.nangorblast.block.BlockFactory;
+import com.nangorblast.block.DestructibleBlock;
+import com.nangorblast.block.IndestructibleBlock;
+import com.nangorblast.block.ReinforcedBlock;
+import com.nangorblast.bomb.Bomb;
+import com.nangorblast.bomb.BombSystem;
+import com.nangorblast.core.BlockType;
+import com.nangorblast.core.BombType;
+import com.nangorblast.core.DamageSource;
+import com.nangorblast.core.Direction;
+import com.nangorblast.core.Entity;
+import com.nangorblast.core.EntityKind;
+import com.nangorblast.core.EventBus;
+import com.nangorblast.core.GameEvent;
+import com.nangorblast.core.GameState;
+import com.nangorblast.core.Position;
+import com.nangorblast.enemy.ChaseEnemy;
+import com.nangorblast.enemy.Enemy;
+import com.nangorblast.enemy.EnemySystem;
+import com.nangorblast.enemy.Hatchling;
+import com.nangorblast.enemy.NormalEnemies;
+import com.nangorblast.enemy.boss.Boss;
+import com.nangorblast.enemy.boss.Mantis;
+import com.nangorblast.input.Command;
+import com.nangorblast.map.EntityFactory;
+import com.nangorblast.map.GameMap;
+import com.nangorblast.map.IceTileRule;
+import com.nangorblast.map.MapSetup;
+import com.nangorblast.map.TileType;
+import com.nangorblast.player.Player;
+import com.nangorblast.player.PlayerController;
+import com.nangorblast.powerup.PowerUp;
+import com.nangorblast.powerup.PowerUpCollector;
+import com.nangorblast.powerup.PowerUpDropper;
+import com.nangorblast.rules.WinLoseChecker;
+import com.nangorblast.rules.WinLoseRules;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * One play-through: the {@link World} plus every system that changes it (C-09, F00.2).
+ *
+ * <p>Built in two stages ({@link #start}): first an empty World with a new {@link EventBus}, then the
+ * entities from Nagita's {@link EntityFactory}, because enemies and Mantis need the world when they are
+ * created. A restart builds a brand-new session, so listeners of the old one (for example the old
+ * {@link PowerUpDropper}) are never called again (F00.4).
+ *
+ * <p><b>Threading contract.</b> Every public method except {@link #world()} must be called while holding
+ * {@code world().lock()}. The engine's logic, enemy and bomb/map threads each lock, call one tick method,
+ * and unlock. The render thread only uses the {@link GameSnapshot} returned by {@link #snapshot()}.
+ *
+ * <p><b>One door for player damage (C-06).</b> Enemy contact (Leon) and explosions (Almer) only call
+ * {@link Player#takeDamage}. After every system tick, still under the same lock, this class takes the
+ * pending hit and either respawns the player and publishes {@link GameEvent.PlayerDamaged}, or publishes
+ * {@link GameEvent.PlayerDied}. One lost life therefore gives exactly one respawn and one event.
+ */
+public final class GameSession {
+
+    private static final Logger log = LoggerFactory.getLogger(GameSession.class);
+
+    private final World world;
+    private final Player player;
+    private final PlayerController controller;
+    private final EnemySystem enemies;
+    private final BombSystem bombs;
+    private final WinLoseChecker rules;
+    private final char[][] terrain;
+    @SuppressWarnings("unused") // kept so the session visibly owns its subscribed dropper (one per world)
+    private final PowerUpDropper dropper;
+    private int score;
+
+    private GameSession(World world, Player player, Random random) {
+        this.world = world;
+        this.player = player;
+        this.enemies = new EnemySystem(world);
+        this.bombs = new BombSystem(world);
+        this.rules = new WinLoseRules(world.map().exit());
+        this.terrain = world.map().terrainSymbols();
+        this.dropper = new PowerUpDropper(world, random);
+        PowerUpCollector collector = new PowerUpCollector(world);
+        this.controller = new PlayerController(world, player, new IceTileRule(world.map()), collector::collectAt);
+    }
+
+    /** Builds a fresh session from a loaded and validated map setup. */
+    public static GameSession start(MapSetup setup, Random random) {
+        Objects.requireNonNull(setup, "setup");
+        Objects.requireNonNull(random, "random");
+        GameMap map = setup.gameMap();
+        World world = new World(map, new EventBus());               // stage 1: empty world
+        world.lock().lock();
+        try {
+            BlockFactory blockFactory = new BlockFactory();
+            EntityFactory<Block, Enemy, PowerUp> factory = new EntityFactory<>(
+                    blockFactory::create,
+                    enemySetup -> NormalEnemies.create(enemySetup, world),
+                    (spawn, arena) -> new Mantis(spawn, arena, random, world),
+                    PowerUp::new);
+            factory.createBlocks(setup).forEach(world::add);          // stage 2: fill it
+            factory.createPowerUps(setup).forEach(world::add);
+            factory.createNormalEnemies(setup).forEach(world::add);
+            world.add(factory.createBoss(setup));
+            Player player = new Player(map.playerSpawn());
+            world.add(player);
+            GameSession session = new GameSession(world, player, random);
+            log.info("New game: {} entities, {} s on the clock", world.activeEntities().size(),
+                    world.remainingSeconds());
+            return session;
+        } finally {
+            world.lock().unlock();
+        }
+    }
+
+    /** Safe to call without the lock: the reference never changes. */
+    public World world() {
+        return world;
+    }
+
+    public Player player() {
+        return player;
+    }
+
+    /** Applies one player command (logic thread). PAUSE is handled by the engine, not here. */
+    public void handle(Command command) {
+        if (world.state() != GameState.PLAYING) {
+            return;
+        }
+        switch (command) {
+            case MOVE_UP -> controller.requestMove(Direction.UP);
+            case MOVE_DOWN -> controller.requestMove(Direction.DOWN);
+            case MOVE_LEFT -> controller.requestMove(Direction.LEFT);
+            case MOVE_RIGHT -> controller.requestMove(Direction.RIGHT);
+            case PLACE_BOMB -> bombs.placeBomb(player);
+            case SELECT_NORMAL_BOMB -> player.selectBombType(BombType.NORMAL);
+            case SELECT_PUMPED_BOMB -> player.selectBombType(BombType.PUMPED);
+            case SELECT_REMOTE_BOMB -> player.selectBombType(BombType.REMOTE);
+            case DETONATE -> log.debug("DETONATE pressed; Remote Bomb arrives with B-05");
+            case PAUSE -> { }
+        }
+    }
+
+    /** Logic thread: timer, invulnerability, movement, then the game-over check (F09.3, F09.4). */
+    public void tickLogic(double deltaSeconds) {
+        if (world.state() != GameState.PLAYING) {
+            return;
+        }
+        world.countDown(deltaSeconds);
+        player.tick(deltaSeconds);
+        controller.tick(deltaSeconds);
+        resolvePlayerHits();
+        rules.check(world).ifPresent(result -> {
+            world.setState(result);
+            log.info("Game over: {} with {} s left", result, world.remainingSeconds());
+        });
+    }
+
+    /** Enemy thread: Normal Enemies, Hatchlings and Mantis (Leon's {@link EnemySystem}). */
+    public void tickEnemies(double deltaSeconds) {
+        if (world.state() != GameState.PLAYING) {
+            return;
+        }
+        enemies.tick(deltaSeconds);
+        resolvePlayerHits();
+    }
+
+    /** Bomb/map thread: bomb fuses and explosions (Almer's {@link BombSystem}). */
+    public void tickBombsAndMap(double deltaSeconds) {
+        if (world.state() != GameState.PLAYING) {
+            return;
+        }
+        bombs.tick(deltaSeconds);
+        resolvePlayerHits();
+    }
+
+    public void pause() {
+        if (world.state() == GameState.PLAYING) {
+            world.setState(GameState.PAUSED);
+        }
+    }
+
+    public void resume() {
+        if (world.state() == GameState.PAUSED) {
+            world.setState(GameState.PLAYING);
+        }
+    }
+
+    /** Score so far. Points arrive with Almer's ScoreService (B-08); until then this stays 0. */
+    public int score() {
+        return score;
+    }
+
+    /** Copies everything the view needs into an immutable snapshot (read by the render thread). */
+    public GameSnapshot snapshot() {
+        List<Sprite> sprites = new ArrayList<>();
+        for (Entity entity : world.activeEntities()) {
+            spriteOf(entity).ifPresent(sprites::add);
+        }
+        Hud hud = new Hud(Math.max(0, player.getLives()), score, world.remainingSeconds(),
+                player.getSelectedBombType(), player.getBombCapacity(), player.getBlastRange(),
+                player.isRemoteUnlocked());
+        return new GameSnapshot(terrain, sprites, Set.of(), enemies.warningTiles(), hud, world.state());
+    }
+
+    private void resolvePlayerHits() {
+        Optional<DamageSource> hit = player.consumePendingHit();
+        if (hit.isEmpty()) {
+            return;
+        }
+        if (player.isOutOfLives()) {
+            log.info("Player lost the last life");
+            world.events().publish(new GameEvent.PlayerDied(player));
+            return;
+        }
+        Position respawn = respawnTile();
+        player.respawnAt(respawn);
+        controller.reset();
+        log.info("Player hit by {}, {} lives left, respawn at {}", hit.get().type(), player.getLives(), respawn);
+        world.events().publish(new GameEvent.PlayerDamaged(player, hit.get(), player.getLives()));
+    }
+
+    /** The spawn tile, or the nearest free walkable tile if an enemy or bomb is standing there (F01.2.2). */
+    private Position respawnTile() {
+        Position spawn = player.getSpawn();
+        Queue<Position> queue = new ArrayDeque<>(List.of(spawn));
+        Set<Position> seen = new HashSet<>(List.of(spawn));
+        while (!queue.isEmpty()) {
+            Position at = queue.remove();
+            if (world.isWalkableFor(at, EntityKind.PLAYER)) {
+                return at;
+            }
+            for (Direction direction : Direction.values()) {
+                Position next = at.step(direction);
+                if (world.isInside(next) && world.map().tileAt(next).isWalkable() && seen.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return spawn;
+    }
+
+    private Optional<Sprite> spriteOf(Entity entity) {
+        return switch (entity) {
+            case Player p -> Optional.of(new Sprite(EntityKind.PLAYER, p.getPosition(),
+                    p.isInvulnerable() ? Sprite.INVULNERABLE : ""));
+            case Hatchling h -> Optional.of(new Sprite(EntityKind.NORMAL_ENEMY, h.getPosition(), Sprite.HATCHLING));
+            case ChaseEnemy c -> Optional.of(new Sprite(EntityKind.NORMAL_ENEMY, c.getPosition(),
+                    c.getMode() == ChaseEnemy.Mode.CHASE ? Sprite.CHASE : ""));
+            case Boss b -> Optional.of(new Sprite(EntityKind.BOSS, b.getPosition(),
+                    b.isVulnerable() ? Sprite.VULNERABLE : ""));
+            case Bomb b -> Optional.of(new Sprite(EntityKind.BOMB, b.getPosition(), b.type().name()));
+            case PowerUp u -> Optional.of(new Sprite(EntityKind.POWER_UP, u.getPosition(), u.type().name()));
+            case IndestructibleBlock b when world.map().tileAt(b.getPosition()) == TileType.WALL ->
+                    Optional.empty(); // the terrain already draws '#'
+            case IndestructibleBlock b -> Optional.of(blockSprite(b, BlockType.INDESTRUCTIBLE));
+            case ReinforcedBlock b -> Optional.of(blockSprite(b, BlockType.REINFORCED));
+            case DestructibleBlock b -> Optional.of(blockSprite(b, BlockType.DESTRUCTIBLE));
+            default -> Optional.of(new Sprite(entity.kind(), entity.getPosition(), ""));
+        };
+    }
+
+    private static Sprite blockSprite(Block block, BlockType type) {
+        return new Sprite(EntityKind.BLOCK, block.getPosition(), type.name());
+    }
+}

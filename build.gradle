@@ -28,7 +28,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 application {
-    mainClass = 'com.nangorblast.App'
+    mainClass = 'com.nangorblast.app.App'
 }
 
 // Fat jar agar bisa dijalankan dengan `java -jar` di terminal asli.
