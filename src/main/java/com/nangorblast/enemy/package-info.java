@@ -1,8 +1,10 @@
 /**
- * Normal Enemy (Patrol / Chase), boss Mantis beserta Hatchling, contact damage, dan cek WIN/LOSE.
+ * Normal Enemies (Patrol, Chase, Hatchling), their movement and contact damage, the Enemy Loop,
+ * and NormalEnemies, which builds them from the map config.
  *
- * Person 3 - Leon. Tugas: C-08, E-01 s.d. E-07 (lihat TODO.md).
- * Spek: F05, F05.3.5 (Mantis), F09.4.
- * Koordinasi: Person 1 (nyawa & respawn player ada di game/), Person 2 (damage explosion, skor).
+ * Owner: Person 3 - Leon. Tasks: E-01, E-02, E-03. Spec: F05.1, F05.2, F01.2.2.
+ * Boss Mantis lives in enemy.boss (E-04 to E-07); the WIN/LOSE check lives in rules (C-08).
+ * Coordination: Person 1 (player lives and respawn), Person 2 (explosion damage, score),
+ * Person 4 (spawns, patrol routes and boss arena come from map/config).
  */
 package com.nangorblast.enemy;
