@@ -20,3 +20,6 @@ Thumbs.db
 # Runtime
 logs/
 *.log
+
+# Map Maker save slots created while playing
+config/custom/

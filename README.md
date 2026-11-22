@@ -1,286 +1,204 @@
 # Nangor Blast
 
-Game Bomberman berbasis CLI (terminal) yang dibuat dengan Java untuk Tugas Besar **IF2010 Pemrograman Berorientasi Objek 2026**.
+A terminal Bomberman game in Java where one player guides Deeper through White Glacier, defeats five Normal Enemies and the boss Mantis, and reaches the exit within 300 seconds. Built by group K2-H for the IF2010 Object-Oriented Programming course (2026).
 
-Pemain mengendalikan **Deeper** di kawasan **White Glacier**. Untuk menang, Deeper harus mengalahkan kelima Normal Enemy dan boss **Mantis**, lalu mencapai pintu keluar sebelum waktu 300 detik habis. Di map ini ada **Ice Tile**: begitu menginjaknya, Deeper terus meluncur searah gerak terakhir sampai menemukan tile biasa atau penghalang.
-
-| | |
+| Item | Value |
 | --- | --- |
-| **Kelompok** | K2 – H |
-| **Map** | Type D – White Glacier (boss Mantis, mekanisme Ice Tile) |
-| **Bahasa** | Java 21 |
-| **Build** | Gradle (lewat Gradle Wrapper) + Makefile |
-| **Terminal** | Lanterna |
-| **Logging** | SLF4J + Logback, ditulis ke file `logs/nangor-blast.log` |
+| Group | K2-H |
+| Map | Type D, White Glacier (boss Mantis, Ice Tile mechanic) |
+| Language | Java 21 |
+| Build | Gradle (through the Gradle Wrapper) and `Makefile` |
+| Specification | `doc/IF2010_Spesifikasi_Tugas_Besar.md`, version 1.2 |
 
----
+## Problem Solved
 
-## Daftar Isi
+The IF2010 assignment asks for a Bomberman game that runs in a terminal and shows the seven required OOP concepts (inheritance, abstract class or interface, polymorphism, generics, exceptions, collections, concurrency), at least two design patterns, and at least three SOLID principles. Nangor Blast meets that with one White Glacier level where ice makes Deeper slide until normal ground or an obstacle, and with a five-thread game loop that keeps input, enemies, bombs, and drawing running at the same time.
 
-1. [Kebutuhan](#kebutuhan)
-2. [Kompilasi](#kompilasi)
-3. [Menjalankan Program](#menjalankan-program)
-4. [Cara Bermain](#cara-bermain)
-5. [Pembagian Tugas](#pembagian-tugas)
-6. [Daftar Fitur dan Status](#daftar-fitur-dan-status)
-7. [Struktur Repository](#struktur-repository)
-8. [Konsep OOP, Design Pattern, dan SOLID](#konsep-oop-design-pattern-dan-solid)
-9. [Alur Kerja Tim](#alur-kerja-tim)
-10. [Linimasa](#linimasa)
+## Key Features
 
----
+- Main menu with Start Game, How to Play, Map Maker, and Exit.
+- The White Glacier map loads from `config/` and is validated before play. A broken map stops the game with a message.
+- Deeper moves in real time and slides on Ice Tiles.
+- Five Normal Enemies patrol or chase, and Mantis attacks in two phases with warnings on the targeted tiles.
+- Normal Bombs, Power-Ups, lives with respawn, pause, restart, and win or lose screens.
+- Map Maker: edit a map with live validation, save it to one of five slots, load it, and play it.
 
-## Kebutuhan
+## Screenshot or Demo
 
-| Perangkat lunak | Versi | Keterangan |
+No screenshot or demo is available yet.
+
+## Tech Stack and Rationale
+
+- **Java 21** because the specification requires Java.
+- **Gradle** through the wrapper, for build and packaging. The specification recommends Gradle or Maven.
+- **Lanterna 3.1.5** for real-time keyboard input and the terminal screen. The specification names JLine or Lanterna.
+- **SLF4J and Logback** for structured logging to `logs/nangor-blast.log`. The specification recommends SLF4J.
+- **JUnit 5** for unit tests.
+- **LibGDX 1.14.2** for the GUI bonus (B01), loaded only with `--gui`. Pending: Nagita records why LibGDX was chosen over Swing or JavaFX.
+
+## Installation and Setup
+
+### Requirements
+
+| Software | Version | Notes |
 | --- | --- | --- |
-| JDK | **21 atau lebih baru** | Cek dengan `java -version` |
-| Gradle | — | Tidak perlu dipasang. Repo sudah berisi Gradle Wrapper (`gradlew`) yang mengunduh Gradle 9.1 otomatis |
-| GNU Make | — | Opsional. Windows: tersedia di Git Bash / WSL; kalau tidak ada, pakai perintah Gradle langsung |
-| Terminal | minimal 80 × 24 | Terminal Linux/macOS, atau PowerShell/cmd di Windows (lihat catatan di bagian Menjalankan Program). Jangan dijalankan dari panel output IDE |
+| JDK | 21 or newer | Check with `java -version` |
+| Gradle | None | Not needed. The repository has the Gradle Wrapper (`gradlew`), which downloads Gradle 9.1.0 |
+| GNU Make | Any | Optional. On Windows it comes with Git Bash or WSL. Without it, use the Gradle commands |
+| Terminal | At least 80 x 24 | A Linux or macOS terminal, or PowerShell or cmd on Windows. Do not run it from an IDE output panel |
 
-Saat build pertama, Gradle mengunduh library (Lanterna, SLF4J, Logback, JUnit), jadi butuh koneksi internet.
+The first build downloads the libraries, so it needs an internet connection.
 
----
+### Compile
 
-## Kompilasi
-
-Jalankan dari **root repository** (folder yang berisi `Makefile`).
-
-**Dengan Make**
+Run every command from the repository root (the folder that holds `Makefile`).
 
 ```bash
-make compile   # kompilasi source Java saja
-make build     # kompilasi + membuat build/libs/nangor-blast.jar
-make test      # menjalankan unit test
-make clean     # menghapus folder build/ dan logs/
+make compile   # compile the Java sources
+make build     # compile and create build/libs/nangor-blast.jar
+make test      # run the unit tests
+make clean     # delete build/ and logs/
 ```
 
-**Tanpa Make**
+Without Make:
 
 ```bash
 ./gradlew build          # Linux, macOS, Git Bash
-.\gradlew.bat build      # Windows PowerShell / CMD
+.\gradlew.bat build      # Windows PowerShell or cmd
 ```
 
-`./gradlew build` sekaligus menjalankan semua unit test. Build berhasil jika muncul `BUILD SUCCESSFUL`; laporan test ada di `build/reports/tests/test/index.html`.
+`./gradlew build` also runs every unit test. A successful build prints `BUILD SUCCESSFUL`, and the test report is `build/reports/tests/test/index.html`.
 
----
+Current state: the GUI tests in `src/test/java/com/nangorblast/view/gui/` refer to painters that are not written yet, so `./gradlew build` and `make test` fail to compile the tests until G-03 is done. `make run` (which only builds the jar) works.
 
-## Menjalankan Program
+### Run
 
 ```bash
 make run
 ```
 
-atau tanpa Make:
+Without Make:
 
 ```bash
 ./gradlew jar
 java -jar build/libs/nangor-blast.jar
 ```
 
-Catatan:
+- Run from the repository root, because the game reads `config/white_glacier.properties` (enemy routes, Mantis arena, Remote Detonator), `config/maps/white_glacier.txt` (layout), and `config/how-to-play.txt`.
+- On Windows, Lanterna 3.1.5 cannot drive the PowerShell or cmd console directly, so the game opens its own text-based terminal window.
+- The GUI (`--gui`) is not available yet.
 
-- **Kondisi saat ini:** `make run` membuka menu utama. Start Game menjalankan White Glacier: player bisa bergerak (termasuk meluncur di Ice Tile), memasang Normal Bomb, mengambil power-up, dan dikejar enemy serta Mantis. Ledakan bomb (F03) dan skor (F08) masih dikerjakan, jadi enemy dan block belum bisa dihancurkan.
-- Jalankan dari **root repository**, karena program membaca file di folder `config/`: `white_glacier.properties` (rute enemy, arena Mantis, Remote Detonator), `maps/white_glacier.txt` (layout), dan `how-to-play.txt` (teks How to Play).
-- Di Windows, Lanterna 3.1.5 tidak bisa memakai console PowerShell/cmd secara langsung, sehingga game membuka jendela terminal Lanterna sendiri (tetap berbasis teks).
-- Log permainan ditulis ke `logs/nangor-blast.log`, bukan ke layar.
+## How to Play
 
----
+### Goal
 
-## Cara Bermain
+1. Defeat all five **Normal Enemies** (`E`) with bomb explosions.
+2. Defeat the boss **Mantis** (`B`). Mantis can be hurt only while vulnerable, during the first 4 seconds after Scythe Swipe or Jump Slam.
+3. Reach the **exit** (`X`) before time runs out.
 
-### Tujuan
+The game is lost when Deeper runs out of lives or the timer reaches 0.
 
-1. Kalahkan kelima **Normal Enemy** (`E`) dengan ledakan bomb.
-2. Kalahkan boss **Mantis** (`B`). Mantis hanya bisa dilukai saat sedang rentan, yaitu sesaat setelah menyerang dengan Scythe Swipe atau Jump Slam.
-3. Capai **pintu keluar** (`X`) sebelum waktu habis.
+Current state: explosions, Pumped Bombs, Remote Bombs, and the score are still being built, so enemies, Mantis, and blocks cannot be destroyed yet and the game cannot be won.
 
-Permainan kalah jika nyawa habis atau timer mencapai 0.
+### Controls
 
-### Kontrol
-
-| Tombol | Aksi |
+| Key | Action |
 | --- | --- |
-| `W` `A` `S` `D` | Bergerak |
-| `B` | Pasang bomb |
-| `N` | Pilih Normal Bomb |
-| `E` | Pilih Pumped Bomb |
-| `R` | Pilih Remote Bomb (setelah mendapat Remote Detonator) |
-| `Q` | Ledakkan semua Remote Bomb |
-| `P` | Pause (lanjut / restart / kembali ke menu; belum diimplementasikan) |
+| `W` `A` `S` `D` or arrow keys | Move |
+| `B` | Place a bomb |
+| `N` | Select Normal Bomb |
+| `E` | Select Pumped Bomb |
+| `R` | Select Remote Bomb (after collecting the Remote Detonator) |
+| `Q` | Detonate all your Remote Bombs |
+| `P` | Pause (resume, restart, or back to the main menu) |
+| Number keys | Choose a menu option |
 
-### Simbol di Layar
+### Map Maker
 
-| Simbol | Arti | Simbol | Arti |
+Choose **Map Maker** in the main menu. Arrow keys move the cursor, a legend symbol (for example `#`, `D`, `I`, `E`, `X`) places that tile, and Space clears it. The panel shows validation problems as you edit. Enter or Esc opens the menu: play this map, save to a slot, load from a slot, start from White Glacier, start a new blank map, or go back to the main menu. Saved maps go to `config/custom/slot-1.txt` to `slot-5.txt`. A map with validation problems cannot be played.
+
+### Symbols
+
+| Symbol | Meaning | Symbol | Meaning |
 | --- | --- | --- | --- |
 | `P` | Player | `#` | Indestructible Block |
-| `E` | Normal Enemy / Hatchling | `D` | Destructible Block |
+| `E` | Normal Enemy or Hatchling | `D` | Destructible Block |
 | `B` | Boss Mantis | `R` | Reinforced Block |
-| `X` | Pintu keluar | `I` | Ice Tile |
-| `o` / `O` / `@` | Normal / Pumped / Remote Bomb | `.` | Tile kosong |
-| `*` | Ledakan | `!` | Peringatan serangan boss |
+| `X` | Exit | `I` | Ice Tile |
+| `o` `O` `@` | Normal, Pumped, Remote Bomb | `.` | Empty tile |
+| `*` | Explosion | `!` | Boss attack warning |
 | `+` `f` `s` `r` `h` | Power-Up: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | | |
 
-### Aturan Penting
+### Rules
 
-| Hal | Nilai |
+| Item | Value |
 | --- | --- |
-| Nyawa | Awal 3, maksimum 5. Setelah kehilangan nyawa, kebal selama 1,5 detik |
-| Kapasitas bomb | Awal 1, maksimum 3 |
-| Jangkauan ledakan | Awal 1 tile, maksimum 5 |
-| Normal Bomb | Meledak setelah 3 detik |
-| Pumped Bomb | Meledak setelah 4,5 detik, jangkauan +2 (maks. 7), 2 damage ke boss |
-| Remote Bomb | Meledak saat tombol detonate ditekan |
-| Ledakan | Berlangsung 0,5 detik, menyebar ke 4 arah |
-| Power-Up | 30% kemungkinan muncul saat Destructible Block hancur |
-| Skor | Normal Enemy 100, Mantis 500. Saat menang: +100 per nyawa tersisa, +10 per detik tersisa |
+| Lives | Start at 3, maximum 5. Invulnerable for 1.5 seconds after losing a life |
+| Bomb capacity | Starts at 1, maximum 3 |
+| Blast range | Starts at 1 tile, maximum 5 |
+| Normal Bomb | Explodes after 3 seconds |
+| Pumped Bomb | Explodes after 4.5 seconds, range +2 (maximum 7), destroys Reinforced Blocks, 2 damage to Mantis |
+| Remote Bomb | Explodes on detonate, 1 damage to Mantis |
+| Explosion | Lasts 0.5 seconds and spreads in four directions |
+| Power-Up | 30 percent chance when a Destructible Block is destroyed |
+| Score | Normal Enemy 100, Mantis 500. On a win: +100 per remaining life, +10 per remaining second |
 
----
+## Task Division
 
-## Pembagian Tugas
-
-| Nama | NIM | Peran | Tanggung jawab | Package |
-| --- | --- | --- | --- | --- |
-| Muhammad Alfath Yubi Sanovan | 18225100 | System Architect & Orchestrator | Kontrak antarsistem, game loop & concurrency, gerak/nyawa/respawn player, menu & alur game, integrasi, asistensi, release | `app`, `core`, `engine`, `input`, `player` |
-| Almer Elrasha Putra Kartaga | 18225012 | Bomb, Explosion, Block, Power-Up & Score | Tiga jenis bomb, ledakan & chain reaction, tiga jenis block, Power-Up, skor | `bomb`, `block`, `powerup`, `score` |
-| Leonardo Christian Lie | 18225114 | Enemy, Boss & Combat | Patrol & Chase Enemy, boss Mantis (2 fase, 4 serangan, Hatchling), cek menang/kalah | `enemy`, `enemy.boss`, `rules` |
-| Ayu Nagita Cahyaning Wulan | 18225024 | Map, Environment, Renderer, GUI & Dokumentasi | Loader & validator map, Ice Tile, file konfigurasi, tampilan CLI & HUD, How to Play, buklet, log activity | `map`, `view.cli`, `view.gui`, `config/`, `doc/` |
-
-Rincian tugas per ID, tenggat, dan kriteria selesai dicatat di tracker tim yang dibagikan di grup.
-
----
-
-## Daftar Fitur dan Status
-
-**Status:** ✅ Selesai · 🟡 Sedang dikerjakan · ⬜ Belum dimulai
-
-### Fitur Wajib
-
-| Kode | Fitur | PIC | Status |
+| Name | NIM | Role | Packages |
 | --- | --- | --- | --- |
-| — | Kontrak bersama: tipe inti, interface antarsistem, `Player` (C-01) | Yubi | ✅ |
-| — | Renderer CLI, HUD, layar menu / How to Play / pause / game over (C-03) | Nagita | ✅ |
-| F00 | Inisialisasi permainan, validasi map, restart | Yubi, Nagita | ✅ |
-| F01 | Player: gerak, nyawa, respawn, interaksi dengan bomb | Yubi | ✅ |
-| F02 | Bomb: Normal, Pumped, Remote | Almer | 🟡 |
-| F03 | Explosion dan chain reaction | Almer | ⬜ |
-| F04 | Block: Indestructible, Destructible, Reinforced | Almer | 🟡 |
-| F05 | Enemy: Patrol, Chase, boss Mantis | Leon | ✅ |
-| F06 | Power-Up: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | Almer | 🟡 |
-| F07 | Map White Glacier dan Ice Tile | Nagita, Yubi | ✅ |
-| F08 | Score | Almer | ⬜ |
-| F09 | Game Flow: menu, state, pause, game over | Yubi, Leon, Nagita | 🟡 |
+| Muhammad Alfath Yubi Sanovan | 18225100 | System architect and integrator: contracts, game loop and concurrency, player, menu and game flow, integration, release | `app`, `core`, `engine`, `input`, `player` |
+| Almer Elrasha Putra Kartaga | 18225012 | Bombs, explosions, blocks, Power-Ups, score | `bomb`, `block`, `powerup`, `score` |
+| Leonardo Christian Lie | 18225114 | Patrol and Chase Enemies, boss Mantis (two phases, four attacks, Hatchlings), win and lose check | `enemy`, `enemy.boss`, `rules` |
+| Ayu Nagita Cahyaning Wulan | 18225024 | Map loader and validator, Ice Tile, config files, CLI and GUI views, Map Maker, documents | `map`, `view`, `config/`, `doc/` |
 
-Catatan status 🟡:
+The full task division is in `doc/K2_H_PembagianTugas.pdf`, and the task status is in `doc/TODO.md`.
 
-- **F02:** Normal Bomb sudah bisa dipasang dan fuse-nya berjalan. Pumped dan Remote Bomb belum.
-- **F04:** tiga kelas block dan `BlockFactory` sudah ada. Interaksi dengan ledakan menunggu F03.
-- **F06:** efek kelima power-up, pengambilan, dan drop dari block sudah ada. Drop baru terjadi setelah ledakan (F03) bisa menghancurkan block.
-- **F09:** menu, How to Play, pause (lanjut / restart / kembali ke menu), game over, dan cek WIN/LOSE sudah berjalan. Skor akhir menunggu F08.
+## Features and Status
 
-### Bonus (target, dikerjakan setelah fitur wajib selesai)
+Status values: **Done** (merged into `main`), **Local** (works in the working tree, waiting for a pull request), **In progress**, **Pending**.
 
-| Kode | Bonus | PIC | Status |
+### Required Features
+
+| Code | Feature | Owner | Status |
 | --- | --- | --- | --- |
-| B01 | GUI (libGDX, MVC) | Nagita | ⬜ |
-| B02 | Bomb Kick | Almer | ⬜ |
-| B03 | Map Maker | Nagita | ⬜ |
-| B04 | Local Multiplayer | Almer | ⬜ |
-| B05 | Design Pattern tambahan (target 5 pattern) | Yubi | ⬜ |
-| BXX | Kreativitas | Leon | ⬜ |
+| F00 | Game initialisation, map validation, restart | Yubi, Nagita | Done |
+| F01 | Player: movement, lives, respawn, bomb interaction | Yubi | Done |
+| F02 | Bombs: Normal, Pumped, Remote | Almer | In progress. Normal Bomb placement and fuse work. Pumped and Remote are pending |
+| F03 | Explosion and chain reaction | Almer | Pending |
+| F04 | Blocks: Indestructible, Destructible, Reinforced | Almer | In progress. Classes and `BlockFactory` exist. Destruction waits for F03 |
+| F05 | Enemies: Patrol, Chase, boss Mantis | Leon | Done |
+| F06 | Power-Ups: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | Almer | In progress. Effects, pickup, and drops exist. Drops wait for F03 |
+| F07 | White Glacier map and Ice Tile | Nagita, Yubi | Done |
+| F08 | Score | Almer | Pending |
+| F09 | Game flow: menu, states, pause, game over | Yubi, Leon, Nagita | In progress. Final score waits for F08 |
 
----
+### Bonuses
 
-## Struktur Repository
+| Code | Bonus | Owner | Status |
+| --- | --- | --- | --- |
+| B01 | GUI (LibGDX, MVC) | Nagita | In progress |
+| B02 | Bomb Kick | Almer | Pending |
+| B03 | Map Maker | Nagita | Local |
+| B04 | Local Multiplayer | Almer | Pending |
+| B05 | Extra design patterns (up to five) | Yubi | Pending |
+| BXX | Creativity | Leon | Pending |
 
-```
-.
-├── src/
-│   ├── main/java/com/nangorblast/
-│   │   ├── app/          App: entry point, menu utama               (Yubi)
-│   │   ├── core/         Tipe inti dan kontrak bersama              (Yubi)
-│   │   ├── engine/       World, GameSession, 5 thread, GameSnapshot (Yubi)
-│   │   ├── input/        Command, KeyInput, KeyBindings             (Yubi)
-│   │   ├── player/       Player, PlayerController (gerak, Ice Tile) (Yubi)
-│   │   ├── bomb/         Bomb dan Explosion                         (Almer)
-│   │   ├── block/        Block, tiga jenis block, BlockFactory      (Almer)
-│   │   ├── powerup/      Power-Up                                   (Almer)
-│   │   ├── score/        ScoreService                               (Almer)
-│   │   ├── enemy/        Normal Enemy, Hatchling                    (Leon)
-│   │   │   └── boss/     Mantis dan serangannya                     (Leon)
-│   │   ├── rules/        Cek menang/kalah                           (Leon)
-│   │   ├── map/          GameMap, Ice Tile, EntityFactory           (Nagita)
-│   │   │   └── loading/  Loader dan validator map + config          (Nagita)
-│   │   └── view/         GameView · cli/ renderer · gui/ (bonus)    (Nagita)
-│   ├── main/resources/   logback.xml
-│   └── test/java/        Unit test (JUnit 5)
-├── config/              white_glacier.properties, how-to-play.txt
-│   └── maps/             white_glacier.txt
-├── doc/                  PDF: pembagian tugas, class diagram, buklet, log activity
-├── Makefile
-├── build.gradle
-└── README.md
-```
+## Documents
 
----
+Every project document is in `doc/`:
 
-## Konsep OOP, Design Pattern, dan SOLID
+- `PRD.md` for scope and acceptance criteria, `ARCHITECTURE.md` for the design and implementation plan (including where each OOP concept, design pattern, and SOLID principle is applied), `DESIGN.md` for visual rules, `TODO.md` for task status, and `WORKFLOW.md` for team and agent working rules.
+- The specification, the Milestone 1 PDFs (task division and class diagram), and later the booklet and activity log.
+- `skills/` for reusable agent procedures.
 
-Tabel ini diperbarui seiring pengerjaan. Kolom **Lokasi** menunjuk kelas yang sudah ada di `main` atau yang direncanakan. Status 🟡 berarti kelasnya sudah ada tetapi belum dipakai dalam game yang berjalan.
+## Timeline
 
-### Tujuh Konsep Wajib
-
-| Konsep | Penerapan | Lokasi |
-| --- | --- | --- |
-| Inheritance | Semua benda di map turunan `Entity`; `Enemy` → `NormalEnemy` → Patrol/Chase/Hatchling dan `Enemy` → `Boss` → `Mantis`; tiga jenis block turunan `Block`; semua exception turunan `GameException` | `core.Entity`, `enemy`, `block.Block`, `core.GameException` |
-| Abstract Class / Interface | `Entity`, `Block`, `GameException` (abstract); `Tickable`, `Damageable`, `WorldView`, `GameView`, `InputSource`, `TerrainRule`, `ValidationRule` (interface) | `core`, `block`, `map`, `view`, `input` |
-| Polymorphism | `kind()`, `tick(dt)`, `takeDamage(...)`, dan `Block.isDestroyedBy(BombType)` dipanggil tanpa perlu tahu jenis konkretnya | `core.Entity`, `core.Damageable`, `block.Block` |
-| Generics | `EventBus.subscribe(Class<E>, Consumer<? super E>)`, `WorldView.entitiesOf(Class<T>)`, `EntityFactory<B, E, U>`, `ValidationRule<T>` | `core.EventBus`, `core.WorldView`, `map.EntityFactory`, `map.loading` |
-| Exceptions | Checked exception untuk map/config rusak dan input menu tidak valid (F00.3.7, F09.1.2.6) | `core.InvalidMapException`, `core.ConfigException`, `core.InvalidInputException` |
-| Collections | `List`, `Set`, `Map`, `ConcurrentHashMap`, `CopyOnWriteArrayList` | `core.EventBus`, `engine.GameSnapshot` |
-| Concurrency | `GameSnapshot` immutable untuk render, `AtomicLong` untuk ID serangan, koleksi concurrent di `EventBus`, akses layar Lanterna di-`synchronized`; 5 thread bernama (`nb-input`, `nb-logic`, `nb-enemy`, `nb-bomb-map`, `nb-render`) dengan satu `ReentrantLock` untuk World, antrean `LinkedBlockingQueue` dari input ke logika, dan `AtomicReference<GameSnapshot>` ke render | `engine.GameEngine`, `engine.World`, `core.DamageSource`, `core.EventBus`, `view.cli.TerminalSession` |
-
-### Design Pattern
-
-| Pattern | Penerapan | Status |
-| --- | --- | --- |
-| Observer | `EventBus` + `GameEvent`; contoh: `PowerUpDropper` mendengar `BlockDestroyed`, engine mengirim `PlayerDamaged` | ✅ |
-| Command | Tombol diubah `KeyBindings` menjadi `input.Command`, dikirim lewat antrean dari thread input ke thread logika | ✅ |
-| MVC | Model (`World`, `GameSession`) terpisah dari `GameView`; engine hanya kenal interface, CLI dari Nagita | ✅ |
-| State | `Boss.Stage` dan `ChaseEnemy.Mode` (Leon); alur PLAYING–PAUSED–WIN/LOSE menentukan arti tombol di `GameEngine` | ✅ |
-| Factory | `BlockFactory` membuat block sesuai jenis; `EntityFactory` membuat entitas dari map tanpa bergantung pada package lain | 🟡 |
-| Strategy | `PatrolMovement` / `ChaseMovement` dan tiap serangan Mantis (`BossAttack`); aturan validasi map (`ValidationRule`) | ✅ |
-
-### Prinsip SOLID
-
-| Prinsip | Contoh |
+| Date (WIB) | Event |
 | --- | --- |
-| Single Responsibility | `Player` menyimpan keadaan, `PlayerController` mengatur gerak, `World` menyimpan dunia, `GameSession` menjalankan aturan satu permainan, `GameEngine` mengatur thread |
-| Open/Closed | Jenis entitas dan event baru ditambahkan tanpa mengubah `core`; aturan validasi map baru cukup menambah `ValidationRule` |
-| Interface Segregation | `WorldView` (baca saja) dipisah dari `WorldMutator` (baca + ubah) |
-| Dependency Inversion | Engine bergantung pada interface `GameView` dan `WorldView`; `EntityFactory` menerima fungsi pembuat entitas, sehingga `map` tidak bergantung pada `block` atau `enemy` |
-
----
-
-## Alur Kerja Tim
-
-- `main` hanya berisi kode yang sudah di-review. Tidak ada push langsung ke `main`.
-- Setiap tugas dikerjakan di branch sesuai kolom **Branch** di tracker tim, misalnya `feat/B-01-normal-bomb`.
-- Masuk ke `main` lewat Pull Request, di-review minimal satu anggota lain, dan `./gradlew build` harus berhasil.
-- Pesan commit dalam bahasa Inggris: `feat(bomb): add Normal Bomb with 3s fuse (B-01)`.
-- Setiap anggota hanya mengubah package miliknya. Perubahan pada kontrak bersama (`core`, `engine`) dibahas dulu dengan Yubi.
-
----
-
-## Linimasa
-
-| Tanggal (WIB) | Kegiatan |
-| --- | --- |
-| 16 Nov 2026, 20.10 | Asistensi 1 |
-| 17 Nov 2026, 20.10 | **Milestone 1**: repository, PDF pembagian tugas, PDF class diagram |
-| 26 Nov 2026 | Target internal: semua fitur wajib berjalan di CLI |
-| 1 Des 2026 | Target internal: batas pengerjaan bonus |
-| 3 Des 2026, 20.10 | Asistensi 2 |
-| 4 Des 2026, 20.10 | **Milestone 2**: release GitHub (repo publik) berisi source code, buklet, dan log activity |
+| 16 November 2026, 20.10 | Assistance 1 |
+| 17 November 2026, 20.10 | Milestone 1: repository, task division PDF, class diagram PDF |
+| 26 November 2026 | Internal target: every required feature works in the CLI |
+| 1 December 2026 | Internal target: bonus cut-off |
+| 3 December 2026, 20.10 | Assistance 2 |
+| 4 December 2026, 20.10 | Milestone 2: public GitHub release with source code, booklet, and activity log |
