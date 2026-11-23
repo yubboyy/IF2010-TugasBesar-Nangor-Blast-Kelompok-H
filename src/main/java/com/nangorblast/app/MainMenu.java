@@ -9,6 +9,7 @@ import java.util.List;
 enum MainMenu {
     START_GAME("Start Game"),
     HOW_TO_PLAY("How to Play"),
+    MAP_MAKER("Map Maker"),
     EXIT("Exit");
 
     private final String label;
@@ -18,7 +19,7 @@ enum MainMenu {
     }
 
     static List<String> labels() {
-        return List.of(START_GAME.label, HOW_TO_PLAY.label, EXIT.label);
+        return List.of(START_GAME.label, HOW_TO_PLAY.label, MAP_MAKER.label, EXIT.label);
     }
 
     /** Turns a key into a menu choice, or explains why it is not one. */

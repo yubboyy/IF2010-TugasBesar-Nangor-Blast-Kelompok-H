@@ -4,8 +4,9 @@
 ; Keys follow decision D-19; update this file if KeyBindings changes.
 ## Goal
 Defeat all 5 Normal Enemies and Mantis, then reach the exit X within 300 s.
+Hatchlings that Mantis calls must be defeated too.
 ## Controls
-W A S D  move        B  place bomb        Q  detonate your Remote Bombs
+W A S D or arrows  move      B  place bomb      Q  detonate Remote Bombs
 N / E / R  choose a Normal, Pumped or Remote Bomb        P  pause
 ## Bombs
 Normal: 3 s fuse.  Pumped: 4.5 s fuse, +2 range, 2 damage to Mantis.
@@ -18,3 +19,5 @@ Watch the ! tiles: an attack lands there 1 s later. Mantis can only be
 hurt for 4 s right after Scythe Swipe or Jump Slam (HUD: VULNERABLE).
 ## Power-ups (sometimes inside D blocks)
 + more bombs   f longer blast   s faster   r Remote Detonator   h extra life
+## Map Maker
+Main menu 3. Arrows move, type a symbol to place it, Enter opens its menu.
