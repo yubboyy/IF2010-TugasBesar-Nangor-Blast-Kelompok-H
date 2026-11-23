@@ -17,6 +17,11 @@ dependencies {
     implementation 'org.slf4j:slf4j-api:2.0.16'
     runtimeOnly 'ch.qos.logback:logback-classic:1.5.12'
 
+    // GUI (bonus B01): LibGDX di atas LWJGL3. Hanya dimuat saat game dijalankan dengan --gui.
+    implementation 'com.badlogicgames.gdx:gdx:1.14.2'
+    implementation 'com.badlogicgames.gdx:gdx-backend-lwjgl3:1.14.2'
+    runtimeOnly 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-desktop'
+
     testImplementation platform('org.junit:junit-bom:5.11.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -42,6 +47,20 @@ jar {
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+}
+
+// G-04: renders every GUI screen, the art and the sounds to build/gui-preview for checking by eye and ear.
+tasks.register('guiPreview', JavaExec) {
+    group = 'verification'
+    description = 'Writes screenshots of every GUI screen, the art and the sounds to build/gui-preview.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.nangorblast.view.gui.GuiPreview'
+    workingDir = rootProject.projectDir
+}
+
+// `rm` tidak ada di cmd Windows, jadi log ikut dihapus oleh Gradle.
+tasks.named('clean') {
+    delete 'logs'
 }
 
 test {
