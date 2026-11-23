@@ -96,6 +96,20 @@ class EnemyCombatTest {
     }
 
     @Test
+    void tick_followsPlayerToTheRespawnTile_isANewContact() {
+        Player player = player(new Position(3, 2));
+        PatrolEnemy enemy = patrolEnemy(new Position(2, 2), new Position(3, 2), new Position(4, 2));
+        enemy.tick(STEP_SECONDS);                        // first contact costs a life
+
+        player.respawnAt(new Position(4, 2));
+        enemy.tick(STEP_SECONDS);                        // follows at once, while the player is invulnerable
+        player.tick(GameConstants.RESPAWN_INVULNERABILITY_SECONDS + 0.1);
+        enemy.tick(0.01);
+
+        assertEquals(GameConstants.PLAYER_START_LIVES - 2, player.getLives());
+    }
+
+    @Test
     void tick_defeatedEnemy_neitherMovesNorHurts() {
         Player player = player(new Position(3, 2));
         PatrolEnemy enemy = patrolEnemy(new Position(2, 2), new Position(3, 2));

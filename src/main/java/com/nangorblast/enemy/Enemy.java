@@ -30,6 +30,7 @@ public abstract class Enemy extends Entity implements Damageable, Tickable {
     private final double speedTilesPerSecond;
     private int health;
     private DamageSource contactHit;  // null while no player shares this tile
+    private Position contactTile;
 
     protected Enemy(Position spawn, int health, int scoreValue, double speedTilesPerSecond, WorldMutator world) {
         super(spawn);
@@ -74,7 +75,7 @@ public abstract class Enemy extends Entity implements Damageable, Tickable {
     /**
      * Contact damage (F01.2.2.1, F05.3.1.7). One contact episode is one activation: a player who
      * stays on this tile is hit once, not every tick (F01.2.2.2). The episode ends when the tiles
-     * no longer match, e.g. after the player respawns.
+     * no longer match, e.g. after the player respawns, and meeting again on another tile is a new one.
      */
     protected void hurtPlayersOnMyTile() {
         List<Player> touching = livingPlayersAt(getPosition());
@@ -82,7 +83,8 @@ public abstract class Enemy extends Entity implements Damageable, Tickable {
             contactHit = null;
             return;
         }
-        if (contactHit == null) {
+        if (contactHit == null || !getPosition().equals(contactTile)) {
+            contactTile = getPosition();
             contactHit = DamageSource.newActivation(DamageType.ENEMY_CONTACT, 0);
         }
         for (Player player : touching) {

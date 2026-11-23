@@ -87,6 +87,22 @@ class ChaseEnemyTest {
         assertEquals(GameConstants.SCORE_HATCHLING, hatchling.getScoreValue());
     }
 
+    @Test
+    void hatchling_keepsItsSpeedWhenTheStepTimeIsNotAWholeNumberOfTicks() {
+        player(new Position(12, 8));
+        Hatchling hatchling = new Hatchling(new Position(1, 1), world);
+        world.add(hatchling);
+
+        int moves = 0;
+        for (int tick = 0; tick < 101; tick++) {       // just over 5 s of 50 ms ticks
+            Position before = hatchling.getPosition();
+            hatchling.tick(0.05);
+            moves += hatchling.getPosition().equals(before) ? 0 : 1;
+        }
+
+        assertEquals((int) (5 * GameConstants.HATCHLING_SPEED_TILES_PER_SECOND), moves);
+    }
+
     private Player player(Position at) {
         Player player = new Player(at);
         world.add(player);
