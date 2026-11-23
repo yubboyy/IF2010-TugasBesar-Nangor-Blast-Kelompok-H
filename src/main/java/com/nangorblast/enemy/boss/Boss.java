@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -49,7 +50,6 @@ public abstract class Boss extends Enemy {
     }
 
     private static final Logger log = LoggerFactory.getLogger(Boss.class);
-    private static final long NO_HIT_YET = 0;
 
     private final BossArena arena;
     private final Random random;
@@ -63,7 +63,8 @@ public abstract class Boss extends Enemy {
     private AttackPlan plan;
     private DamageSource attackHit;
     private boolean vulnerableAfterCurrentAttack;
-    private long lastHitActivationId = NO_HIT_YET;
+    // Every activation that did damage, not just the last: overlapping explosions hit on alternate ticks.
+    private final Set<Long> hitActivationIds = new HashSet<>();
 
     protected Boss(Position spawn, int maxHealth, int scoreValue, double speedTilesPerSecond,
                    BossArena arena, Random random, WorldMutator world) {
@@ -111,11 +112,11 @@ public abstract class Boss extends Enemy {
     @Override
     public boolean takeDamage(DamageSource source) {
         boolean ignored = !isActive() || !isVulnerable() || source.bossDamage() <= 0
-                || source.activationId() == lastHitActivationId;
+                || hitActivationIds.contains(source.activationId());
         if (ignored) {
             return false;
         }
-        lastHitActivationId = source.activationId();
+        hitActivationIds.add(source.activationId());
         int healthLeft = loseHealth(source.bossDamage());
         world.events().publish(new GameEvent.BossDamaged(this, healthLeft));
         if (healthLeft == 0) {
