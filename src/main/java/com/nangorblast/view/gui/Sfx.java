@@ -12,8 +12,8 @@ import java.util.List;
 import com.nangorblast.view.gui.SfxSynth.Layer;
 
 /**
- * Every sound of the GUI, written as a recipe of tones the way {@link SpriteArt} writes pictures as
- * text. They were composed for this game: there are no audio files and no third-party assets.
+ * Every sound of the GUI, written as a recipe of tones the way {@link Toys} builds the models in
+ * code. They were composed for this game: there are no audio files and no third-party assets.
  *
  * <p>A tone is (start Hz, end Hz, seconds, volume 0..1). Tones of one layer follow each other and
  * layers play together. Volume is the mix: footsteps and the cursor are quiet because they repeat

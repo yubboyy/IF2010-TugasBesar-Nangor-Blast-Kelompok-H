@@ -19,7 +19,7 @@ import com.nangorblast.map.maker.MapMakerView;
 import com.nangorblast.view.GameView;
 
 /**
- * Opens the GUI and runs the same menu flow as the terminal in it (G-01, B01).
+ * Opens the window and runs the game's menu flow in it (G-01, B01, G-06).
  *
  * <p>Threads: LibGDX must own the main thread, so the menu flow (which waits for keys, and for a
  * game to end) runs on {@code nb-menu}, and the engine starts its five threads from there as usual.
@@ -50,6 +50,7 @@ public final class GuiLauncher {
      */
     public static void run(String levelName, String customLevelName, Flow flow) throws InterruptedException {
         Objects.requireNonNull(flow, "flow");
+        System.setProperty("java.awt.headless", "true"); // TextImages draws letters with AWT, which must not open windows
         Lwjgl3ApplicationConfiguration.useGlfwAsync(); // macOS only: no -XstartOnFirstThread needed
         AtomicReference<GuiScreen> screen = new AtomicReference<>(new GuiScreen.Blank());
         GdxApp app = new GdxApp(screen);
@@ -110,6 +111,7 @@ public final class GuiLauncher {
         DisplayMode monitor = Lwjgl3ApplicationConfiguration.getDisplayMode();
         GuiLayout.Size window = GuiLayout.windowSize(monitor.width, monitor.height);
         settings.setWindowedMode(window.width(), window.height());
+        settings.setBackBufferConfig(8, 8, 8, 8, 16, 0, 4); // 4x multisampling smooths the 3D edges; ignored where unsupported
         settings.useVsync(true);
         settings.setForegroundFPS(FRAMES_PER_SECOND);
         settings.setWindowListener(new Lwjgl3WindowAdapter() {

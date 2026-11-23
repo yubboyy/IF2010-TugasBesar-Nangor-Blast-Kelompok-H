@@ -1,4 +1,4 @@
-package com.nangorblast.view.cli;
+package com.nangorblast.view;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

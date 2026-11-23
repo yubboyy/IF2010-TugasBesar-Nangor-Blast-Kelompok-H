@@ -20,7 +20,7 @@ import com.nangorblast.engine.Hud;
 import com.nangorblast.engine.Sprite;
 import com.nangorblast.map.TestMaps;
 import com.nangorblast.map.maker.MapMakerFrame;
-import com.nangorblast.view.cli.TestSnapshots;
+import com.nangorblast.view.TestSnapshots;
 
 /**
  * G-05: what is heard and flashed is read from two screens in a row, never from the rules. Each test

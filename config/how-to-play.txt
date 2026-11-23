@@ -1,6 +1,6 @@
 ; How to Play page for the main menu (F09.1.1, task M-06, owner: Nagita).
 ; Lines starting with ';' are notes and are not shown. "## " starts a heading.
-; Max 76 characters per line and 20 lines, so it fits an 80 x 24 terminal (a test checks this).
+; Max 76 characters per line and 19 lines, so it fits the window's card (ScreenPainterTest checks this).
 ; Keys follow decision D-19; update this file if KeyBindings changes.
 ## Goal
 Defeat all 5 Normal Enemies and Mantis, then reach the exit X within 300 s.

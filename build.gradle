@@ -10,14 +10,11 @@ repositories {
 }
 
 dependencies {
-    // Input keyboard real-time + tampilan terminal
-    implementation 'com.googlecode.lanterna:lanterna:3.1.5'
-
     // Logging: SLF4J (API) + Logback (implementasi). Konfigurasi: src/main/resources/logback.xml
     implementation 'org.slf4j:slf4j-api:2.0.16'
     runtimeOnly 'ch.qos.logback:logback-classic:1.5.12'
 
-    // GUI (bonus B01): LibGDX di atas LWJGL3. Hanya dimuat saat game dijalankan dengan --gui.
+    // GUI 3D (B01): LibGDX di atas LWJGL3, satu-satunya tampilan sejak 23 November 2026.
     implementation 'com.badlogicgames.gdx:gdx:1.14.2'
     implementation 'com.badlogicgames.gdx:gdx-backend-lwjgl3:1.14.2'
     runtimeOnly 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-desktop'

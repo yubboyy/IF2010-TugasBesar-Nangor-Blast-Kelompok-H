@@ -8,7 +8,7 @@ import com.nangorblast.engine.Sprite;
 
 /**
  * What the player still has to do, read from the sprites of one snapshot, so the HUD and the map
- * agree and the engine does not need extra HUD fields for it. Shared by the CLI and the GUI.
+ * agree and the engine does not need extra HUD fields for it.
  *
  * @param enemiesLeft Normal Enemies still on the map, Hatchlings included (they are Normal Enemies)
  * @param bossAlive whether the boss is still on the map

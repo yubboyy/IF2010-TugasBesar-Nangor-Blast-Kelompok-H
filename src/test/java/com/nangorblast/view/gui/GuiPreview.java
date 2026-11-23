@@ -1,18 +1,14 @@
 package com.nangorblast.view.gui;
 
-import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
-
-import javax.imageio.ImageIO;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
@@ -40,35 +36,29 @@ import com.nangorblast.map.loading.MapSetupLoader;
 import com.nangorblast.map.maker.DraftValidator;
 import com.nangorblast.map.maker.MapDraft;
 import com.nangorblast.map.maker.MapMakerFrame;
-import com.nangorblast.view.cli.HowToPlayText;
-import com.nangorblast.view.cli.TestSnapshots;
+import com.nangorblast.view.HowToPlayText;
+import com.nangorblast.view.TestSnapshots;
 
 /**
- * G-04, run with {@code ./gradlew guiPreview}: every screen at three window sizes as PNG, the art as
- * contact sheets and every sound as WAV, in {@code build/gui-preview}. It uses a hidden window, so it
- * needs OpenGL and is not part of {@code ./gradlew build}.
+ * Run with {@code ./gradlew guiPreview}: every screen of the 3D window as PNG, line-ups of the 3D models, and every
+ * sound as WAV, in {@code build/gui-preview}. It uses a hidden window, so it needs OpenGL and is not part of
+ * {@code ./gradlew build}.
  */
 final class GuiPreview {
 
     private static final Path OUT = Path.of("build", "gui-preview");
-    private static final int[][] SIZES = {{1024, 576}, {800, 600}, {1920, 1080}};
-    private static final int SHEET_COLUMNS = 10;
-    private static final int SHEET_SCALE = 4;
-    private static final int SHEET_GAP = 8;
+    private static final List<String> MENU = List.of("Start Game", "How to Play", "Map Maker", "Exit");
 
     private GuiPreview() {
     }
 
     public static void main(String[] args) throws Exception {
+        System.setProperty("java.awt.headless", "true");
         Lwjgl3ApplicationConfiguration.useGlfwAsync();
         Files.createDirectories(OUT.resolve("sfx"));
         for (Sfx sfx : Sfx.values()) {
-            Files.write(OUT.resolve("sfx").resolve(sfx.name().toLowerCase(java.util.Locale.ROOT) + ".wav"),
-                    SfxSynth.wav(sfx));
+            Files.write(OUT.resolve("sfx").resolve(sfx.name().toLowerCase(Locale.ROOT) + ".wav"), SfxSynth.wav(sfx));
         }
-        writeArtSheets();
-
-        Map<String, GuiScreen> screens = screens();
         Lwjgl3ApplicationConfiguration settings = new Lwjgl3ApplicationConfiguration();
         settings.setInitialVisible(false);
         settings.disableAudio(true);
@@ -77,64 +67,120 @@ final class GuiPreview {
             @Override
             public void create() {
                 HdpiUtils.setMode(HdpiMode.Pixels); // draw into exactly the pixels of the requested size
-                GdxCanvas canvas = new GdxCanvas();
-                for (int[] size : SIZES) {
-                    screens.forEach((name, screen) -> screenshot(canvas, size[0], size[1], name, screen));
+                try {
+                    shots();
+                } catch (Exception failed) {
+                    throw new IllegalStateException(failed);
                 }
-                canvas.dispose();
                 Gdx.app.exit();
             }
         }, settings);
         System.out.println("Preview written to " + OUT.toAbsolutePath());
     }
 
-    private static void screenshot(GdxCanvas canvas,int width, int height, String name, GuiScreen screen) {
-        FrameBuffer target = new FrameBuffer(Pixmap.Format.RGB888, width, height, false);
-        target.begin();
-        canvas.resize(width, height);
-        canvas.begin(0);
-        ScreenPainter.paint(canvas, screen);
-        Panels.windowKeys(canvas, true);
-        canvas.end();
-        Pixmap shot = Pixmap.createFromFrameBuffer(0, 0, width, height);
-        target.end();
-        PixmapIO.writePNG(new FileHandle(OUT.resolve(name + "-" + width + "x" + height + ".png").toFile()), shot, -1, true);
-        shot.dispose();
-        target.dispose();
-    }
-
-    private static Map<String, GuiScreen> screens() throws Exception {
-        Map<String, GuiScreen> screens = new LinkedHashMap<>();
-        List<String> menu = List.of("Start Game", "How to Play", "Map Maker", "Exit");
-        screens.put("01-menu", new GuiScreen.Menu(menu, Optional.empty()));
-        screens.put("02-menu-error", new GuiScreen.Menu(menu, Optional.of("'9' is not a menu option. Press 1-4.")));
-        screens.put("03-how-to-play", new GuiScreen.HowToPlay(HowToPlayText.load(Path.of("config", "how-to-play.txt"))));
+    private static void shots() throws Exception {
+        Scene3d scene = new Scene3d();
+        GdxCanvas canvas = new GdxCanvas();
+        Shooter shoot = new Shooter(scene, canvas);
+        for (AvatarLook look : AvatarLook.values()) {
+            shoot.take("01-menu-" + look.name().toLowerCase(Locale.ROOT), menu(Optional.empty()), look, 0, 1.3f, 1024, 576);
+        }
+        AvatarLook look = AvatarLook.GLACIER_SCOUT;
+        shoot.take("01-menu", menu(Optional.empty()), look, 1, 1.0f, 1920, 1080);
+        shoot.take("02-menu-error", menu(Optional.of("'9' is not a menu option. Press 1-4.")), look, 0, 0.4f, 1024, 576);
+        shoot.take("03-how-to-play", new GuiScreen.HowToPlay(HowToPlayText.load(Path.of("config", "how-to-play.txt"))),
+                look, -1, 0.4f, 1024, 576);
 
         MapSetup setup = new MapSetupLoader().load(Path.of("config", "white_glacier.properties"));
-        GameSnapshot start = GameSession.start(setup, new Random(1)).snapshot(); // exactly what the engine sends
-        screens.put("04-game-start", new GuiScreen.Game(start, "White Glacier"));
-
+        GuiScreen start = new GuiScreen.Game(GameSession.start(setup, new Random(1)).snapshot(), "White Glacier");
+        shoot.take("04-game-start", start, look, -1, 0.4f, 1024, 576);
+        shoot.take("04-game-start", start, look, -1, 0.4f, 800, 600);
         GuiScreen.Game busy = new GuiScreen.Game(busyFrame(), "White Glacier");
-        screens.put("05-game-everything", busy);
-        screens.put("06-game-exit-open", new GuiScreen.Game(TestSnapshots.snapshot(
+        shoot.take("05-game-everything", busy, AvatarLook.ARCTIC_FOX, -1, 0.9f, 1024, 576);
+        shoot.take("05-game-everything", busy, AvatarLook.ARCTIC_FOX, -1, 0.9f, 1920, 1080);
+        shoot.take("06-game-exit-open", new GuiScreen.Game(TestSnapshots.snapshot(
                 List.of(new Sprite(EntityKind.PLAYER, new Position(11, 1), "")), Set.of(), Set.of(),
-                new Hud(4, 1500, 140, BombType.NORMAL, 2, 3, true)), "White Glacier"));
-        screens.put("07-pause", new GuiScreen.Pause(List.of("Resume", "Restart", "Back to main menu"), Optional.of(busy)));
-        screens.put("08-win", new GuiScreen.GameOver(GameState.WIN, 2450));
-        screens.put("09-lose", new GuiScreen.GameOver(GameState.LOSE, 300));
+                new Hud(4, 1500, 140, BombType.NORMAL, 2, 3, true)), "White Glacier"), AvatarLook.PENGUIN, -1, 0.4f, 1024, 576);
+        shoot.take("07-pause", new GuiScreen.Pause(List.of("Resume", "Restart", "Back to main menu"), Optional.of(busy)),
+                AvatarLook.ARCTIC_FOX, 0, 0.4f, 1024, 576);
+        shoot.take("08-win", new GuiScreen.GameOver(GameState.WIN, 2450), AvatarLook.POLAR_BEAR, -1, 1.1f, 1024, 576);
+        shoot.take("09-lose", new GuiScreen.GameOver(GameState.LOSE, 300), AvatarLook.POLAR_BEAR, -1, 1.1f, 1024, 576);
 
         MapDraft glacier = MapDraft.of(TestMaps.whiteGlacier());
-        screens.put("10-maker-ready", maker(glacier, "White Glacier (copy)", "", List.of()));
-        screens.put("11-maker-problems", maker(MapDraft.blank(), "New map", "'q' is not a legend symbol.", List.of()));
-        screens.put("12-maker-menu", maker(glacier, "Slot 2", "", List.of("Play this map", "Save to a slot",
-                "Load from a slot", "Start from White Glacier", "New blank map", "Back to main menu")));
-        return screens;
+        shoot.take("10-maker-ready", maker(glacier, "White Glacier (copy)", "", List.of()), look, -1, 0.5f, 1024, 576);
+        shoot.take("11-maker-problems", maker(MapDraft.blank(), "New map", "'q' is not a legend symbol.", List.of()),
+                look, -1, 0.5f, 1024, 576);
+        shoot.take("12-maker-menu", maker(glacier, "Slot 2", "", List.of("Play this map", "Save to a slot",
+                "Load from a slot", "Start from White Glacier", "New blank map", "Back to main menu")), look, 2, 0.5f,
+                1024, 576);
+
+        shoot.take("13-cast", lineUp(5, ".....", List.of(
+                new Sprite(EntityKind.PLAYER, new Position(0, 1), ""),
+                new Sprite(EntityKind.NORMAL_ENEMY, new Position(1, 1), ""),
+                new Sprite(EntityKind.NORMAL_ENEMY, new Position(2, 1), Sprite.CHASE),
+                new Sprite(EntityKind.NORMAL_ENEMY, new Position(3, 1), Sprite.HATCHLING),
+                new Sprite(EntityKind.BOSS, new Position(4, 1), ""))), look, -1, 1.0f, 1024, 576);
+        List<Sprite> items = new ArrayList<>();
+        for (BombType type : BombType.values()) {
+            items.add(new Sprite(EntityKind.BOMB, new Position(type.ordinal(), 1), type.name()));
+        }
+        for (PowerUpType type : PowerUpType.values()) {
+            items.add(new Sprite(EntityKind.POWER_UP, new Position(3 + type.ordinal(), 1), type.name()));
+        }
+        shoot.take("14-items", lineUp(8, "........", items), look, -1, 1.0f, 1024, 576);
+        scene.dispose();
+        canvas.dispose();
+    }
+
+    /** Draws one screen at twice the size and halves it, which smooths edges like the window's multisampling. */
+    private record Shooter(Scene3d scene, GdxCanvas canvas) {
+
+        void take(String name, GuiScreen screen, AvatarLook look, int lit, float seconds, int width, int height) {
+            int bigWidth = 2 * width;
+            int bigHeight = 2 * height;
+            Animation animation = new Animation();
+            animation.advance(seconds, screen);
+            if (screen instanceof GuiScreen.Game game && name.contains("everything")) { // show the short effects too
+                animation.follow(game, game, List.of(Cue.at(Sfx.PICKUP, new Position(6, 1)),
+                        Cue.at(Sfx.ENEMY_DOWN, new Position(4, 7)), Cue.at(Sfx.HURT, new Position(12, 3))));
+                animation.advance(0.12f, screen);
+            }
+            FrameBuffer target = new FrameBuffer(Pixmap.Format.RGB888, bigWidth, bigHeight, true);
+            target.begin();
+            canvas.resize(bigWidth, bigHeight);
+            GdxApp.draw(scene, canvas, screen, animation, look, lit, seconds, 1, true);
+            Pixmap big = Pixmap.createFromFrameBuffer(0, 0, bigWidth, bigHeight);
+            target.end();
+            Pixmap shot = new Pixmap(width, height, big.getFormat());
+            shot.setFilter(Pixmap.Filter.BiLinear);
+            shot.drawPixmap(big, 0, 0, bigWidth, bigHeight, 0, 0, width, height);
+            PixmapIO.writePNG(new FileHandle(OUT.resolve(name + "-" + width + "x" + height + ".png").toFile()), shot, -1,
+                    true);
+            big.dispose();
+            shot.dispose();
+            target.dispose();
+        }
+    }
+
+    private static GuiScreen menu(Optional<String> error) {
+        return new GuiScreen.Menu(MENU, error);
+    }
+
+    /** A short board with everything on its middle row, so the camera comes close: a sheet of the 3D models. */
+    private static GuiScreen.Game lineUp(int columns, String middleRow, List<Sprite> sprites) {
+        char[][] terrain = new char[3][columns];
+        for (char[] row : terrain) {
+            Arrays.fill(row, '.');
+        }
+        terrain[1] = middleRow.toCharArray();
+        return new GuiScreen.Game(new GameSnapshot(terrain, sprites, Set.of(), Set.of(),
+                new Hud(3, 0, 300, BombType.NORMAL, 1, 1, false), GameState.PLAYING), "Line-up");
     }
 
     private static GuiScreen maker(MapDraft draft, String name, String message, List<String> menu) {
         List<String> problems = new DraftValidator().check(draft, name).problems();
         return new GuiScreen.Maker(new MapMakerFrame(draft.rows(), new Position(4, 1), name, true, problems, message,
-                false, menu.isEmpty() ? "" : "MAP MAKER", menu));
+                !message.isEmpty(), menu.isEmpty() ? "" : "MAP MAKER", menu));
     }
 
     /** Every kind of thing the map can show, at once. */
@@ -160,33 +206,5 @@ final class GuiPreview {
                 new Position(2, 5));
         Set<Position> warning = Set.of(new Position(8, 8), new Position(9, 8), new Position(10, 8), new Position(1, 2));
         return TestSnapshots.snapshot(sprites, blast, warning, new Hud(2, 700, 42, BombType.PUMPED, 2, 3, true));
-    }
-
-    private static void writeArtSheets() throws IOException {
-        List<int[]> sprites = new ArrayList<>();
-        for (SpriteId id : SpriteId.values()) {
-            sprites.addAll(SpriteArt.frames(id));
-        }
-        writeSheet(sprites, SpriteArt.SIZE, OUT.resolve("sprites.png"));
-        List<int[]> avatars = new ArrayList<>();
-        for (AvatarId id : AvatarId.values()) {
-            avatars.add(AvatarArt.pixels(id));
-        }
-        writeSheet(avatars, AvatarArt.SIZE, OUT.resolve("avatars.png"));
-    }
-
-    private static void writeSheet(List<int[]> pictures, int size, Path file) throws IOException {
-        int cell = size * SHEET_SCALE + SHEET_GAP;
-        int rows = (pictures.size() + SHEET_COLUMNS - 1) / SHEET_COLUMNS;
-        BufferedImage sheet = new BufferedImage(SHEET_COLUMNS * cell, rows * cell, BufferedImage.TYPE_INT_ARGB);
-        for (int i = 0; i < pictures.size(); i++) {
-            for (int y = 0; y < size * SHEET_SCALE; y++) {
-                for (int x = 0; x < size * SHEET_SCALE; x++) {
-                    int rgba = pictures.get(i)[y / SHEET_SCALE * size + x / SHEET_SCALE];
-                    sheet.setRGB(i % SHEET_COLUMNS * cell + x, i / SHEET_COLUMNS * cell + y, (rgba >>> 8) | (rgba << 24));
-                }
-            }
-        }
-        ImageIO.write(sheet, "png", file.toFile());
     }
 }

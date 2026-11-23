@@ -9,8 +9,8 @@ import com.nangorblast.input.KeyBindings;
 import com.nangorblast.input.KeyInput;
 
 /**
- * Keeps Deeper walking while a move key is held (G-04). The engine takes one key per step, as it
- * gets from a terminal's key repeat, so the GUI sends the newest held move key again and again.
+ * Keeps Deeper walking while a move key is held (G-04). The engine takes one key per step, like a
+ * keyboard's own key repeat, so the GUI sends the newest held move key again and again.
  *
  * <p>The repeat starts after a short delay, so a tap is exactly one tile, and it only runs where it
  * makes sense: moving in the game, and moving the cursor in the Map Maker. It never runs on a menu,

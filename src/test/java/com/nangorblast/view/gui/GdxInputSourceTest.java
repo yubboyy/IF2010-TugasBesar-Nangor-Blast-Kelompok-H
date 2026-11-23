@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 
 import com.badlogic.gdx.Input.Keys;
 import com.nangorblast.input.KeyInput;
-import com.nangorblast.view.cli.TestSnapshots;
+import com.nangorblast.view.TestSnapshots;
 
-/** G-01: LibGDX key events become the same library-free keys the terminal sends. No window is needed. */
+/** G-01: LibGDX key events become library-free keys, so the menus and the engine never see LibGDX. No window is needed. */
 class GdxInputSourceTest {
 
     private final AtomicInteger soundToggles = new AtomicInteger();
@@ -35,6 +35,50 @@ class GdxInputSourceTest {
         assertEquals(List.of(KeyInput.Type.ARROW_UP, KeyInput.Type.ARROW_DOWN, KeyInput.Type.ARROW_LEFT,
                 KeyInput.Type.ARROW_RIGHT, KeyInput.Type.ENTER, KeyInput.Type.ENTER, KeyInput.Type.ESCAPE),
                 drain().stream().map(KeyInput::type).toList());
+    }
+
+    @Test
+    void leftAndRightOnTheMainMenuChangeTheOutfitAndNeverReachTheMenu() {
+        List<Integer> steps = new ArrayList<>();
+        GdxInputSource window = new GdxInputSource(() -> { }, () -> { }, steps::add);
+        window.update(0, new GuiScreen.Menu(List.of("Start Game", "Exit"), Optional.empty()));
+        window.keyDown(Keys.RIGHT);
+        window.keyDown(Keys.LEFT);
+
+        assertEquals(List.of(1, -1), steps);
+        assertEquals(Optional.empty(), window.poll());
+
+        window.update(0, new GuiScreen.Game(TestSnapshots.whiteGlacierAtStart(), "White Glacier"));
+        window.keyDown(Keys.LEFT);
+        assertEquals(List.of(1, -1), steps, "in the game the arrows walk");
+        assertEquals(Optional.of(KeyInput.of(KeyInput.Type.ARROW_LEFT)), window.poll());
+    }
+
+    @Test
+    void upDownAndEnterPickAMenuButtonByItsNumber() {
+        GdxInputSource window = new GdxInputSource(() -> { }, () -> { });
+        window.update(0, new GuiScreen.Menu(List.of("Start Game", "How to Play", "Map Maker", "Exit"), Optional.empty()));
+        window.keyDown(Keys.DOWN);
+        window.keyDown(Keys.DOWN);
+        window.keyDown(Keys.ENTER);
+
+        assertEquals(Optional.of(KeyInput.of('3')), window.poll(), "the menu still only takes numbers (F09.1.2)");
+        assertEquals(Optional.empty(), window.poll(), "the arrows themselves never reach the menu");
+
+        window.keyDown(Keys.UP);
+        window.keyDown(Keys.UP);
+        window.keyDown(Keys.UP);
+        assertEquals(3, window.focus().lit(), "up from the first button goes round to the last");
+    }
+
+    @Test
+    void enterStillOpensTheMapMakersMenuWhileEditing() {
+        GdxInputSource window = new GdxInputSource(() -> { }, () -> { });
+        window.update(0, new GuiScreen.Maker(new com.nangorblast.map.maker.MapMakerFrame(List.of("#P#"),
+                new com.nangorblast.core.Position(1, 0), "New map", false, List.of(), "", false, "", List.of())));
+        window.keyDown(Keys.ENTER);
+
+        assertEquals(Optional.of(KeyInput.of(KeyInput.Type.ENTER)), window.poll());
     }
 
     @Test

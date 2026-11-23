@@ -13,7 +13,7 @@ import com.nangorblast.view.GameView;
 
 /**
  * The GUI implementation of {@link GameView} and {@link MapMakerView} (G-01, MVC): the engine and
- * the Map Maker call it exactly as they call {@code CliGameView}.
+ * the Map Maker only know those interfaces.
  *
  * <p>Concurrency: nothing is drawn here. Every method puts an immutable {@link GuiScreen} into an
  * {@link AtomicReference}, and the LibGDX thread draws whatever is in it at the next frame, so game
@@ -24,7 +24,7 @@ final class GdxGameView implements GameView, MapMakerView {
     private final AtomicReference<GuiScreen> screen;
     private final String levelName;
     private final Runnable closeAction;
-    private volatile GuiScreen.Game lastFrame; // written by nb-render, like CliGameView's
+    private volatile GuiScreen.Game lastFrame; // written by nb-render, read by the menu thread for Pause
 
     GdxGameView(AtomicReference<GuiScreen> screen, String levelName, Runnable closeAction) {
         this.screen = Objects.requireNonNull(screen, "screen");

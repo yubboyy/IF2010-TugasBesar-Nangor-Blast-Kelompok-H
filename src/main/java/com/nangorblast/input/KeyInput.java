@@ -1,7 +1,7 @@
 package com.nangorblast.input;
 
 /**
- * One key press, independent of the terminal or GUI library. The menu reads these directly so it
+ * One key press, independent of the GUI library. The menu reads these directly so it
  * can reject an invalid choice with a message (F09.1.2.6); gameplay turns them into {@link Command}s.
  *
  * @param character the typed character, only meaningful when {@code type} is CHARACTER
@@ -17,7 +17,7 @@ public record KeyInput(Type type, char character) {
         ENTER,
         ESCAPE,
         /**
-         * The input stream ended, for example because the terminal window was closed (CCR-B).
+         * The input stream ended, for example because the window was closed (CCR-B).
          * The engine should stop the game cleanly when it reads this.
          */
         CLOSED

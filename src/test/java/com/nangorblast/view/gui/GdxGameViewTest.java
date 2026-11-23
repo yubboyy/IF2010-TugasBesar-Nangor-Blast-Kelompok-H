@@ -13,7 +13,7 @@ import com.nangorblast.core.GameState;
 import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.map.TestMaps;
 import com.nangorblast.map.maker.MapMakerFrame;
-import com.nangorblast.view.cli.TestSnapshots;
+import com.nangorblast.view.TestSnapshots;
 
 /** G-01: the GUI is one more GameView. Each call only hands over an immutable screen (MVC). */
 class GdxGameViewTest {

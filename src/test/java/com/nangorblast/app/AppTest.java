@@ -2,27 +2,23 @@ package com.nangorblast.app;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AppTest {
 
     @Test
-    void noArgumentKeepsTheTerminalBecauseTheCliIsTheRequiredInterface() {
-        assertEquals(Optional.of(App.Mode.TERMINAL), App.modeOf());
-    }
-
-    @Test
-    void guiOpensTheWindow() {
-        assertEquals(Optional.of(App.Mode.WINDOW), App.modeOf("--gui"));
+    void theGameStartsWithNoArgumentOrTheOldGuiOne() {
+        assertTrue(App.acceptsArguments());
+        assertTrue(App.acceptsArguments("--gui"));
     }
 
     @Test
     void anythingElseIsRefusedInsteadOfGuessed() {
-        assertEquals(Optional.empty(), App.modeOf("--GUI"));
-        assertEquals(Optional.empty(), App.modeOf("gui"));
-        assertEquals(Optional.empty(), App.modeOf("--gui", "--gui"));
-        assertEquals(Optional.empty(), App.modeOf(""));
+        assertFalse(App.acceptsArguments("--cli"), "the terminal view is gone");
+        assertFalse(App.acceptsArguments("--GUI"));
+        assertFalse(App.acceptsArguments("gui"));
+        assertFalse(App.acceptsArguments("--gui", "--gui"));
+        assertFalse(App.acceptsArguments(""));
     }
 }

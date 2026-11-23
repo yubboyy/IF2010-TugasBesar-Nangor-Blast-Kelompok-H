@@ -1,5 +1,5 @@
 /**
- * Format & loader map, validator map, Ice Tile, dan file konfigurasi.
+ * Format dan loader map, validator map, Ice Tile, dan file konfigurasi.
  *
  * Person 4 - Nagita. Tugas: M-01 s.d. M-05 (lihat TODO.md).
  * Spek: F00.3, F07, F07.3.4 (White Glacier).
