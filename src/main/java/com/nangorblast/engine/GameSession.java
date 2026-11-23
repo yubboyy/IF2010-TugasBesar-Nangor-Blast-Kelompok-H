@@ -75,6 +75,7 @@ public final class GameSession {
     private final World world;
     private final Player player;
     private final PlayerController controller;
+    private final PowerUpCollector collector;
     private final EnemySystem enemies;
     private final BombSystem bombs;
     private final WinLoseChecker rules;
@@ -91,7 +92,7 @@ public final class GameSession {
         this.rules = new WinLoseRules(world.map().exit());
         this.terrain = world.map().terrainSymbols();
         this.dropper = new PowerUpDropper(world, random);
-        PowerUpCollector collector = new PowerUpCollector(world);
+        this.collector = new PowerUpCollector(world);
         this.controller = new PlayerController(world, player, new IceTileRule(world.map()), collector::collectAt);
     }
 
@@ -186,7 +187,7 @@ public final class GameSession {
     }
 
     public void pause() {
-        if (world.state() == GameState.PLAYING) {
+        if (world.state() == GameState.PLAYING && !player.isOutOfLives()) { // LOSE is due next tick, don't hold it back
             world.setState(GameState.PAUSED);
         }
     }
@@ -229,6 +230,7 @@ public final class GameSession {
         controller.reset();
         log.info("Player hit by {}, {} lives left, respawn at {}", hit.get().type(), player.getLives(), respawn);
         world.events().publish(new GameEvent.PlayerDamaged(player, hit.get(), player.getLives()));
+        collector.collectAt(player); // F06.3.1: a respawn enters that tile too, and a Heart heals after the hit
     }
 
     /** The spawn tile, or the nearest free walkable tile if an enemy or bomb is standing there (F01.2.2). */
