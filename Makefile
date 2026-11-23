@@ -16,13 +16,13 @@ compile:
 build:
 	$(GRADLEW) jar
 
-## run: build lalu jalankan game
+## run: build lalu jalankan game di jendela GUI 3D
 run: build
 	$(JAVA) -jar $(JAR)
 
-## run-gui: build lalu jalankan game di jendela GUI (bonus B01)
+## run-gui: sama dengan run, untuk perintah lama
 run-gui: build
-	$(JAVA) -jar $(JAR) --gui
+	$(JAVA) -jar $(JAR)
 
 ## test: jalankan unit test
 test:

@@ -7,9 +7,9 @@
 
 ## 1. Problem Statement
 
-The IF2010 Object-Oriented Programming course requires a terminal Bomberman game called Nangor Blast, written in Java, that shows the seven required OOP concepts and concurrency. Group K2-H has map type D, White Glacier, with the boss Mantis and the Ice Tile mechanic. One player controls Deeper and wins by defeating all five Normal Enemies and Mantis, then reaching the exit within 300 seconds.
+The IF2010 Object-Oriented Programming course requires a terminal Bomberman game called Nangor Blast, written in Java, that shows the seven required OOP concepts and concurrency. The course assistant later agreed that this group hands in a window-only game (see Scope changes in section 7). Group K2-H has map type D, White Glacier, with the boss Mantis and the Ice Tile mechanic. One player controls Deeper and wins by defeating all five Normal Enemies and Mantis, then reaching the exit within 300 seconds.
 
-On 23 November 2026 the game runs from the main menu in the terminal and in a window (bonus B01): the map loads and is validated, Deeper moves and slides on ice, enemies patrol and chase, Mantis attacks in two phases, pause and restart work, and the Map Maker (bonus B03) edits, saves, and plays custom maps. Explosions (F03), Pumped and Remote Bombs, and the score (F08) are still missing. Without explosions, no enemy, boss, or block can be destroyed, so the game cannot be won yet.
+On 23 November 2026 the game runs from the main menu in a 3D window (bonus B01): the map loads and is validated, Deeper moves and slides on ice, enemies patrol and chase, Mantis attacks in two phases, pause and restart work, and the Map Maker (bonus B03) edits, saves, and plays custom maps. Explosions (F03), Pumped and Remote Bombs, and the score (F08) are still missing. Without explosions, no enemy, boss, or block can be destroyed, so the game cannot be won yet.
 
 Milestone 2 is due on 4 December 2026 at 20.10 WIB.
 
@@ -17,7 +17,7 @@ Milestone 2 is due on 4 December 2026 at 20.10 WIB.
 
 | Code | Outcome | Success measure |
 | --- | --- | --- |
-| T1 | All required features F00 to F09 work for White Glacier in the CLI | Every acceptance criterion in section 4 passes. Internal target: 26 November 2026 |
+| T1 | All required features F00 to F09 work for White Glacier in the game | Every acceptance criterion in section 4 passes. Internal target: 26 November 2026 |
 | T2 | The Milestone 2 submission is complete and on time | A GitHub release with the source code, the booklet, and the activity log is published before 4 December 2026, 20.10 WIB, and the repository is public |
 | T3 | The technical requirements are met and every member can explain them | The seven OOP concepts, at least two design patterns, and at least three SOLID principles each point to named classes during assistance and the demo |
 | T4 | `main` stays healthy | `./gradlew build` ends with `BUILD SUCCESSFUL` and no failing test |
@@ -28,7 +28,7 @@ Pending: Yubi, Almer, and Leon decide which of their bonuses (B02, B04, B05, BXX
 
 ## 3. Target Users
 
-- **Players.** The assistants and testers at the demo, and anyone who tries the game. They run it from a terminal by following `README.md`, without reading the code.
+- **Players.** The assistants and testers at the demo, and anyone who tries the game. They start it with one command from `README.md`, without reading the code.
 - **Owner and assessors.** The IF2010 assistant team and the group's supervising assistant. They own the specification, answer questions at assistance sessions and in the QnA sheet, and grade the result.
 - **Builders.** The four K2-H members, helped by an AI coding agent that works for Nagita.
 
@@ -128,11 +128,11 @@ Each story names its specification section. Task status lives in `doc/TODO.md`.
 - `make build` and `make run`, or the matching Gradle commands, work from the repository root.
 - `README.md` covers a short description, requirements, compile steps, how to run, the task division, and the feature list with status.
 
-**US-16 GUI (bonus B01).** As a player, I want a windowed version with pictures.
-- `--gui` opens a LibGDX window with every screen the CLI has.
-- Rules and keys match the CLI because both read the same model (MVC).
-- Without `--gui`, the game runs in the terminal and needs no OpenGL.
-- Deeper, the enemies, every bomb type, and every Power-Up have their own original picture.
+**US-16 GUI (bonus B01).** As a player, I want a colourful 3D window that a child can enjoy.
+- The game opens one LibGDX window with every screen: main menu, How to Play, game, pause, Map Maker, WIN, and GAME OVER.
+- Rules and keys come from the model (MVC). The view only draws immutable snapshots and never changes the game.
+- Deeper, the enemies, Mantis, every block, bomb type, and Power-Up are original 3D models built in code, with no image or model files. Deeper has four outfits, picked with Left and Right on the main menu.
+- Menus are 3D buttons. The number keys still choose (F09.1.2), and Up/Down plus Enter choose the lit button.
 - Important changes are heard as well as seen. M switches the sound off, and the game works without an audio device.
 - Holding a move key keeps Deeper walking, and the picture scales with the window.
 
@@ -176,12 +176,12 @@ This table summarises the required behaviour. The exact numbers are in the speci
 - **Generative AI.** Every member can explain the code they submit at assistance and at the demo. The specification sanctions the whole group when a member cannot.
 - **Real time.** Input is read without Enter. The logic tick is 50 ms and the render tick is 60 ms.
 - **Safe concurrency.** No deadlock and no race condition. Every change to the game world happens under one lock, and views read only an immutable snapshot.
-- **Terminal.** Every screen fits 80 x 24 cells. A smaller terminal gets a clear message.
+- **Window.** Every screen is laid out for 1024 x 576 and scales to the window. `./gradlew guiPreview` checks 800 x 600, 1024 x 576, and 1920 x 1080.
 - **Input validation.** Every player input and every loaded file is validated.
 - **Observability.** Structured logging through SLF4J to `logs/nangor-blast.log`, and every thread has a name.
 - **Tests.** Every feature has unit tests, and all tests pass before a merge to `main`.
 - **Repository contents.** The folders `src`, `config`, and `doc` (PDF documents), plus `Makefile` and `README.md`.
-- **GUI isolation.** Terminal mode loads no graphics library and needs no display.
+- **Tests without a display.** The unit tests open no window, so the build passes on a machine without a screen. The game itself needs OpenGL 2.0.
 
 ## 7. Scope
 
@@ -191,9 +191,9 @@ This table summarises the required behaviour. The exact numbers are in the speci
 
 | Code | Bonus | Owner | State |
 | --- | --- | --- | --- |
-| B01 | GUI with LibGDX and MVC | Nagita | Built, waiting for PR |
+| B01 | GUI with LibGDX and MVC, in 3D | Nagita | First window merged (pull request #19). The 3D version (G-06) is built, waiting for PR |
 | B02 | Bomb Kick | Almer | Not confirmed |
-| B03 | Map Maker | Nagita | Built in the CLI and the GUI, waiting for PR |
+| B03 | Map Maker | Nagita | Merged (pull requests #14 and #20). Its 3D board is part of G-06 |
 | B04 | Local Multiplayer | Almer | Not confirmed |
 | B05 | Up to five design patterns with explanations | Yubi | Not confirmed |
 | BXX | Creativity | Leon | Not confirmed |
@@ -223,3 +223,5 @@ Positions use 0-based `(x, y)` as in the code. The specification's layout tables
 - 22 November 2026: the GUI uses LibGDX. The Map Maker runs in the CLI and in the GUI. The working documents moved into `doc/` next to the PDFs. The specification source moved to version 1.2.
 - 22 November 2026: at Nagita's request the GUI also has sound effects, portraits, and original pixel art. Sound was out of scope before.
 - 22 November 2026: the end screen closes with Enter or Esc instead of any key (A-03). Nagita approved fixing eight reproduced bugs in built features of Yubi and Leon (`doc/TODO.md`, Audit Findings). Both still review them.
+- 23 November 2026: the GUI is 3D (task G-06). Models are built in code, Deeper has four outfits, menus are 3D buttons that also answer Up/Down plus Enter, and the Map Maker edits a 3D board. Nagita approved the prototype before the rest was built.
+- 23 November 2026: the terminal view (CLI with Lanterna) is removed, and the window is the only view. The specification describes a terminal game, so Nagita asked the course assistant first, and the assistant agreed. Keep the assistant's message with the team documents as proof. `--gui` is still accepted so older commands keep working.

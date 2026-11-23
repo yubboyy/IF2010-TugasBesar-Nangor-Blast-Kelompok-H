@@ -25,7 +25,7 @@ import com.nangorblast.map.loading.TextMapLoader;
  * Maps are kept in five save slots.
  *
  * <p>Runs on the thread that called {@link #run()} (the menu thread), never under the world lock.
- * It only knows {@link MapMakerView} and {@link InputSource}, so the CLI and the GUI share it.
+ * It only knows {@link MapMakerView} and {@link InputSource}, so it is tested without a window.
  */
 public final class MapMaker {
 

@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * Big five-row letters for screen titles (NANGOR BLAST, YOU WIN, GAME OVER, PAUSED) and the final
- * score. Each '#' is one cell: a character in the terminal, a square of pixels in the GUI.
+ * score. Each '#' is one cell; the GUI draws it as a glossy bubble.
  */
 public final class BlockLetters {
 

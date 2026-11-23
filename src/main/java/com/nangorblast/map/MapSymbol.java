@@ -7,7 +7,7 @@ import com.nangorblast.core.PowerUpType;
 
 /**
  * The F07.2 legend symbols a White Glacier map may contain, and what each one puts on the map.
- * Reading this enum top to bottom is reading the legend. The loader, the CLI renderer and the
+ * Reading this enum top to bottom is reading the legend. The loader, the 3D view and the
  * Map Maker all take their symbols from here, so a symbol is defined in one place only.
  */
 public enum MapSymbol {

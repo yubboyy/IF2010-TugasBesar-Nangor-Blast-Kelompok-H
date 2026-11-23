@@ -1,66 +1,55 @@
 package com.nangorblast.view.gui;
 
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.Set;
-
 /**
- * The sixteen VGA colours of doc/DESIGN.md as {@code 0xRRGGBBAA}, and the colour of every
- * {@link Tint}. They are the colours Lanterna's terminal window shows, so the GUI and the CLI match.
+ * The colours of the window's 2D layer as {@code 0xRRGGBBAA}: bright, soft colours for children, with a navy
+ * ink for text and outlines (doc/DESIGN.md). The 3D models keep their own palette in {@link Toys}.
  */
 final class GuiPalette {
 
-    static final int BLACK = 0x000000FF;
-    static final int BLACK_BRIGHT = 0x555555FF;
-    static final int RED = 0xAA0000FF;
-    static final int RED_BRIGHT = 0xFF5555FF;
-    static final int GREEN = 0x00AA00FF;
-    static final int GREEN_BRIGHT = 0x55FF55FF;
-    static final int YELLOW = 0xAA5500FF;
-    static final int YELLOW_BRIGHT = 0xFFFF55FF;
-    static final int BLUE = 0x0000AAFF;
-    static final int BLUE_BRIGHT = 0x5555FFFF;
-    static final int MAGENTA = 0xAA00AAFF;
-    static final int MAGENTA_BRIGHT = 0xFF55FFFF;
-    static final int CYAN = 0x00AAAAFF;
-    static final int CYAN_BRIGHT = 0x55FFFFFF;
-    static final int WHITE = 0xAAAAAAFF;
-    static final int WHITE_BRIGHT = 0xFFFFFFFF;
+    static final int SKY_TOP = 0x63C1F7FF;
+    static final int SKY_BOTTOM = 0xE6F7FFFF;
 
-    private static final Set<Integer> VGA = Set.of(BLACK, BLACK_BRIGHT, RED, RED_BRIGHT, GREEN, GREEN_BRIGHT,
-            YELLOW, YELLOW_BRIGHT, BLUE, BLUE_BRIGHT, MAGENTA, MAGENTA_BRIGHT, CYAN, CYAN_BRIGHT, WHITE, WHITE_BRIGHT);
+    static final int CARD = 0xFFFFFFFF;
+    static final int INK = 0x1F2A44FF;
+    static final int OUTLINE = 0x14213DFF;
+    static final int MUTED = 0x5B6B8CFF;
+    static final int WHITE = 0xFFFFFFFF;
 
-    private static final Map<Tint, Integer> TINTS = new EnumMap<>(Tint.class);
+    static final int SUNNY = 0xFFC93CFF;
+    static final int SUNNY_SOFT = 0xFFF2C2FF;
+    static final int AMBER = 0xB45309FF;
+    static final int MINT = 0x2ED47AFF;
+    static final int MINT_SOFT = 0xDDFBEAFF;
+    static final int FOREST = 0x15803DFF;
+    static final int CORAL = 0xFF5A5FFF;
+    static final int CORAL_SOFT = 0xFFE1E1FF;
+    static final int SKY = 0x3FA9F5FF;
+    static final int GRAPE = 0x9B5DE5FF;
+    static final int PINK = 0xFF6FB5FF;
+    static final int ORANGE = 0xFF8C42FF;
+    static final int LOCKED = 0xB9C3D6FF;
 
-    static {
-        TINTS.put(Tint.BACKGROUND, BLACK);
-        TINTS.put(Tint.TEXT, WHITE);
-        TINTS.put(Tint.DIM, BLACK_BRIGHT);
-        TINTS.put(Tint.TITLE, CYAN_BRIGHT);
-        TINTS.put(Tint.ACCENT, YELLOW_BRIGHT);
-        TINTS.put(Tint.VICTORY, GREEN_BRIGHT);
-        TINTS.put(Tint.ERROR, RED_BRIGHT);
-        TINTS.put(Tint.FRAME, CYAN);
-        TINTS.put(Tint.SELECTED, CYAN_BRIGHT);
-        TINTS.put(Tint.SELECTED_TEXT, BLACK_BRIGHT);
-        TINTS.put(Tint.HUD_LABEL, WHITE);
-        TINTS.put(Tint.HUD_VALUE, WHITE_BRIGHT);
-        TINTS.put(Tint.BAR_FULL, GREEN_BRIGHT);
-        TINTS.put(Tint.BAR_LOW, RED_BRIGHT);
-        TINTS.put(Tint.BAR_EMPTY, BLACK_BRIGHT);
-        if (TINTS.size() != Tint.values().length) {
-            throw new IllegalStateException("Every Tint needs a colour; missing some of " + TINTS.keySet());
-        }
-    }
+    /** Title letters take these in turn. */
+    static final int[] RAINBOW = {CORAL, ORANGE, SUNNY, MINT, SKY, GRAPE, PINK};
+    /** Menu buttons take these in turn, so every choice has its own colour. */
+    static final int[] BUTTONS = {MINT, SKY, ORANGE, CORAL, GRAPE, PINK};
 
     private GuiPalette() {
     }
 
-    static Set<Integer> vgaColours() {
-        return VGA;
+    /** {@code rgba} moved {@code amount} of the way towards {@code toward}, keeping its own alpha. */
+    static int mix(int rgba, int toward, float amount) {
+        int result = rgba & 0xFF;
+        for (int shift = 8; shift <= 24; shift += 8) {
+            int from = (rgba >>> shift) & 0xFF;
+            int to = (toward >>> shift) & 0xFF;
+            result |= Math.round(from + (to - from) * amount) << shift;
+        }
+        return result;
     }
 
-    static int rgba(Tint tint) {
-        return TINTS.get(tint);
+    /** The same colour with another alpha, 0 to 255. */
+    static int alpha(int rgba, int alpha) {
+        return (rgba & 0xFFFFFF00) | (alpha & 0xFF);
     }
 }

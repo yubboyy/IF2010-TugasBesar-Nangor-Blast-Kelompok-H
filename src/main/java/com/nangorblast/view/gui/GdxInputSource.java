@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.IntConsumer;
 
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
@@ -17,8 +18,7 @@ import com.nangorblast.input.InputSource;
 import com.nangorblast.input.KeyInput;
 
 /**
- * Keys of the LibGDX window as library-free {@link KeyInput}s, the GUI's counterpart of
- * {@code LanternaInputSource} (G-01). The LibGDX thread adds keys, the game's input thread and the
+ * Keys of the LibGDX window as library-free {@link KeyInput}s (G-01). The LibGDX thread adds keys, the game's input thread and the
  * menu thread take them, and the only things they share are a thread-safe queue and a volatile flag.
  *
  * <p>The operating system's own key repeat is dropped: a character counts once for each key that went
@@ -30,11 +30,12 @@ final class GdxInputSource extends InputAdapter implements InputSource {
     private static final KeyInput CLOSED = KeyInput.of(KeyInput.Type.CLOSED);
     private static final char FIRST_PRINTABLE = ' ';
     private static final char LAST_PRINTABLE = '~';
-    private static final char NOT_IN_THE_FONT = '?'; // as TextCanvas shows it in the terminal
+    private static final char NOT_IN_THE_FONT = '?'; // a key the menus and the Map Maker can refuse with a message
 
     private final Queue<KeyInput> keys = new ConcurrentLinkedQueue<>();
     private final Runnable toggleSound;
     private final Runnable toggleFullscreen;
+    private final IntConsumer changeOutfit;
     private volatile boolean closed;
 
     // These are used by the LibGDX thread only.
@@ -42,10 +43,18 @@ final class GdxInputSource extends InputAdapter implements InputSource {
     private final Deque<Integer> waitingForCharacter = new ArrayDeque<>();
     private final Set<Integer> down = new HashSet<>();
     private final Map<Integer, Character> typedByHeldKey = new HashMap<>();
+    private final MenuFocus focus = new MenuFocus();
+    private GuiScreen showing = new GuiScreen.Blank();
 
     GdxInputSource(Runnable toggleSound, Runnable toggleFullscreen) {
+        this(toggleSound, toggleFullscreen, step -> { });
+    }
+
+    /** @param changeOutfit gets +1 or -1 when the left or right arrow is pressed on the main menu */
+    GdxInputSource(Runnable toggleSound, Runnable toggleFullscreen, IntConsumer changeOutfit) {
         this.toggleSound = Objects.requireNonNull(toggleSound, "toggleSound");
         this.toggleFullscreen = Objects.requireNonNull(toggleFullscreen, "toggleFullscreen");
+        this.changeOutfit = Objects.requireNonNull(changeOutfit, "changeOutfit");
     }
 
     /** After {@link #close()} every call answers CLOSED, so a running game and the menu both stop. */
@@ -60,7 +69,14 @@ final class GdxInputSource extends InputAdapter implements InputSource {
 
     /** Called once per frame with the screen that is showing. */
     void update(float deltaSeconds, GuiScreen screen) {
+        showing = screen;
+        focus.follow(screen);
         repeater.update(deltaSeconds, screen).ifPresent(keys::offer);
+    }
+
+    /** The lit menu button, for the painters. */
+    MenuFocus focus() {
+        return focus;
     }
 
     /** The window lost focus, so the key-up events will not arrive. */
@@ -74,6 +90,13 @@ final class GdxInputSource extends InputAdapter implements InputSource {
     @Override
     public boolean keyDown(int keycode) {
         down.add(keycode);
+        if (showing instanceof GuiScreen.Menu && (keycode == Keys.LEFT || keycode == Keys.RIGHT)) {
+            changeOutfit.accept(keycode == Keys.RIGHT ? 1 : -1); // the main menu takes numbers only, so these are free
+            return true;
+        }
+        if (focus.active() && steersMenu(keycode)) {
+            return true;
+        }
         switch (keycode) {
             case Keys.UP -> send(keycode, KeyInput.of(KeyInput.Type.ARROW_UP));
             case Keys.DOWN -> send(keycode, KeyInput.of(KeyInput.Type.ARROW_DOWN));
@@ -122,6 +145,22 @@ final class GdxInputSource extends InputAdapter implements InputSource {
         down.remove(keycode);
         typedByHeldKey.remove(keycode);
         repeater.release(keycode);
+        return true;
+    }
+
+    /** Up and down light another button and Enter picks the lit one; any other key goes on as usual. */
+    private boolean steersMenu(int keycode) {
+        switch (keycode) {
+            case Keys.UP -> focus.move(-1);
+            case Keys.DOWN -> focus.move(1);
+            case Keys.ENTER, Keys.NUMPAD_ENTER -> {
+                repeater.clear();
+                focus.choose().ifPresent(keys::offer);
+            }
+            default -> {
+                return false;
+            }
+        }
         return true;
     }
 

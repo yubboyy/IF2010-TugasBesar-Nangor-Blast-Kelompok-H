@@ -8,10 +8,10 @@ This plan turns the scope in `doc/PRD.md` into implementation steps. Sections 1 
 | --- | --- | --- |
 | Language | Java 21 | `options.release = 21` in `build.gradle` |
 | Build | Gradle Wrapper 9.1.0 and `Makefile` | `./gradlew build` also runs the tests. The Makefile starts the wrapper through `java -jar`, so it works in sh and in cmd |
-| Terminal view | Lanterna 3.1.5 | On Windows it opens its own terminal window (D-01) |
-| GUI view (bonus B01) | LibGDX 1.14.2 with the LWJGL3 backend | Natives for Windows x64, Linux, and macOS are in the jar. Loaded only with `--gui` |
+| View (bonus B01) | LibGDX 1.14.2 with the LWJGL3 backend, 3D (`g3d`) | The only view since 23 November 2026. Natives for Windows x64, Linux, and macOS are in the jar |
+| Text in the window | Java AWT, headless | Draws labels with a rounded system font into cached textures, so no font file is shipped |
 | Logging | SLF4J 2.0.16 and Logback 1.5.12 | Written to `logs/nangor-blast.log`, never to the screen |
-| Tests | JUnit 5 (BOM 5.11.3) | 805 tests pass on JDK 21.0.13 (23 November 2026). None needs a display |
+| Tests | JUnit 5 (BOM 5.11.3) | 640 tests pass on JDK 21.0.13 (23 November 2026, after the terminal view was removed). None needs a display |
 | Package | Fat jar `build/libs/nangor-blast.jar` | Run from the repository root so `config/` is found |
 | Repository | GitHub, changes through pull requests | The Milestone 2 release is cut from `main` |
 
@@ -37,9 +37,8 @@ src/main/java/com/nangorblast/
   map/            GameMap, Grid, MapSymbol, IceTileRule, SlideSimulator, EntityFactory  Nagita
     loading/      TextMapLoader, MapConfigLoader, MapSetupLoader, validation rules     Nagita
     maker/        Map Maker: MapDraft, AutoMapConfig, CustomMapStore, MapMaker         Nagita
-  view/           GameView, GameProgress, BlockLetters, UiText (shared by both views)  Nagita
-    cli/          CliGameView, screens, MapPainter, HudPainter, TerminalSession        Nagita
-    gui/          LibGDX view: painters, pixel art, sound, animation       Nagita
+  view/           GameView, GameProgress, BlockLetters, UiText, HowToPlayText          Nagita
+    gui/          LibGDX 3D view: scene, models in code, 3D buttons, painters, sound   Nagita
 src/main/resources/logback.xml
 src/test/java/    JUnit 5 tests, same package layout, plus testing/ helpers
 config/           white_glacier.properties, maps/white_glacier.txt, how-to-play.txt
@@ -57,19 +56,18 @@ doc/              Project documents, specification, PDFs, project skills
 | `score` | Planned (B-08) |
 | `enemy`, `enemy.boss`, `rules` | Built |
 | `map`, `map.loading` | Built |
-| `map.maker` | Built in the working tree (X-03), waiting for a pull request |
-| `view` | Built in the working tree (A-13), waiting for a pull request |
-| `view.cli` | Built. The Map Maker screen is in the working tree |
-| `view.gui` | Built in the working tree (G-01 to G-05), waiting for a pull request |
+| `map.maker` | Built (X-03, pull requests #14 and #20) |
+| `view` | Built (A-13, pull request #14) |
+| `view.gui` | The first window is merged (G-01 to G-05, pull request #19). The 3D version (G-06) is in the working tree, waiting for a pull request. The terminal view `view.cli` was removed in G-06 |
 
 ### Flow of one run
 
-1. `App` calls `MapSetupLoader.load(config/white_glacier.properties)`. The loader reads the config and the map it names, runs five map rules (`MapSizeRule`, `RequiredTilesRule`, `SpawnCountRule`, `SpawnPlacementRule`, `ReachabilityRule`) and three config rules (`BossArenaRule`, `EnemyConfigRule`, `RemoteDetonatorRule`), then returns an immutable `MapSetup`. On any error the program stops with a message before the terminal opens.
+1. `App` calls `MapSetupLoader.load(config/white_glacier.properties)`. The loader reads the config and the map it names, runs five map rules (`MapSizeRule`, `RequiredTilesRule`, `SpawnCountRule`, `SpawnPlacementRule`, `ReachabilityRule`) and three config rules (`BossArenaRule`, `EnemyConfigRule`, `RemoteDetonatorRule`), then returns an immutable `MapSetup`. On any error the program stops with a message before the window opens.
 2. Start Game and Restart call `GameSession.start(setup, random)`. An empty `World` is created, then `EntityFactory` fills it with blocks, Power-Ups, five Normal Enemies, Mantis, and the player.
 3. `GameEngine` runs five threads. Three of them change the world while holding the `World` lock.
 4. After each logic cycle, `GameSession.snapshot()` copies the state into an immutable `GameSnapshot`. The render thread reads it without the lock and hands it to `GameView`.
 5. The Map Maker reuses the same view and input. A custom map is played by a second `GameEngine`, so the White Glacier game is never affected.
-6. With `--gui`, `App` gives the same menu flow to `GuiLauncher`. Only the `GameView`, `MapMakerView`, and `InputSource` implementations differ.
+6. `App` gives the menu flow to `GuiLauncher`, which opens the window. The menu flow knows only `GameView`, `MapMakerView`, and `InputSource`.
 
 ### Threads
 
@@ -79,11 +77,11 @@ doc/              Project documents, specification, PDFs, project skills
 | `nb-logic` | Applies keys, timer, player movement, win and lose check, snapshot | Yes |
 | `nb-enemy` | Normal Enemies, Hatchlings, Mantis | Yes |
 | `nb-bomb-map` | Bomb fuses, and explosions once B-02 lands | Yes |
-| `nb-render` | Draws the latest snapshot from an `AtomicReference<GameSnapshot>` | No |
+| `nb-render` | Hands the latest snapshot from an `AtomicReference<GameSnapshot>` to `GameView` | No |
 
-With `--gui` two more threads exist, and neither takes the world lock. `main` belongs to LibGDX: it reads keys, plays sound, and draws the latest `GuiScreen`. `nb-menu` runs the menu flow and waits for each game.
+Two more threads run the window, and neither takes the world lock. `main` belongs to LibGDX: it reads keys, plays sound, and draws the latest `GuiScreen`. `nb-menu` runs the menu flow and waits for each game.
 
-The game world has one `ReentrantLock`, and no thread waits for another lock while holding it, so no lock order can deadlock. The terminal has its own lock in `TerminalSession`, never held together with the world lock. The GUI shares only an `AtomicReference<GuiScreen>`, a concurrent key queue, and volatile flags with the game threads.
+The game world has one `ReentrantLock`, and no thread waits for another lock while holding it, so no lock order can deadlock. The GUI shares only an `AtomicReference<GuiScreen>`, a concurrent key queue, and volatile flags with the game threads.
 
 ### Events on the EventBus
 
@@ -107,55 +105,60 @@ The game world has one `ReentrantLock`, and no thread waits for another lock whi
 | Generics | `EventBus.subscribe(Class<E>, Consumer<? super E>)`, `WorldView.entitiesOf(Class<T>)`, `EntityFactory<B, E, U>`, `ValidationRule<T>`, `RuleSet<T>`, `Grid<T>` |
 | Exceptions | Checked `InvalidMapException`, `ConfigException`, and `InvalidInputException` for a broken map or config and an invalid menu key |
 | Collections | `List`, `Set`, `Map`, `ConcurrentHashMap`, `CopyOnWriteArrayList`, `LinkedBlockingQueue` |
-| Concurrency | Five named threads, one `ReentrantLock` for the world, an immutable `GameSnapshot` handed over through `AtomicReference`, `AtomicLong` attack IDs in `DamageSource`, `synchronized` terminal access in `TerminalSession` |
+| Concurrency | Five named threads, one `ReentrantLock` for the world, an immutable `GameSnapshot` handed over through `AtomicReference`, `AtomicLong` attack IDs in `DamageSource`, `AtomicReference<GuiScreen>` and a `ConcurrentLinkedQueue` of keys between the game threads and the LibGDX thread |
 | Observer | `EventBus` and `GameEvent`. `PowerUpDropper` listens for `BlockDestroyed` |
 | Command | `KeyBindings` turns keys into `input.Command`, queued from the input thread to the logic thread |
-| MVC | Model (`World`, `GameSession`) is separate from `GameView`. The engine knows only interfaces, so the CLI and the GUI are two views of one model |
+| MVC | Model (`World`, `GameSession`) is separate from `GameView`. The engine knows only interfaces, so the 3D window is one view of the model, and tests replace it with a recording view |
 | State | `Boss.Stage`, `ChaseEnemy.Mode`, and the PLAYING, PAUSED, WIN, LOSE flow in `GameEngine` |
 | Factory | `BlockFactory`, and `EntityFactory`, which builds entities from the map without depending on other packages |
-| Strategy | `MovementStrategy` (`PatrolMovement`, `ChaseMovement`), each Mantis attack as a `BossAttack`, each map rule as a `ValidationRule`, and each CLI screen as a `CliScreen` |
+| Strategy | `MovementStrategy` (`PatrolMovement`, `ChaseMovement`), each Mantis attack as a `BossAttack`, and each map rule as a `ValidationRule` |
 | Template Method | `Bomb.tick` (fuse, then explosion), `NormalEnemy.tick` with `currentMovement()`, and the fixed attack cycle in `Boss.tick` |
 | Single Responsibility | `Player` holds state, `PlayerController` moves it, `World` stores the world, `GameSession` runs one game's rules, `GameEngine` runs the threads |
 | Open/Closed | New entity kinds and events need no change to `core`. A new map rule is a new `ValidationRule` |
 | Interface Segregation | Read-only `WorldView` is separate from read-write `WorldMutator` |
 | Dependency Inversion | The engine depends on `GameView` and `WorldView`. `EntityFactory` takes constructor functions, so `map` does not depend on `block` or `enemy` |
 
-### GUI design (B01)
+### GUI design (B01, G-06)
 
-The GUI is a second `GameView` and `MapMakerView`. Game threads only put an immutable `GuiScreen` into an `AtomicReference`, and the LibGDX thread draws the latest one. Painters draw through the `GuiCanvas` interface, so tests use a recording canvas and need no OpenGL.
+The window is the game's only `GameView` and `MapMakerView`. Game threads only put an immutable `GuiScreen` into an `AtomicReference`, and the LibGDX thread draws the latest one: first the sky, then the 3D scene, then a 2D layer with the HUD, cards, and buttons. Painters draw the 2D layer through the `GuiCanvas` interface, so tests use a recording canvas and need no OpenGL.
 
 ```text
 game and menu threads                          LibGDX thread (main)
 GameView, MapMakerView -> GdxGameView --GuiScreen--> GdxApp -> Cues ----------> GdxSounds
                                                            +-> Animation
-                                                           +-> ScreenPainter -> GuiCanvas (GdxCanvas)
-InputSource <-------------- key queue --------------- GdxInputSource (+ HeldMoveRepeater)
+                                                           +-> Scene3d (Toys, BoardCamera)
+                                                           +-> ScreenPainter, HudPainter, MakerPainter -> GuiCanvas (GdxCanvas)
+InputSource <-------------- key queue --------------- GdxInputSource (+ HeldMoveRepeater, MenuFocus)
 ```
 
 | Class | Responsibility |
 | --- | --- |
 | `GuiLauncher` | Opens the window on `main`, runs the menu flow on `nb-menu`, and ends both together. `nb-exit` closes the window first when the process is stopped |
-| `GdxApp` | One frame: take the latest screen, find what changed, play sound, repeat a held key, paint |
+| `GdxApp` | One frame: take the latest screen, find what changed, play sound, repeat a held key, draw the sky, the scene, and the 2D layer |
 | `GdxGameView` | `GameView` and `MapMakerView`. Only stores the screen to show |
 | `GuiScreen` | The immutable screen: Blank, Menu, HowToPlay, Game, Pause, GameOver, or Maker |
-| `GdxInputSource` | Turns LibGDX keys into `KeyInput`. Drops the operating system's repeats. Sends `?` for a character the font lacks. Keeps M and F11 for the window |
+| `GdxInputSource` | Turns LibGDX keys into `KeyInput`. Drops the operating system's repeats. Sends `?` for a character the font lacks. Keeps M and F11 for the window, and Left and Right on the main menu for the outfit |
+| `MenuFocus` | Which menu button is lit. Up and Down move it, and Enter becomes that button's number, so every menu still reads only numbers (F09.1.2) |
 | `HeldMoveRepeater` | Sends a held move key again: after 0.17 s every 1/30 s in the game, after 0.3 s every 0.1 s in the Map Maker. After a turn tap it waits until 0.27 s from that press. Enter and Esc end it |
-| `ScreenPainter` and one painter per screen | Draw one screen through `GuiCanvas`, with numbers from `GuiLayout` |
-| `SpriteChooser`, `HudPanel`, `Panels` | Choose the picture for an entity, draw the HUD, and shared boxes and text |
-| `SpriteArt`, `AvatarArt` | 16 x 16 sprites and 32 x 32 portraits written as text |
+| `Scene3d` | Draws the snapshot in 3D: the board in the game, the map in the Map Maker, and an island with the cast behind the menus and end screens |
+| `Toys`, `AvatarLook` | Every 3D model, built in code with `ModelBuilder`: tiles, blocks, the igloo exit, bombs, Power-Ups, effects, Deeper in four outfits, enemies, and Mantis |
+| `BoardCamera` | Frames the perspective camera so the whole board fits between the HUD bars, as close as it can and centred |
+| `ScreenPainter`, `HudPainter`, `MakerPainter`, `Widgets` | Draw the 2D layer of each screen through `GuiCanvas`: buttons, cards, pills, and HUD chips, with numbers from `GuiLayout` |
+| `GdxCanvas`, `Keycaps`, `TextImages`, `IconArt` | The 2D layer in LibGDX. Buttons are extruded 3D keycaps seen through an orthographic camera. Text is drawn by AWT into cached textures. Icons are drawn in code |
 | `Step`, `Cues`, `Cue` | Compare two screens and name what happened, with no engine change. Where a snapshot says too little, the guess is marked `shortcut` in the code |
-| `Animation` | Glide between tiles, facing, and short effects. Its clock ignores frames of the pause screen |
-| `Sfx`, `SfxSynth` | 26 sound recipes and the small synthesiser that turns one into a WAV in memory |
-| `GdxCanvas`, `GdxSounds` | The LibGDX drawing (one atlas, `FitViewport`) and sound output |
-| `Tint`, `GuiPalette` | Colour roles and their sixteen VGA values |
+| `Animation` | Glide between tiles, facing, and short effects (puff, sparkle, impact). Its clock ignores frames of the pause screen |
+| `Sfx`, `SfxSynth`, `GdxSounds` | 26 sound recipes, the small synthesiser that turns one into a WAV in memory, and the sound output |
+| `GuiPalette` | The colour tokens of the 3D look (`doc/DESIGN.md`) |
 
-Only `GdxCanvas`, `GdxSounds`, `GdxApp`, and `GuiLauncher` need a window. They are checked by running the game and `./gradlew guiPreview`, which writes every screen at three sizes, the art, and the sounds to `build/gui-preview/`.
+Speed ideas come from Delver Engine (`Interrupt/delverengine`, zlib licence), written again for this game with no code copied. The ground and the blocks are merged into a `ModelCache` that is rebuilt only when they change. Moving models come from a pool of `ModelInstance`s reused every frame. Explosions and bombs light the board with up to five point lights. Panels slide in with a short `swingOut` motion.
+
+Classes that need OpenGL (`GdxCanvas`, `Keycaps`, `Scene3d`, `Toys`, `GdxSounds`, `GdxApp`, `GuiLauncher`) are checked by running the game and `./gradlew guiPreview`, which writes every screen at three sizes and the sounds to `build/gui-preview/`.
 
 ### Team decisions recorded in the code
 
 | Code | Decision | Location |
 | --- | --- | --- |
-| D-01 | On Windows the game opens a Lanterna terminal window | `view/cli/TerminalSession` |
+| D-01 | On Windows the game opened a Lanterna terminal window. Dropped with the terminal view on 23 November 2026 | None |
 | D-06 | Every timer advances through `Tickable.tick(dt)`, not wall-clock time, so pause freezes everything | `core/Tickable` |
 | D-07 | Logic tick 50 ms, render tick 60 ms | `core/GameConstants` |
 | D-08 | Base player speed 5 tiles per second | `core/GameConstants` |
@@ -163,8 +166,8 @@ Only `GdxCanvas`, `GdxSounds`, `GdxApp`, and `GuiLauncher` need a window. They a
 | D-10 | Chase detection is Manhattan distance 3, and walls do not block it | `enemy/ChaseEnemy` |
 | D-11 | Pathfinding uses BFS | `enemy/PathFinder` |
 | D-12 | Three Patrol Enemies and two Chase Enemies | `config/white_glacier.properties` |
-| D-13 | Bombs are drawn `o`, `O`, and `@` | `view/cli/TileLooks` |
-| D-14 | Draw order inside one tile | `view/cli/MapPainter`, `view/gui/GamePainter` |
+| D-13 | Bombs are `o`, `O`, and `@` in the legend, and each type has its own 3D model | `view/gui/Toys` |
+| D-14 | Draw order inside one tile. In 3D the depth buffer keeps it, and see-through parts are drawn last | `view/gui/Scene3d` |
 | D-16 | Restart creates a new `Player` and `World` | `player/Player`, `engine/GameSession` |
 | D-18 | `Random` is injected so tests can use a seed | `enemy/boss/Mantis` |
 | D-19 | Key layout. The key line on screen is looked up from it | `input/KeyBindings`, `view/UiText` |
@@ -184,7 +187,7 @@ Steps are in dependency order. IDs starting with B, C, E, M, G, and X come from 
 | ID | Step | Owner | Depends on | Completion criteria |
 | --- | --- | --- | --- | --- |
 | B-02 | Explosion spread and damage (F03) | Almer | B-01, B-03 | An explosion covers the centre and four directions up to its range for 0.5 seconds and stops at blocks as F03.2 states. One explosion uses one `DamageSource`, takes one life from a player, defeats Normal Enemies, and hurts the boss only while vulnerable. A destroyed block publishes `BlockDestroyed`. Tests cover each rule |
-| A-01 | Explosion tiles reach the views | Yubi, Almer | B-02 | `GameSnapshot.explosionTiles` holds the active explosion tiles, and the CLI shows them as `***` while they last |
+| A-01 | Explosion tiles reach the views | Yubi, Almer | B-02 | `GameSnapshot.explosionTiles` holds the active explosion tiles, and the window shows them while they last |
 | B-04 | Pumped Bomb and type selection (F02.2.2) | Almer | B-02 | Key E selects Pumped. Fuse 4.5 seconds, range `blastRange` + 2 capped at 7, destroys Reinforced Blocks, 2 damage to a vulnerable boss, uses one capacity |
 | B-05 | Remote Bomb and detonate (F02.2.3) | Almer, Yubi | B-02 | Placeable only after the Remote Detonator is collected. No timer. Key Q explodes all of the player's active Remote Bombs and does nothing when there are none. 1 damage to a vulnerable boss. `GameSession.handle(DETONATE)` is wired |
 | B-06 | Limited chain reaction (F02.3, F03.2) | Almer | B-02 | A bomb hit by an explosion explodes at once. Each bomb makes one explosion. A test with three bombs in a row finishes without an endless loop |
@@ -196,6 +199,8 @@ Steps are in dependency order. IDs starting with B, C, E, M, G, and X come from 
 | A-17 | Review the fixes in built features | Yubi, Leon | None | Each owner has read the fix and its regression test for their findings in `doc/TODO.md`, and has accepted or replaced it |
 
 ### 3.2 Nagita's steps
+
+Done steps keep the criteria they were accepted with. The terminal view that some of them mention was removed in G-06.
 
 | ID | Step | Owner | Depends on | Completion criteria |
 | --- | --- | --- | --- | --- |
@@ -210,6 +215,7 @@ Steps are in dependency order. IDs starting with B, C, E, M, G, and X come from 
 | G-03 | GUI HUD and every screen | Nagita | G-02 | Lives, score, time, bomb type, capacity, range, Remote status, Mantis status, remaining enemies, and exit status show. Menu, How to Play, pause, end screen, and Map Maker are available. `./gradlew build` compiles the GUI tests again |
 | G-04 | GUI held keys, window scaling, preview | Nagita | G-03 | Holding a move key keeps the player walking. Content stays whole from 800 x 600 to 1920 x 1080. Preview screenshots of every screen have been checked |
 | G-05 | GUI art, animation, and sound | Nagita | G-03 | Every picture and sound is written in code. Sound and animation come only from comparing screens. The game works with the sound off or without an audio device |
+| G-06 | GUI in 3D, the only view | Nagita | G-05 | The game, the Map Maker, and every screen are drawn in 3D with models built in code. Menus are 3D buttons that answer number keys and Up/Down plus Enter. The terminal view and the 2D GUI are removed with the assistant's agreement. `./gradlew build` passes, and the real jar was driven through every screen |
 | M-06 | README and How to Play | Nagita | X-03.4, G-04 | Feature table, keys, how to run the GUI, and how to use the Map Maker match the code |
 | A-16 | On-screen key list comes from `KeyBindings` | Nagita | None | The key text in `UiText` is no longer written by hand. A test checks every command. (C-03 stays the team's ID of the CLI renderer.) |
 

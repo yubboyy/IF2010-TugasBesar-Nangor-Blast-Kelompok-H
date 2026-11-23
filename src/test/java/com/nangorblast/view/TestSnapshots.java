@@ -1,4 +1,4 @@
-package com.nangorblast.view.cli;
+package com.nangorblast.view;
 
 import java.util.ArrayList;
 import java.util.List;

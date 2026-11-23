@@ -13,16 +13,12 @@ import com.nangorblast.map.maker.CustomMapStore;
 import com.nangorblast.map.maker.MapMaker;
 import com.nangorblast.map.maker.MapMakerView;
 import com.nangorblast.view.GameView;
-import com.nangorblast.view.cli.CliGameView;
-import com.nangorblast.view.cli.HowToPlayText;
-import com.nangorblast.view.cli.LanternaInputSource;
-import com.nangorblast.view.cli.TerminalSession;
+import com.nangorblast.view.HowToPlayText;
 import com.nangorblast.view.gui.GuiLauncher;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -32,12 +28,9 @@ import java.util.Random;
  * Entry point (C-05) and main-menu flow (C-07, F09.1).
  *
  * <p>Wiring: the config is loaded and validated first, so a broken map stops the program with a message
- * before any terminal opens (F00.3.7). Then one {@link TerminalSession} is shared by the view (output) and
- * the input source; the engine only sees the {@link GameView} and {@link InputSource} interfaces (MVC,
- * Dependency Inversion).
- *
- * <p>{@code --gui} runs the very same flow in a LibGDX window (B01). Without it no LibGDX class is
- * loaded and no display is needed.
+ * before any window opens (F00.3.7). The game then runs in a LibGDX window (B01); the engine only sees the
+ * {@link GameView} and {@link InputSource} interfaces (MVC, Dependency Inversion). Since 23 November 2026
+ * the window is the only view: the assistant agreed that the team drops the terminal view.
  *
  * <p>The Map Maker (B03) is reached from the main menu. A map made there is played by a second engine
  * over the same view and input, so the game on White Glacier is never affected by it.
@@ -48,21 +41,19 @@ public final class App {
     private static final Path MAP_CONFIG = Path.of("config", "white_glacier.properties");
     private static final Path HOW_TO_PLAY = Path.of("config", "how-to-play.txt");
     private static final Path CUSTOM_MAPS = Path.of("config", "custom");
+    private static final String LEVEL_NAME = "White Glacier";
     private static final String CUSTOM_LEVEL_NAME = "Custom Map";
     private static final long MENU_POLL_MILLIS = 20;
-    private static final String GUI_OPTION = "--gui";
+    private static final String GUI_OPTION = "--gui"; // still accepted, so older commands keep working
     private static final int USAGE_ERROR = 2;
-
-    enum Mode { TERMINAL, WINDOW }
 
     private App() {
     }
 
     public static void main(String[] args) {
         Thread.currentThread().setName("main");
-        Optional<Mode> mode = modeOf(args);
-        if (mode.isEmpty()) {
-            System.err.println("Usage: java -jar nangor-blast.jar [" + GUI_OPTION + "]");
+        if (!acceptsArguments(args)) {
+            System.err.println("Usage: java -jar nangor-blast.jar");
             System.exit(USAGE_ERROR);
             return;
         }
@@ -79,44 +70,24 @@ public final class App {
             System.exit(1);
             return;
         }
-
-        if (mode.get() == Mode.WINDOW) {
-            runInWindow(setup, howToPlay);
-            return;
-        }
-        try (TerminalSession terminal = TerminalSession.open()) {
-            CliGameView view = new CliGameView(terminal);
-            InputSource input = new LanternaInputSource(terminal);
-            play(view, new CliGameView(terminal, CUSTOM_LEVEL_NAME), view, input, setup, howToPlay);
-            view.close();
-        } catch (IOException terminalFailed) {
-            log.error("Terminal failed", terminalFailed);
-            System.err.println("Nangor Blast could not open the terminal: " + terminalFailed.getMessage());
-            System.exit(1);
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-        }
-        log.info("Nangor Blast stopped");
+        runInWindow(setup, howToPlay);
     }
 
-    /** No argument is the terminal, {@code --gui} is the window, anything else is a mistake. */
-    static Optional<Mode> modeOf(String... args) {
-        if (args.length == 0) {
-            return Optional.of(Mode.TERMINAL);
-        }
-        return args.length == 1 && args[0].equals(GUI_OPTION) ? Optional.of(Mode.WINDOW) : Optional.empty();
+    /** Nothing, or the old {@code --gui}; anything else is refused instead of guessed. */
+    static boolean acceptsArguments(String... args) {
+        return args.length == 0 || args.length == 1 && args[0].equals(GUI_OPTION);
     }
 
     private static void runInWindow(MapSetup setup, List<String> howToPlay) {
         try {
-            GuiLauncher.run(CliGameView.DEFAULT_LEVEL_NAME, CUSTOM_LEVEL_NAME,
+            GuiLauncher.run(LEVEL_NAME, CUSTOM_LEVEL_NAME,
                     (view, customMapView, makerView, input) -> play(view, customMapView, makerView, input, setup, howToPlay));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException | LinkageError guiFailed) { // no OpenGL, or natives missing for this system
             log.error("GUI failed", guiFailed);
-            System.err.println("Nangor Blast GUI stopped: " + guiFailed.getMessage());
-            System.err.println("Start it without " + GUI_OPTION + " to play in the terminal.");
+            System.err.println("Nangor Blast could not open its window: " + guiFailed.getMessage());
+            System.err.println("It needs a display that supports OpenGL 2.0 or newer.");
             System.exit(1);
         }
         log.info("Nangor Blast stopped");

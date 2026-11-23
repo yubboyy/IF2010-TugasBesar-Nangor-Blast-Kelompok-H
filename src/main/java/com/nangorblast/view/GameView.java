@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Everything the game shows to the player. The CLI (view.cli) and the GUI (view.gui, B01)
- * both implement this, and the engine depends only on this interface (MVC, DIP).
+ * Everything the game shows to the player. The 3D window (view.gui, B01) implements it, and the
+ * engine depends only on this interface (MVC, DIP), so the view can change without touching the game.
  *
  * <p>Implementations only draw. They never change the model.
  */
@@ -29,6 +29,6 @@ public interface GameView {
     /** WIN or LOSE with the final score (F09.4, F08.1.6). */
     void showGameOver(GameState result, int finalScore);
 
-    /** Restores the terminal or closes the window. Called once on exit. */
+    /** Closes the window. Called once on exit. */
     void close();
 }

@@ -21,8 +21,31 @@ import com.nangorblast.engine.Sprite;
  */
 final class Animation {
 
+    /** The short effects: a puff where something disappears or hatches, a sparkle for a pickup, a burst for a hit. */
+    enum Kind { PUFF, SPARKLE, IMPACT }
+
     /** A short effect on a tile. */
-    record Effect(SpriteId id, Position at) {
+    record Effect(Kind kind, Position at) {
+    }
+
+    /** A short effect and how far it has played, from 0 to 1 (the 3D view grows and fades it). */
+    record Playing(Effect effect, float progress) {
+    }
+
+    /**
+     * Where a character is drawn on its way to its tile.
+     *
+     * @param dx tiles still to go across, as an offset from the tile it already stands on
+     * @param dy tiles still to go down
+     * @param progress 0 when the step starts, 1 when it is done
+     * @param tiles how long the step is (Mantis can jump several tiles)
+     */
+    record Motion(float dx, float dy, float progress, int tiles) {
+        static final Motion STILL = new Motion(0, 0, 1, 0);
+
+        boolean moving() {
+            return progress < 1;
+        }
     }
 
     private static final float PLAYER_GLIDE = 0.18f; // just under one step at the base speed
@@ -79,7 +102,7 @@ final class Animation {
                 glides.keySet().removeIf(key -> key.kind() == EntityKind.PLAYER);
             }
             cue.at().ifPresent(tile -> effectOf(cue.sfx())
-                    .ifPresent(id -> running.add(new Running(new Effect(id, tile), time + EFFECT_SECONDS))));
+                    .ifPresent(kind -> running.add(new Running(new Effect(kind, tile), time + EFFECT_SECONDS))));
         }
     }
 
@@ -97,11 +120,11 @@ final class Animation {
         facing = Direction.DOWN;
     }
 
-    private static Optional<SpriteId> effectOf(Sfx sfx) {
+    private static Optional<Kind> effectOf(Sfx sfx) {
         return switch (sfx) {
-            case EXPLOSION, BLOCK_BREAK, ENEMY_DOWN, HATCH, BOSS_DOWN -> Optional.of(SpriteId.PUFF);
-            case PICKUP, REMOTE_UNLOCK -> Optional.of(SpriteId.SPARKLE);
-            case HURT, BOSS_STRIKE -> Optional.of(SpriteId.IMPACT);
+            case EXPLOSION, BLOCK_BREAK, ENEMY_DOWN, HATCH, BOSS_DOWN -> Optional.of(Kind.PUFF);
+            case PICKUP, REMOTE_UNLOCK -> Optional.of(Kind.SPARKLE);
+            case HURT, BOSS_STRIKE -> Optional.of(Kind.IMPACT);
             default -> Optional.empty();
         };
     }
@@ -110,23 +133,25 @@ final class Animation {
         return facing;
     }
 
-    /** How many pixels left or right of its tile this sprite is drawn right now. */
-    int shiftX(Sprite sprite) {
-        Glide glide = glides.get(new Key(sprite.kind(), sprite.position()));
-        return glide == null ? 0 : shift(glide, glide.from().x() - sprite.position().x());
-    }
-
-    int shiftY(Sprite sprite) {
-        Glide glide = glides.get(new Key(sprite.kind(), sprite.position()));
-        return glide == null ? 0 : shift(glide, glide.from().y() - sprite.position().y());
-    }
-
-    private int shift(Glide glide, int tiles) {
-        float toGo = Math.max(0, 1 - (time - glide.start()) / glide.seconds());
-        return Math.round(tiles * GuiLayout.TILE * toGo);
-    }
-
     List<Effect> effects() {
         return running.stream().map(Running::effect).toList();
+    }
+
+    List<Playing> playing() {
+        return running.stream()
+                .map(effect -> new Playing(effect.effect(), Math.max(0, 1 - (effect.until() - time) / EFFECT_SECONDS)))
+                .toList();
+    }
+
+    Motion motion(Sprite sprite) {
+        Glide glide = glides.get(new Key(sprite.kind(), sprite.position()));
+        if (glide == null) {
+            return Motion.STILL;
+        }
+        float progress = Math.max(0, Math.min(1, (time - glide.start()) / glide.seconds()));
+        int tilesX = glide.from().x() - sprite.position().x();
+        int tilesY = glide.from().y() - sprite.position().y();
+        return new Motion(tilesX * (1 - progress), tilesY * (1 - progress), progress,
+                Math.abs(tilesX) + Math.abs(tilesY));
     }
 }

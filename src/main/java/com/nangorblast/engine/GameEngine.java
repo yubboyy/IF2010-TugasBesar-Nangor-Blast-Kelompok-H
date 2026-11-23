@@ -29,7 +29,7 @@ import java.util.function.Supplier;
  * Runs one game from start to game over with five named threads (C-02, F09.3, F09.5).
  *
  * <pre>
- *   nb-input     keys from the terminal  -> key queue          (no world lock)
+ *   nb-input     keys from the window    -> key queue          (no world lock)
  *   nb-logic     keys, timer, player, win/lose, snapshot        (world lock)
  *   nb-enemy     Normal Enemies, Hatchlings, Mantis             (world lock)
  *   nb-bomb-map  bomb fuses and explosions                      (world lock)
@@ -42,8 +42,8 @@ import java.util.function.Supplier;
  *       lock-ordering cycle. Event listeners run synchronously under that lock and must not block.</li>
  *   <li>Input and logic meet only in a {@link LinkedBlockingQueue} (thread-safe); render and logic meet only
  *       in an {@link AtomicReference} holding an immutable {@link GameSnapshot}.</li>
- *   <li>The terminal has its own lock (Nagita's {@code TerminalSession}); input and render take it, but never
- *       while holding the world lock.</li>
+ *   <li>The window never takes the world lock: it only reads the latest screen from an {@code AtomicReference}
+ *       and puts keys in a concurrent queue.</li>
  *   <li>Restart builds the new session after the old lock is released, so two world locks are never held
  *       together.</li>
  * </ul>
@@ -80,7 +80,7 @@ public final class GameEngine {
         this.input = Objects.requireNonNull(input, "input");
     }
 
-    /** Plays one game and blocks until the player goes back to the menu or closes the terminal. */
+    /** Plays one game and blocks until the player goes back to the menu or closes the window. */
     public Exit run() throws InterruptedException {
         keys.clear();
         exit.set(null);

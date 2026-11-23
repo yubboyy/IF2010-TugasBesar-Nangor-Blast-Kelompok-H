@@ -9,7 +9,7 @@ import com.nangorblast.input.KeyBindings;
 import com.nangorblast.input.KeyInput;
 import com.nangorblast.map.MapSymbol;
 
-/** The words both views show, kept in one place so the terminal and the GUI never say different things. */
+/** The words the game shows, kept in one place so every screen, and the tests, say the same thing. */
 public final class UiText {
 
     public static final String GAME_TITLE = "Nangor Blast";
@@ -29,6 +29,10 @@ public final class UiText {
             + keysFor(Command.SELECT_NORMAL_BOMB, Command.SELECT_PUMPED_BOMB, Command.SELECT_REMOTE_BOMB) + " bomb type   "
             + keysFor(Command.DETONATE) + " detonate   "
             + keysFor(Command.PAUSE) + " pause";
+
+    /** The window's menus also follow the arrows; Enter picks the lit button (G-06). */
+    public static final String ARROWS_HINT = "or Up/Down + Enter";
+    public static final String OUTFIT_HINT = "Left / Right: pick your outfit";
 
     public static final String PAUSED_TITLE = "Paused";
     public static final String FROZEN_NOTE = "Timer, bombs, enemies and Mantis are frozen.";
@@ -66,7 +70,7 @@ public final class UiText {
     }
 
     /** The letters that do these commands, for example "W A S D" for the four moves. */
-    static String keysFor(Command... commands) {
+    public static String keysFor(Command... commands) {
         List<String> keys = new ArrayList<>();
         for (Command command : commands) {
             for (char key = 'A'; key <= 'Z'; key++) {

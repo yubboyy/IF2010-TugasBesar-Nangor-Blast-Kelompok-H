@@ -1,4 +1,4 @@
-package com.nangorblast.view.cli;
+package com.nangorblast.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.nangorblast.core.ConfigException;
-import com.nangorblast.view.BlockLetters;
 
 class BlockLettersTest {
 
@@ -25,11 +24,6 @@ class BlockLettersTest {
         for (String row : rows) {
             assertEquals(rows.get(0).length(), row.length());
         }
-    }
-
-    @Test
-    void render_longestTitle_fitsTheScreen() {
-        assertTrue(BlockLetters.render("Nangor Blast").get(0).length() <= Layout.WIDTH);
     }
 
     @Test

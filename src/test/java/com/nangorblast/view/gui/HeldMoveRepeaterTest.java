@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import com.nangorblast.core.GameState;
 import com.nangorblast.input.KeyInput;
 import com.nangorblast.map.maker.MapMakerFrame;
-import com.nangorblast.view.cli.TestSnapshots;
+import com.nangorblast.view.TestSnapshots;
 
 /** G-04: a held move key keeps Deeper walking, only while the game (or the editor's cursor) wants it. */
 class HeldMoveRepeaterTest {
