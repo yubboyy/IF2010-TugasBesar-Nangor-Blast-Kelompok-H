@@ -7,6 +7,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -107,7 +108,7 @@ public final class TextMapLoader implements MapLoader {
 
     private static void checkWidth(String name, MapLine line, int row, int expectedWidth) throws InvalidMapException {
         if (line.text().length() != expectedWidth) {
-            throw new InvalidMapException(String.format(
+            throw new InvalidMapException(String.format(Locale.ROOT,
                     "Row %d (line %d of %s) has %d tiles but row 1 has %d; every row must be the same width",
                     row + 1, line.number(), name, line.text().length(), expectedWidth));
         }

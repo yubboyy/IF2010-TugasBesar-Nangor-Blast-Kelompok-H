@@ -60,6 +60,32 @@ class GameEngineTest {
         assertEquals(GameEngine.Exit.CLOSED, engine.run());
     }
 
+    @Test
+    void heldMoveKeysDoNotCloseTheEndScreen() throws Exception {
+        for (int repeat = 0; repeat < 20; repeat++) {
+            input.after(30, KeyInput.of('d'));   // what a terminal sends while D is held down
+            input.after(5, KeyInput.of(KeyInput.Type.ARROW_RIGHT));
+        }
+        input.after(100, KeyInput.of(KeyInput.Type.CLOSED));
+        assertEquals(GameEngine.Exit.CLOSED, lostGame().run(), "only closing the window ended it");
+    }
+
+    @Test
+    void enterOrEscapeLeavesTheEndScreen() throws Exception {
+        for (KeyInput.Type key : List.of(KeyInput.Type.ENTER, KeyInput.Type.ESCAPE)) {
+            input.after(200, KeyInput.of(key));
+            assertEquals(GameEngine.Exit.BACK_TO_MENU, lostGame().run(), key.name());
+        }
+    }
+
+    private GameEngine lostGame() {
+        return new GameEngine(() -> {
+            GameSession over = GameSession.start(setup, new Random(1));
+            over.world().setState(GameState.LOSE);
+            return over;
+        }, view, input);
+    }
+
     /** Hands out each key once its delay (counted from the previous key) has passed. */
     private static final class ScriptedInput implements InputSource {
         private record Timed(long delayMillis, KeyInput key) { }

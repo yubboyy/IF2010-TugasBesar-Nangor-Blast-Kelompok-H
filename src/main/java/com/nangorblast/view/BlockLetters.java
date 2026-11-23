@@ -1,4 +1,4 @@
-package com.nangorblast.view.cli;
+package com.nangorblast.view;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,11 +7,11 @@ import java.util.Map;
 
 /**
  * Big five-row letters for screen titles (NANGOR BLAST, YOU WIN, GAME OVER, PAUSED) and the final
- * score. Plain ASCII so they show on every Windows terminal.
+ * score. Each '#' is one cell: a character in the terminal, a square of pixels in the GUI.
  */
-final class BlockLetters {
+public final class BlockLetters {
 
-    static final int HEIGHT = 5;
+    public static final int HEIGHT = 5;
 
     private static final String LETTER_GAP = " ";
 
@@ -50,7 +50,7 @@ final class BlockLetters {
     }
 
     /** The text as five lines of '#' art. Letters are case-insensitive; other characters are refused. */
-    static List<String> render(String text) {
+    public static List<String> render(String text) {
         List<StringBuilder> lines = new ArrayList<>();
         for (int row = 0; row < HEIGHT; row++) {
             lines.add(new StringBuilder());
@@ -70,14 +70,6 @@ final class BlockLetters {
             rendered.add(line.toString());
         }
         return rendered;
-    }
-
-    /** Draws the big text centred on the canvas, starting at {@code top}. */
-    static void drawCentered(TextCanvas canvas, int top, String text, Style style) {
-        List<String> lines = render(text);
-        for (int row = 0; row < lines.size(); row++) {
-            canvas.writeCentered(top + row, lines.get(row), style);
-        }
     }
 
     private static List<String> glyphFor(char letter) {

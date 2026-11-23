@@ -9,12 +9,15 @@ import com.nangorblast.core.GameConstants;
 import com.nangorblast.core.GameEvent;
 import com.nangorblast.core.GameState;
 import com.nangorblast.core.Position;
+import com.nangorblast.core.PowerUpType;
+import com.nangorblast.enemy.Hatchling;
 import com.nangorblast.enemy.NormalEnemy;
 import com.nangorblast.enemy.boss.Boss;
 import com.nangorblast.input.Command;
 import com.nangorblast.map.MapSetup;
 import com.nangorblast.map.loading.MapSetupLoader;
 import com.nangorblast.player.Player;
+import com.nangorblast.powerup.PowerUp;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -124,6 +127,49 @@ class GameSessionTest {
         session.tickLogic(0.05);
         assertEquals(1, died.size());
         assertEquals(GameState.LOSE, world.state());
+    }
+
+    @Test
+    void pauseCannotHoldBackTheLoseOfTheLastLife() {
+        for (int i = 0; i < GameConstants.PLAYER_START_LIVES; i++) {
+            player.tick(GameConstants.RESPAWN_INVULNERABILITY_SECONDS + 1);
+            player.takeDamage(DamageSource.newActivation(DamageType.ENEMY_CONTACT, 0));
+            session.tickEnemies(0);
+        }
+        session.pause();                          // P pressed before the next logic tick
+        session.tickLogic(0.05);
+        assertEquals(GameState.LOSE, world.state());
+    }
+
+    @Test
+    void respawningOntoAPowerUpCollectsIt() {
+        world.add(new Hatchling(player.getSpawn(), world)); // the spawn is taken, so respawn is next to it
+        world.add(new PowerUp(PowerUpType.FIRE_UP, new Position(1, 2)));
+        world.add(new PowerUp(PowerUpType.FIRE_UP, new Position(2, 1)));
+
+        player.takeDamage(DamageSource.newActivation(DamageType.ENEMY_CONTACT, 0));
+        session.tickEnemies(0);
+
+        assertEquals(GameConstants.PLAYER_START_BLAST_RANGE + 1, player.getBlastRange(), "F06.3.1");
+        assertTrue(world.firstAt(player.getPosition(), PowerUp.class).isEmpty());
+    }
+
+    @Test
+    void theHitIsReportedBeforeAHeartOnTheRespawnTileHeals() {
+        List<GameEvent> order = new ArrayList<>();
+        world.events().subscribe(GameEvent.PlayerDamaged.class, order::add);
+        world.events().subscribe(GameEvent.PowerUpCollected.class, order::add);
+        world.add(new Hatchling(player.getSpawn(), world));
+        world.add(new PowerUp(PowerUpType.HEART, new Position(1, 2)));
+        world.add(new PowerUp(PowerUpType.HEART, new Position(2, 1)));
+        DamageSource hit = DamageSource.newActivation(DamageType.ENEMY_CONTACT, 0);
+
+        player.takeDamage(hit);
+        session.tickEnemies(0);
+
+        assertEquals(new GameEvent.PlayerDamaged(player, hit, GameConstants.PLAYER_START_LIVES - 1), order.get(0));
+        assertTrue(order.get(1) instanceof GameEvent.PowerUpCollected);
+        assertEquals(GameConstants.PLAYER_START_LIVES, player.getLives(), "healed afterwards");
     }
 
     @Test

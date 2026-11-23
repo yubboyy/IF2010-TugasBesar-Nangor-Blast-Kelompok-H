@@ -30,6 +30,13 @@ class BossArenaTest {
     }
 
     @Test
+    void clamp_belowLeftOrRightOfArena_landsOnThatEdge() {
+        assertEquals(at(9, 8), arena.clamp(at(9, 9)));
+        assertEquals(at(5, 7), arena.clamp(at(1, 7)));
+        assertEquals(at(12, 7), arena.clamp(at(13, 7)));
+    }
+
+    @Test
     void clamp_insidePosition_isUnchanged() {
         assertEquals(at(7, 7), arena.clamp(at(7, 7)));
     }

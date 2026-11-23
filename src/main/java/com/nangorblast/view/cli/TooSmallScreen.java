@@ -1,5 +1,7 @@
 package com.nangorblast.view.cli;
 
+import com.nangorblast.view.UiText;
+
 /** Shown instead of any other screen while the terminal is smaller than the 80 x 24 layout. */
 final class TooSmallScreen implements CliScreen {
 
@@ -12,7 +14,7 @@ final class TooSmallScreen implements CliScreen {
         };
         int top = Math.max(0, (canvas.height() - lines.length) / 2);
         for (int i = 0; i < lines.length; i++) {
-            for (String piece : HowToPlayScreen.wrap(lines[i], canvas.width())) {
+            for (String piece : UiText.wrap(lines[i], canvas.width())) {
                 canvas.writeCentered(top++, piece, i == 0 ? Style.ERROR : Style.TEXT);
             }
         }

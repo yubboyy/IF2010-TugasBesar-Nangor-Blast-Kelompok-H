@@ -185,6 +185,20 @@ class BossCycleTest {
     }
 
     @Test
+    void takeDamage_twoExplosionsOverlappingForManyTicks_eachHitsOnce() {
+        TestBoss boss = vulnerableBoss();
+        DamageSource first = bomb(GameConstants.BOSS_DAMAGE_NORMAL_BOMB);
+        DamageSource second = bomb(GameConstants.BOSS_DAMAGE_NORMAL_BOMB);
+
+        for (int tick = 0; tick < 10; tick++) {  // an explosion lasts 0.5 s, so 10 ticks
+            boss.takeDamage(first);
+            boss.takeDamage(second);
+        }
+
+        assertEquals(GameConstants.BOSS_MAX_HEALTH - 2, boss.getHealth());
+    }
+
+    @Test
     void takeDamage_reachingHalfHealth_entersPhaseTwo() {
         TestBoss boss = vulnerableBoss();
         List<GameEvent.BossDamaged> damaged = new ArrayList<>();

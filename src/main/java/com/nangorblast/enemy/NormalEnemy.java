@@ -44,7 +44,8 @@ public abstract class NormalEnemy extends Enemy {
         secondsUntilNextStep -= deltaSeconds;
         if (secondsUntilNextStep <= GameConstants.TIME_EPSILON_SECONDS) {
             currentMovement().nextStep(this, world).ifPresent(this::stepIfFree);
-            secondsUntilNextStep = stepIntervalSeconds();
+            // Add, don't reset: the rest of this tick counts, so speed does not round down to whole ticks.
+            secondsUntilNextStep = Math.max(0, secondsUntilNextStep + stepIntervalSeconds());
         }
         hurtPlayersOnMyTile();
     }

@@ -82,6 +82,15 @@ class MapSetupValidatorTest {
     }
 
     @Test
+    void problemsIn_routeThroughDestructibleBlock_reportsIt() {
+        List<NormalEnemySetup> enemies = validEnemies();
+        enemies.set(3, new NormalEnemySetup(at(1, 8), EnemyBehaviour.PATROL, new PatrolRoute(List.of(at(1, 8), at(5, 8)))));
+
+        assertProblem(setup(enemies, Optional.of(at(8, 1))),
+                "enemy.4.route crosses 4,8, which is a wall, a block or outside the map (F05.2)");
+    }
+
+    @Test
     void problemsIn_remoteDetonatorOnFloor_reportsIt() {
         assertProblem(setup(validEnemies(), Optional.of(at(2, 1))),
                 "powerup.remoteDetonator.block 2,1 is not a Destructible Block 'D', so nothing would drop there (F06.3.9)");

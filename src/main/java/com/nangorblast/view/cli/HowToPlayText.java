@@ -19,6 +19,7 @@ import com.nangorblast.core.ConfigException;
 public final class HowToPlayText {
 
     private static final String COMMENT_PREFIX = ";";
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
 
     private HowToPlayText() {
     }
@@ -33,7 +34,8 @@ public final class HowToPlayText {
             throw new ConfigException("Cannot read " + file + ": " + unreadable.getMessage(), unreadable);
         }
         List<String> shown = new ArrayList<>();
-        for (String line : lines) {
+        for (String raw : lines) {
+            String line = raw.startsWith(BYTE_ORDER_MARK) ? raw.substring(1) : raw;
             if (!line.startsWith(COMMENT_PREFIX)) {
                 shown.add(line.stripTrailing());
             }
