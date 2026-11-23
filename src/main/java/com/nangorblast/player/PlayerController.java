@@ -39,6 +39,7 @@ public final class PlayerController implements Tickable {
     private Direction requested;
     private Direction sliding;
     private double secondsUntilNextStep;
+    private double lateBySeconds; // how far this tick is past the moment a step became due
 
     public PlayerController(WorldView world, Player player, TerrainRule terrainRule, Consumer<Player> onStep) {
         this.world = Objects.requireNonNull(world, "world");
@@ -63,6 +64,7 @@ public final class PlayerController implements Tickable {
         if (deltaSeconds <= 0 || player.isOutOfLives()) {
             return;
         }
+        lateBySeconds = secondsUntilNextStep > 0 ? Math.max(0, deltaSeconds - secondsUntilNextStep) : 0;
         secondsUntilNextStep = Math.max(0, secondsUntilNextStep - deltaSeconds);
         if (secondsUntilNextStep > GameConstants.TIME_EPSILON_SECONDS) {
             return;
@@ -101,7 +103,8 @@ public final class PlayerController implements Tickable {
             return false;
         }
         player.step(direction);
-        secondsUntilNextStep = 1.0 / player.getSpeedTilesPerSecond();
+        // Less the lateness, otherwise every step rounds up to whole ticks and +50 % becomes +33 % (F06.2).
+        secondsUntilNextStep = Math.max(0, 1.0 / player.getSpeedTilesPerSecond() - lateBySeconds);
         onStep.accept(player);
         return true;
     }

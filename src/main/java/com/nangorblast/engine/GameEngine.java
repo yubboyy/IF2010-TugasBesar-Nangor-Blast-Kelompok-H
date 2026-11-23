@@ -174,7 +174,12 @@ public final class GameEngine {
                     finish(Exit.BACK_TO_MENU);
                 }
             }
-            case WIN, LOSE -> finish(Exit.BACK_TO_MENU);   // "Press any key to go back to the main menu"
+            case WIN, LOSE -> {
+                // Not "any key": a held move key keeps repeating and would close the screen at once.
+                if (key.type() == KeyInput.Type.ENTER || key.type() == KeyInput.Type.ESCAPE) {
+                    finish(Exit.BACK_TO_MENU);
+                }
+            }
             case MENU -> { }
         }
     }

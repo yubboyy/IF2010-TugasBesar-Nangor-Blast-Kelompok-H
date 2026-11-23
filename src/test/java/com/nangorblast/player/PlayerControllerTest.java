@@ -98,6 +98,38 @@ class PlayerControllerTest {
     }
 
     @Test
+    void aHeldKeyWalksAtThePlayersSpeedWhateverTheTickLength() {
+        // Real ticks are 50 to 62 ms long, never exactly a divisor of the step time (F06.2: +50 % and +100 %).
+        for (double tick : new double[] {0.05, 0.054, 0.062}) {
+            for (int speedUps = 0; speedUps <= 2; speedUps++) {
+                assertEquals(5.0 + 2.5 * speedUps, tilesPerSecond(tick, speedUps), 0.1,
+                        speedUps + " Speed Up, tick " + tick);
+            }
+        }
+    }
+
+    private static double tilesPerSecond(double tick, int speedUps) {
+        InMemoryWorld hall = new InMemoryWorld();
+        Player walker = new Player(new Position(1, 1));
+        for (int i = 0; i < speedUps; i++) {
+            walker.increaseSpeed();
+        }
+        List<Position> steps = new ArrayList<>();
+        PlayerController legs = new PlayerController(hall, walker, (at, last) -> Optional.empty(),
+                p -> steps.add(p.getPosition()));
+        Direction heading = Direction.RIGHT;
+        double seconds = 0;
+        while (seconds < 20) {
+            int x = walker.getPosition().x();
+            heading = x >= 12 ? Direction.LEFT : x <= 1 ? Direction.RIGHT : heading;
+            legs.requestMove(heading);
+            legs.tick(tick);
+            seconds += tick;
+        }
+        return steps.size() / seconds;
+    }
+
+    @Test
     void pausedTimeDoesNotMoveThePlayer() {
         controller.requestMove(Direction.RIGHT);
         controller.tick(0);
