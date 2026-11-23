@@ -37,7 +37,7 @@ Working rules for the coding agent and for any developer in the Nangor Blast rep
 
 - Do not make terminal mode load LibGDX or need a display. `./gradlew build` must pass on a machine without a screen, so GUI tests use the recording canvas.
 - Do not reimplement game rules in a view.
-- Do not add third-party image files. Sprites are text in `view/gui/SpriteArt`.
+- Do not add third-party image or audio files. Sprites and portraits are text in `view/gui/SpriteArt` and `view/gui/AvatarArt`. Sounds are recipes in `view/gui/Sfx`.
 - Do not commit `logs/`, `build/`, `.gradle/`, or `config/custom/` (Map Maker save slots). `.gitignore` already excludes them.
 - Do not submit code a member cannot explain. The specification sanctions the whole group for irresponsible use of generative AI.
 
@@ -48,10 +48,11 @@ Run every command from the repository root.
 ```bash
 ./gradlew build                                  # compile, test, and build the jar
 ./gradlew test --tests "com.nangorblast.map.*"   # one package
-./gradlew jar && java -jar build/libs/nangor-blast.jar
+./gradlew jar && java -jar build/libs/nangor-blast.jar   # add --gui for the window
+./gradlew guiPreview                             # screenshots, art, and sounds in build/gui-preview/
 ```
 
-A good build ends with `BUILD SUCCESSFUL` and no failing test. The test report is `build/reports/tests/test/index.html`. CLI screens are checked through the virtual-terminal tests in `view/cli`. GUI screens are checked through `./gradlew guiPreview` once G-04 adds it.
+A good build ends with `BUILD SUCCESSFUL` and no failing test. The test report is `build/reports/tests/test/index.html`. CLI screens are checked through the virtual-terminal tests in `view/cli`. GUI screens are checked through `./gradlew guiPreview`, which needs a display, and by running `--gui`.
 
 ## Definition of Done
 
@@ -85,5 +86,5 @@ Command order:
 - A product decision changes: update `doc/PRD.md` and record it under "Scope changes".
 - A technical design or criterion changes: update `doc/ARCHITECTURE.md`, then the related rows in `doc/TODO.md`.
 - A colour, symbol, or layout changes: update `doc/DESIGN.md` together with the code files it names.
-- A key changes: update `input/KeyBindings`, `config/how-to-play.txt`, `view/UiText`, and `README.md`.
+- A key changes: update `input/KeyBindings`, `config/how-to-play.txt`, and `README.md`. The key line in `view/UiText` follows `KeyBindings` by itself. M and F11 belong to the GUI window, so bind no game key to them.
 - A task status changes: update `doc/TODO.md` in the same session, with the date.

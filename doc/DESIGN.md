@@ -139,7 +139,7 @@ Nangor Blast is a terminal game. The CLI view (required) is the reference, and t
 - Every colour has a game meaning. Bright cyan is ice, magenta is Mantis and its attacks, red is danger, bright green is something good.
 - Colour never stands alone. Every state also has a symbol or word (`VULNERABLE`, `!`, `locked`), so the game reads on a terminal without colour and for colour-blind players.
 
-The frontmatter tokens are the source of every value. In code they live in `view/cli/Style.java` and `view/cli/LanternaPalette.java` for the CLI, and in `view/gui/Tint.java` and `view/gui/GuiPalette.java` for the GUI.
+The frontmatter tokens are the source of every value. In code they live in `view/cli/Style.java` and `view/cli/LanternaPalette.java` for the CLI, and in `view/gui/Tint.java` and `view/gui/GuiPalette.java` for the GUI. Pictures and sounds are original and written in code. The only third-party asset is the bitmap font built into LibGDX (LSans).
 
 ## Colors
 
@@ -175,11 +175,11 @@ A colour never changes role. Bright green is never used for an enemy, and magent
 
 **CLI.** Every screen is designed for exactly 80 x 24 cells and is centred in a larger terminal. The numbers live in `view/cli/Layout.java`. One map tile is `{spacing.cli-tile}` wide, so the 14 x 10 map takes 42 x 10 cells. The map is on the left, a 34-cell HUD panel on the right, then the legend, the key list, and the message row below. A terminal smaller than 80 x 24 shows the "too small" screen.
 
-**GUI.** The reference size is 1024 x 576. Content scales as a whole to the window with a fixed aspect ratio, and the leftover space becomes black bars. The numbers live in `view/gui/GuiLayout.java`. Every distance is a multiple of `{spacing.gui-unit}`.
+**GUI.** The reference size is 1024 x 576. Content scales as a whole to the window with a fixed aspect ratio, and the leftover space becomes black bars. The window opens at the largest half step of the reference size (1, 1.5, 2) that fits 80 percent of the screen, or smaller on a small screen. The numbers live in `view/gui/GuiLayout.java`. Every distance between panels is a multiple of `{spacing.gui-unit}`.
 
 | Part | Position at the reference size |
 | --- | --- |
-| Title row | y 0 to 56 |
+| Title row | y 0 to 56. The window keys (`M sound: on`, `F11 fullscreen`) are top right on every screen, in `text-dim` |
 | Map | x 16, y 56, size 672 x 480 (tile `{spacing.gui-tile}`) |
 | HUD panel | x 704, y 56, size 304 x 480 |
 | Hint row and key row | y 538 and y 556 |
@@ -193,7 +193,7 @@ The views are flat. No shadows, gradients, or glass effects.
 
 Depth appears in two forms only.
 
-- **Draw order inside one tile.** From the top: explosion, attack warning, player, boss, enemy, bomb, Power-Up, block, then ground. The CLI draws only the top one. A warned tile still shows its occupant in the middle (`!P!`).
+- **Draw order inside one tile.** From the top: explosion, short GUI effect, attack warning, player, boss, enemy, bomb, Power-Up, block, then ground. The CLI draws only the top one and has no effects. A warned tile still shows its occupant in the middle (`!P!`).
 - **Pause layer.** The frozen game stays visible behind the pause box. The CLI dims the whole frame with `text-dim`. The GUI covers the frame with `{colors.black}` at 70 percent opacity.
 
 ## Shapes
@@ -202,7 +202,10 @@ Every corner uses `{rounded.none}`.
 
 - CLI boxes are drawn with `+`, `-`, and `|`, because not every Windows terminal has line-drawing characters.
 - GUI boxes are straight 2 px lines in the `frame` colour.
-- GUI sprites are 16 x 16 pixel art scaled three times with no smoothing. Each sprite uses only palette colours, with a `{colors.black}` outline on characters. The art is written as text in `view/gui/SpriteArt.java`, so there are no third-party image files.
+- GUI sprites are 16 x 16 pixel art scaled three times with no smoothing. Each sprite uses only palette colours, with a `{colors.black}` outline on characters. The art is written as text in `view/gui/SpriteArt.java`, so there are no image files.
+- A sprite may have several frames, changing every 0.35 seconds. Only Deeper has four facings.
+- The three bombs differ in shape as well as colour: plain, a plus sign (Pumped), and a screen (Remote).
+- The Map Maker cursor is four white corners outlined in black, so it reads on floor and on ice, and it blinks.
 - State variants (chasing enemy, vulnerable Mantis, invulnerable player) swap the palette of the same sprite instead of redrawing it.
 
 ## Components
@@ -218,12 +221,42 @@ Every corner uses `{rounded.none}`.
 - **Hint row.** One `accent` sentence for the most urgent thing: an attack is coming, Mantis is vulnerable, the exit is open, or time is low.
 - **Large titles.** `block-title` in `title`, `victory`, or `error` depending on the screen.
 
+### Avatars
+
+Portraits are 32 x 32 pixel art in `view/gui/AvatarArt.java`, shown only at whole multiples: five times in the menu, six on the end screen, four in the HUD.
+
+| Avatar | States |
+| --- | --- |
+| Deeper | Normal, hurt (while invulnerable), happy (WIN), down (no lives left or LOSE) |
+| Mantis | Normal, vulnerable, defeated |
+
+A portrait repeats what the HUD says in words. It is never the only sign of a state.
+
+### Motion
+
+- Motion is short and never changes where something is. A step glides for 0.18 seconds (Deeper, Mantis) or 0.28 seconds (enemies). A respawn does not glide.
+- Effects last 0.35 seconds: a puff where something disappears or hatches, a sparkle for a pickup, an impact for a hurt or a strike.
+- Nothing moves during Pause.
+
+### Sound
+
+Every sound is a recipe in `view/gui/Sfx.java`, synthesised as 22,050 Hz mono in a chip-tune style. There is no music.
+
+| Level | Sounds |
+| --- | --- |
+| Quiet, because they repeat | Step, slide, cursor |
+| Medium | Menu choices, error, bomb placed, pickup, hatch, countdown, editor tile |
+| Loud, because they matter | Explosion, hurt, Mantis strike and defeat, exit open, WIN and LOSE jingles |
+
+One kind of sound plays once per frame, however many tiles caused it. Repeated sounds vary slightly in pitch. Every sound has a visible counterpart, so the game can be played muted.
+
 ## Do's and Don'ts
 
 - **Do** take colours from the tokens. In code, use `Style` or `Tint`, never a raw colour value.
 - **Do** pair every colour-coded state with a symbol or word.
 - **Do** change `Style.java` and `LanternaPalette.java` together, and `Tint.java` and `GuiPalette.java` together. When a role changes, update this file's frontmatter too.
 - **Do** take legend symbols from `map/MapSymbol.java`, so map files and screens never differ.
+- **Do** give every new sound a visible counterpart and keep M free: the window uses it for sound.
 - **Don't** add colours outside the sixteen VGA colours. For a new distinction, use a symbol, a word, or a palette background colour.
 - **Don't** use rounded corners, shadows, gradients, or emoji.
 - **Don't** reimplement game rules in a view. Views read only `GameSnapshot`.
