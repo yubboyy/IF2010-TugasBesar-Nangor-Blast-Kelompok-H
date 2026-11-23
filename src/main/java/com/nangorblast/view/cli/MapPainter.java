@@ -8,6 +8,7 @@ import com.nangorblast.core.EntityKind;
 import com.nangorblast.core.Position;
 import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.engine.Sprite;
+import com.nangorblast.view.GameProgress;
 
 /**
  * Draws the board of a snapshot, three characters per tile (C-03, F09.3 "Print Map").

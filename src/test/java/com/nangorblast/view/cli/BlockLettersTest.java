@@ -4,12 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.nangorblast.core.ConfigException;
+import com.nangorblast.view.BlockLetters;
 
 class BlockLettersTest {
 
@@ -39,6 +43,15 @@ class BlockLettersTest {
 
         assertEquals("## Goal", lines.get(0));
         assertTrue(lines.stream().noneMatch(line -> line.startsWith(";")));
+    }
+
+    @Test
+    void howToPlayText_byteOrderMarkFromAWindowsEditor_doesNotExposeTheNote(@TempDir Path folder)
+            throws IOException, ConfigException {
+        Path file = folder.resolve("how-to-play.txt");
+        Files.writeString(file, "\uFEFF; a note\n## Goal\n");
+
+        assertEquals(List.of("## Goal"), HowToPlayText.load(file));
     }
 
     @Test

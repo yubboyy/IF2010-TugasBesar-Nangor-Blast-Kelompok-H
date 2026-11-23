@@ -7,6 +7,8 @@ import java.util.Optional;
 import com.googlecode.lanterna.TerminalSize;
 import com.nangorblast.core.GameState;
 import com.nangorblast.engine.GameSnapshot;
+import com.nangorblast.map.maker.MapMakerFrame;
+import com.nangorblast.map.maker.MapMakerView;
 import com.nangorblast.view.GameView;
 
 /**
@@ -14,9 +16,10 @@ import com.nangorblast.view.GameView;
  * from what it is given and shows it with a single refresh.
  *
  * <p>MVC: this is the View. It only reads the immutable {@link GameSnapshot} it is handed and never
- * calls the model, so the GUI (B01) can be another GameView over the same game.
+ * calls the model, so the GUI (B01) can be another GameView over the same game. It also hosts the
+ * Map Maker (B03) through {@link MapMakerView}.
  */
-public final class CliGameView implements GameView {
+public final class CliGameView implements GameView, MapMakerView {
 
     public static final String DEFAULT_LEVEL_NAME = "White Glacier";
 
@@ -60,6 +63,11 @@ public final class CliGameView implements GameView {
     @Override
     public void showGameOver(GameState result, int finalScore) {
         show(new GameOverScreen(result, finalScore));
+    }
+
+    @Override
+    public void showMapMaker(MapMakerFrame frame) {
+        show(new MapMakerScreen(frame));
     }
 
     /** Gives the terminal back to the shell (leaves Lanterna's raw mode). Safe to call more than once. */

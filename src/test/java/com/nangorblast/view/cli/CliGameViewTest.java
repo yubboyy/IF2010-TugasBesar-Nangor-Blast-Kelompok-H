@@ -15,6 +15,8 @@ import com.googlecode.lanterna.TerminalSize;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.virtual.DefaultVirtualTerminal;
 import com.nangorblast.core.GameState;
+import com.nangorblast.view.BlockLetters;
+import com.nangorblast.view.UiText;
 
 /** C-03 end to end on Lanterna's headless virtual terminal: what really reaches the terminal (D-20). */
 class CliGameViewTest {
@@ -81,7 +83,7 @@ class CliGameViewTest {
         view.showPause(List.of("Resume", "Restart", "Main Menu"));
 
         assertTrue(screenText().contains("[2]  Restart"));
-        assertTrue(screenText().contains(PauseScreen.FROZEN_NOTE));
+        assertTrue(screenText().contains(UiText.FROZEN_NOTE));
         assertTrue(terminalRow(Layout.BOX_TOP + 1).startsWith("###", Layout.MAP_BOX_LEFT + 1));
     }
 
@@ -92,7 +94,7 @@ class CliGameViewTest {
         view.showGameOver(GameState.LOSE, 700);
 
         assertTrue(screenText().contains(BlockLetters.render("700").get(0).trim()));
-        assertTrue(screenText().contains(GameOverScreen.BACK_HINT));
+        assertTrue(screenText().contains(UiText.END_SCREEN_HINT));
     }
 
     @Test

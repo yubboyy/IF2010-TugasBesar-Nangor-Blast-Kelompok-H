@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -17,6 +18,8 @@ import com.nangorblast.core.ConfigException;
 import com.nangorblast.core.GameState;
 import com.nangorblast.core.Position;
 import com.nangorblast.engine.GameSnapshot;
+import com.nangorblast.view.BlockLetters;
+import com.nangorblast.view.UiText;
 
 /** F09.1 menu and How to Play, F09.5 pause, F09.4 game over, plus the too-small terminal hint. */
 class ScreensTest {
@@ -43,9 +46,29 @@ class ScreensTest {
 
     @Test
     void choiceHint_wordsTheKeysForAnyCount() {
-        assertEquals("Press 1 to choose", MenuScreen.choiceHint(1));
-        assertEquals("Press 1 or 2 to choose", MenuScreen.choiceHint(2));
-        assertEquals("Press 1, 2, 3 or 4 to choose", MenuScreen.choiceHint(4));
+        assertEquals("Press 1 to choose", UiText.choiceHint(1));
+        assertEquals("Press 1 or 2 to choose", UiText.choiceHint(2));
+        assertEquals("Press 1, 2, 3 or 4 to choose", UiText.choiceHint(4));
+    }
+
+    @Test
+    void menu_theRealFourOptionsAndTheirErrorStayClearOfTheCredits() {
+        TextCanvas canvas = paint(new MenuScreen(List.of("Start Game", "How to Play", "Map Maker", "Exit"),
+                Optional.of("'9' is not a menu option. Press 1-4.")));
+
+        assertTrue(text(canvas).contains("[4]  Exit"));
+        assertTrue(rowContaining(canvas, "'9' is not a menu option") < rowContaining(canvas, UiText.CREDITS));
+    }
+
+    @Test
+    void howToPlay_headingDoesNotDependOnTheComputersLanguage() {
+        Locale original = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));   // Turkish upper case of i is a dotted I
+            assertTrue(paint(new HowToPlayScreen(List.of("## White Glacier"))).rowText(2).contains("WHITE GLACIER"));
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     @Test
@@ -55,7 +78,7 @@ class ScreensTest {
         assertTrue(canvas.rowText(2).contains("GOAL"));
         assertEquals(Style.TITLE, canvas.styleAt(2, 2));
         assertTrue(canvas.rowText(3).contains("Defeat everyone."));
-        assertTrue(canvas.rowText(Layout.FOOTER_ROW).contains(HowToPlayScreen.BACK_HINT));
+        assertTrue(canvas.rowText(Layout.FOOTER_ROW).contains(UiText.BACK_TO_MENU_HINT));
     }
 
     @Test
@@ -83,7 +106,7 @@ class ScreensTest {
 
     @Test
     void wrap_breaksBetweenWords() {
-        assertEquals(List.of("ice is", "slippery"), HowToPlayScreen.wrap("ice is slippery", 8));
+        assertEquals(List.of("ice is", "slippery"), UiText.wrap("ice is slippery", 8));
     }
 
     @Test
@@ -94,7 +117,7 @@ class ScreensTest {
 
         assertTrue(text(canvas).contains("[1]  Resume"));
         assertTrue(text(canvas).contains("[3]  Main Menu"));
-        assertTrue(text(canvas).contains(PauseScreen.FROZEN_NOTE));
+        assertTrue(text(canvas).contains(UiText.FROZEN_NOTE));
         assertEquals('#', canvas.symbolAt(2, Layout.BOX_TOP + 1));
         assertEquals(Style.DIM, canvas.styleAt(2, Layout.BOX_TOP + 1));
     }
@@ -105,7 +128,7 @@ class ScreensTest {
 
         assertTrue(canvas.rowText(2).contains(BlockLetters.render("You win").get(0).trim()));
         assertTrue(canvas.rowText(13).contains(BlockLetters.render("1850").get(0).trim()));
-        assertTrue(text(canvas).contains(GameOverScreen.BACK_HINT));
+        assertTrue(text(canvas).contains(UiText.END_SCREEN_HINT));
     }
 
     @Test

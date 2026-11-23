@@ -25,6 +25,13 @@ class TextCanvasTest {
     }
 
     @Test
+    void put_controlCharacter_isShownAsAQuestionMarkBecauseLanternaRefusesIt() {
+        canvas.write(0, 0, "a\u0007b\u0000c\td\u001b", Style.TEXT);
+
+        assertEquals("a?b?c?d?  ", canvas.rowText(0));
+    }
+
+    @Test
     void frame_drawsAsciiBoxWithTitle() {
         canvas.frame(0, 0, 10, 4, "HI", Style.FRAME);
 

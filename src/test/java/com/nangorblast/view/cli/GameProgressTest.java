@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.nangorblast.core.BombType;
 import com.nangorblast.core.EntityKind;
 import com.nangorblast.engine.Sprite;
+import com.nangorblast.view.GameProgress;
 
 /** What the HUD derives from the sprites, since C-01's Hud carries only the player's numbers. */
 class GameProgressTest {
