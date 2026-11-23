@@ -2,14 +2,14 @@
 
 > **Status** Active
 > **Author** Ayu Nagita Cahyaning Wulan (group K2-H)
-> **Last updated** 22 November 2026
+> **Last updated** 23 November 2026
 > **Source** `doc/IF2010_Spesifikasi_Tugas_Besar.md`, version 1.2 (revisions of 14 and 15 November 2026). When this document and the specification differ, the specification applies.
 
 ## 1. Problem Statement
 
 The IF2010 Object-Oriented Programming course requires a terminal Bomberman game called Nangor Blast, written in Java, that shows the seven required OOP concepts and concurrency. Group K2-H has map type D, White Glacier, with the boss Mantis and the Ice Tile mechanic. One player controls Deeper and wins by defeating all five Normal Enemies and Mantis, then reaching the exit within 300 seconds.
 
-On 22 November 2026 the game runs from the main menu: the map loads and is validated, Deeper moves and slides on ice, enemies patrol and chase, Mantis attacks in two phases, pause and restart work, and the Map Maker (bonus B03) edits, saves, and plays custom maps. Explosions (F03), Pumped and Remote Bombs, and the score (F08) are still missing. Without explosions, no enemy, boss, or block can be destroyed, so the game cannot be won yet.
+On 23 November 2026 the game runs from the main menu in the terminal and in a window (bonus B01): the map loads and is validated, Deeper moves and slides on ice, enemies patrol and chase, Mantis attacks in two phases, pause and restart work, and the Map Maker (bonus B03) edits, saves, and plays custom maps. Explosions (F03), Pumped and Remote Bombs, and the score (F08) are still missing. Without explosions, no enemy, boss, or block can be destroyed, so the game cannot be won yet.
 
 Milestone 2 is due on 4 December 2026 at 20.10 WIB.
 
@@ -122,7 +122,7 @@ Each story names its specification section. Task status lives in `doc/TODO.md`.
 **US-14 Win and lose (F09.4).** As a player, I want a clear end to each run.
 - WIN: all Normal Enemies and Mantis are defeated, then the player reaches the exit.
 - LOSE: no lives left or the timer reaches 0.
-- The end screen stays until the player presses a key on purpose.
+- The end screen stays until the player presses Enter or Esc, so a held move key cannot skip it.
 
 **US-15 Build and run (Deliverables).** As an assistant, I want to build and run the game from `README.md` alone.
 - `make build` and `make run`, or the matching Gradle commands, work from the repository root.
@@ -132,6 +132,9 @@ Each story names its specification section. Task status lives in `doc/TODO.md`.
 - `--gui` opens a LibGDX window with every screen the CLI has.
 - Rules and keys match the CLI because both read the same model (MVC).
 - Without `--gui`, the game runs in the terminal and needs no OpenGL.
+- Deeper, the enemies, every bomb type, and every Power-Up have their own original picture.
+- Important changes are heard as well as seen. M switches the sound off, and the game works without an audio device.
+- Holding a move key keeps Deeper walking, and the picture scales with the window.
 
 **US-17 Map Maker (bonus B03).** As a player, I want to create or change a map.
 - The player places blocks, the player spawn, enemies, the boss, Power-Ups, ice, and the exit.
@@ -188,9 +191,9 @@ This table summarises the required behaviour. The exact numbers are in the speci
 
 | Code | Bonus | Owner | State |
 | --- | --- | --- | --- |
-| B01 | GUI with LibGDX and MVC | Nagita | In progress |
+| B01 | GUI with LibGDX and MVC | Nagita | Built, waiting for PR |
 | B02 | Bomb Kick | Almer | Not confirmed |
-| B03 | Map Maker | Nagita | Built (CLI). GUI screen waits for B01 |
+| B03 | Map Maker | Nagita | Built in the CLI and the GUI, waiting for PR |
 | B04 | Local Multiplayer | Almer | Not confirmed |
 | B05 | Up to five design patterns with explanations | Yubi | Not confirmed |
 | BXX | Creativity | Leon | Not confirmed |
@@ -198,7 +201,7 @@ This table summarises the required behaviour. The exact numbers are in the speci
 **Out of scope.**
 - Map types A, B, C, and E and their mechanics: Water Tile, Switch, Gate, Lava Tile, and Laser Trap.
 - Bosses other than Mantis.
-- Network multiplayer, saving game progress, and sound.
+- Network multiplayer, saving game progress, and background music.
 
 **Open questions.** Each one uses an interim answer in the code, marked `SPEC-QUESTION`.
 
@@ -217,4 +220,6 @@ This table summarises the required behaviour. The exact numbers are in the speci
 Positions use 0-based `(x, y)` as in the code. The specification's layout tables are 1-based. Pending: Yubi confirms these answers with the assistant by Assistance 2 (3 December 2026).
 
 **Scope changes.**
-- 22 November 2026: the GUI uses LibGDX. The Map Maker runs in the CLI and will run in the GUI. The working documents moved into `doc/` next to the PDFs. The specification source moved to version 1.2.
+- 22 November 2026: the GUI uses LibGDX. The Map Maker runs in the CLI and in the GUI. The working documents moved into `doc/` next to the PDFs. The specification source moved to version 1.2.
+- 22 November 2026: at Nagita's request the GUI also has sound effects, portraits, and original pixel art. Sound was out of scope before.
+- 22 November 2026: the end screen closes with Enter or Esc instead of any key (A-03). Nagita approved fixing eight reproduced bugs in built features of Yubi and Leon (`doc/TODO.md`, Audit Findings). Both still review them.
