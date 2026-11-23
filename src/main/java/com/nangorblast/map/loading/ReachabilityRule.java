@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.nangorblast.core.GameConstants;
 import com.nangorblast.core.Position;
 import com.nangorblast.map.GameMap;
 import com.nangorblast.map.LoadedMap;
@@ -21,6 +22,9 @@ final class ReachabilityRule implements ValidationRule<LoadedMap> {
     @Override
     public List<String> check(LoadedMap loaded) {
         GameMap map = loaded.map();
+        if (map.width() > GameConstants.MAP_WIDTH || map.height() > GameConstants.MAP_HEIGHT) {
+            return List.of(); // MapSizeRule already reports it, and the slide limit assumes the real size
+        }
         List<Position> playerSpawns = map.spawnsOf(SpawnKind.PLAYER);
         if (playerSpawns.size() != 1) {
             return List.of(); // SpawnCountRule already reports it; there is no single start to search from

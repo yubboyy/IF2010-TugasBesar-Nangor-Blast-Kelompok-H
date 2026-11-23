@@ -7,12 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.nangorblast.core.ConfigException;
 import com.nangorblast.map.BossArena;
@@ -104,6 +106,35 @@ class MapConfigLoaderTest {
         ConfigException error = assertThrows(ConfigException.class, () -> loader.load(Path.of("config", "nope.properties")));
 
         assertTrue(error.getMessage().startsWith("Config file not found"), error.getMessage());
+    }
+
+    @Test
+    void parse_enemyNumberTooLargeForAnInt_isAConfigErrorNotACrash() {
+        assertError(MINIMAL + "enemy.99999999999.spawn = 1,1\n",
+                "test.properties: 'enemy.99999999999.spawn' has too large an enemy number");
+    }
+
+    @Test
+    void parse_mapFileThatIsNoValidPath_isAConfigErrorNotACrash() {
+        // Properties reads the six characters \\u0000 as NUL, which no operating system allows in a file name.
+        ConfigException error = assertThrows(ConfigException.class,
+                () -> parse(MINIMAL.replace("maps/test.txt", "maps/te\\u0000st.txt")));
+
+        assertTrue(error.getMessage().startsWith("test.properties: 'map.file' is not a valid file name"), error.getMessage());
+    }
+
+    @Test
+    void parse_coordinateOutsideTheMap_isRejectedBeforeARouteExpandsToMillionsOfTiles() {
+        assertError(MINIMAL.replace("1,1 3,1", "1,1 3000000,1"),
+                "test.properties: 'enemy.1.route' has '3000000,1', which is outside the 14 x 10 map");
+    }
+
+    @Test
+    void load_byteOrderMarkFromAWindowsEditor_isIgnored(@TempDir Path folder) throws IOException, ConfigException {
+        Path file = folder.resolve("level.properties");
+        Files.writeString(file, "\uFEFF" + MINIMAL);
+
+        assertEquals(1, loader.load(file).enemies().size());
     }
 
     private void assertError(String properties, String expectedMessage) {

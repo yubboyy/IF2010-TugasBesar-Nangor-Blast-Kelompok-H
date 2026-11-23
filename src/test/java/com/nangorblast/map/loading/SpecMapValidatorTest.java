@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,33 @@ class SpecMapValidatorTest {
     @Test
     void validate_whiteGlacierFromSpec_passes() {
         assertDoesNotThrow(() -> validator.validate(TestMaps.whiteGlacier()));
+    }
+
+    @Test
+    void validate_mapMuchWiderThanTheLimit_isRejectedWithAMessage() {
+        String wall = "#".repeat(154);
+        LoadedMap wide = TestMaps.parse(List.of(wall, "#P" + "I".repeat(150) + "X#", wall));
+
+        InvalidMapException error = assertThrows(InvalidMapException.class, () -> validator.validate(wide));
+
+        assertTrue(error.getMessage().contains("(F00.3.1)"), error.getMessage());
+    }
+
+    @Test
+    void problems_onASystemWithOtherDigits_stillUseAscii() {
+        Locale before = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-SA"));
+            List<String> problems = validator.problemsIn(TestMaps.parse(List.of("####", "#..#", "####")));
+            InvalidMapException ragged = assertThrows(InvalidMapException.class,
+                    () -> new TextMapLoader().parse("ragged", List.of("####", "###")));
+
+            assertTrue(problems.contains("Map is 4 x 3 tiles, expected 14 x 10 (F00.3.1)"), problems.toString());
+            assertTrue(problems.contains("Map has 0 boss spawns 'B', expected exactly 1 (F00.3.2)"), problems.toString());
+            assertTrue(ragged.getMessage().contains("has 3 tiles"), ragged.getMessage());
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 
     @Test
