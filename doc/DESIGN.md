@@ -1,242 +1,264 @@
 ---
 version: alpha
 name: Nangor Blast
-description: One visual language for both Nangor Blast views, the terminal (Lanterna) and the GUI window (LibGDX). Sixteen VGA colours, plain type, and square corners.
+description: The look of the Nangor Blast window, its only view since 23 November 2026. A bright, toy-like 3D world for children, chunky 3D buttons, rounded bold text, and a navy outline on everything that must be read.
 colors:
-  black: "#000000"
-  black-bright: "#555555"
-  red: "#AA0000"
-  red-bright: "#FF5555"
-  green: "#00AA00"
-  green-bright: "#55FF55"
-  yellow: "#AA5500"
-  yellow-bright: "#FFFF55"
-  blue: "#0000AA"
-  blue-bright: "#5555FF"
-  magenta: "#AA00AA"
-  magenta-bright: "#FF55FF"
-  cyan: "#00AAAA"
-  cyan-bright: "#55FFFF"
-  white: "#AAAAAA"
-  white-bright: "#FFFFFF"
+  sky-top: "#63C1F7"
+  sky-bottom: "#E6F7FF"
+  card: "#FFFFFF"
+  ink: "#1F2A44"
+  outline: "#14213D"
+  muted: "#5B6B8C"
+  sunny: "#FFC93C"
+  sunny-soft: "#FFF2C2"
+  amber: "#B45309"
+  mint: "#2ED47A"
+  mint-soft: "#DDFBEA"
+  forest: "#15803D"
+  coral: "#FF5A5F"
+  coral-soft: "#FFE1E1"
+  sky: "#3FA9F5"
+  grape: "#9B5DE5"
+  pink: "#FF6FB5"
+  orange: "#FF8C42"
+  locked: "#B9C3D6"
+  floor: "#E9F3FE"
+  floor-shade: "#D5E5F7"
+  ice: "#8FE3F7"
+  wall: "#7F9CC6"
+  wall-border: "#6079B2"
+  crate: "#EFA95F"
+  steel: "#6F84B3"
+  bomb-normal: "#2E3354"
+  bomb-pumped: "#F25C54"
+  bomb-remote: "#3A86FF"
+  enemy: "#FF6B6B"
+  enemy-chasing: "#FF3030"
+  hatchling: "#E86BD4"
+  mantis: "#C45BD8"
+  warning: "#FF3D6E"
+  fire: "#FF6A00"
 typography:
-  cli-text:
-    fontFamily: the terminal's monospace font
-    fontSize: 1 cell
-    fontWeight: 400
-    lineHeight: 1
-  cli-strong:
-    fontFamily: the terminal's monospace font
-    fontSize: 1 cell
+  display:
+    fontFamily: Bubble letters (the five-row cells of BlockLetters, each cell a glossy ball)
+    fontSize: 5 rows of cells, 10.5px cells for the menu title
     fontWeight: 700
     lineHeight: 1
-  block-title:
-    fontFamily: BlockLetters (custom 5-row block letters)
-    fontSize: 5 rows x 5 columns per letter
+  digits:
+    fontFamily: Rounded block digits (the same cells, one colour)
+    fontSize: 5px cells on the clock, 4.4px on the score
     fontWeight: 700
     lineHeight: 1
-  gui-text:
-    fontFamily: LSans (LibGDX default bitmap font)
-    fontSize: 15px
-    fontWeight: 400
-    lineHeight: 18px
-rounded:
-  none: 0px
-spacing:
-  cli-cell: 1ch
-  cli-tile: 3ch
-  gui-unit: 8px
-  gui-margin: 16px
-  gui-row: 24px
-  gui-tile: 48px
-components:
-  surface:
-    backgroundColor: "{colors.black}"
-    textColor: "{colors.white}"
-  text-dim:
-    textColor: "{colors.black-bright}"
   title:
-    textColor: "{colors.cyan-bright}"
-  accent:
-    textColor: "{colors.yellow-bright}"
-  victory:
-    textColor: "{colors.green-bright}"
-  error:
-    textColor: "{colors.red-bright}"
-  frame:
-    textColor: "{colors.cyan}"
-    rounded: "{rounded.none}"
-  selected:
-    backgroundColor: "{colors.cyan-bright}"
-    textColor: "{colors.black-bright}"
-  hud-label:
-    textColor: "{colors.white}"
-  hud-value:
-    textColor: "{colors.white-bright}"
-  bar-full:
-    textColor: "{colors.green-bright}"
-  bar-low:
-    textColor: "{colors.red-bright}"
-  bar-empty:
-    textColor: "{colors.black-bright}"
-  tile-floor:
-    backgroundColor: "{colors.black}"
-    textColor: "{colors.black-bright}"
-  tile-wall:
-    backgroundColor: "{colors.black-bright}"
-    textColor: "{colors.white}"
-  tile-ice:
-    backgroundColor: "{colors.cyan-bright}"
-    textColor: "{colors.blue-bright}"
-  tile-exit:
-    textColor: "{colors.green-bright}"
-  tile-exit-open:
-    backgroundColor: "{colors.green-bright}"
-    textColor: "{colors.black-bright}"
-  block-destructible:
-    backgroundColor: "{colors.yellow}"
-    textColor: "{colors.black}"
-  block-reinforced:
-    backgroundColor: "{colors.blue}"
-    textColor: "{colors.white-bright}"
-  player:
-    textColor: "{colors.yellow-bright}"
-  player-invulnerable:
-    textColor: "{colors.yellow}"
-  enemy:
-    textColor: "{colors.red-bright}"
-  enemy-chasing:
-    backgroundColor: "{colors.red}"
-    textColor: "{colors.white-bright}"
-  hatchling:
-    textColor: "{colors.magenta-bright}"
-  boss:
-    textColor: "{colors.magenta-bright}"
+    fontFamily: Arial Rounded MT Bold, then Varela Round, Nunito, Segoe UI Black, Verdana, DejaVu Sans, SansSerif
+    fontSize: 26px
+    fontWeight: 700
+    lineHeight: 1.2
+  label:
+    fontFamily: Same as title
+    fontSize: 21px
+    fontWeight: 700
+    lineHeight: 1.2
+  body:
+    fontFamily: Same as title
+    fontSize: 17px
+    fontWeight: 700
+    lineHeight: 1.3
+  small:
+    fontFamily: Same as title
+    fontSize: 14px
+    fontWeight: 700
+    lineHeight: 1.3
+rounded:
+  button: 0.42 of the button height
+  card: 22px to 30px
+  chip: 18px
+  pill: half the pill height
+spacing:
+  edge: 12px
+  gap: 8px to 10px
+  button-height: 54px
+  button-step: 66px
+  hud-top: 64px
+  hud-bottom: 514px
+components:
+  menu-button:
+    backgroundColor: "{colors.mint}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.button}"
+  menu-button-lit:
+    backgroundColor: "{colors.mint}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.button}"
+  button-off:
+    backgroundColor: "{colors.locked}"
+    textColor: "{colors.muted}"
+  card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+  card-heading:
+    textColor: "{colors.grape}"
+  hud-chip:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.chip}"
+  hud-chip-chosen:
+    backgroundColor: "{colors.sunny}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.chip}"
+  hud-chip-locked:
+    backgroundColor: "{colors.locked}"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.chip}"
+  clock-low:
+    backgroundColor: "{colors.coral-soft}"
+    textColor: "{colors.coral}"
+  exit-open:
+    backgroundColor: "{colors.mint-soft}"
+    textColor: "{colors.forest}"
   boss-vulnerable:
-    backgroundColor: "{colors.yellow-bright}"
-    textColor: "{colors.black-bright}"
-  bomb-normal:
-    textColor: "{colors.white-bright}"
-  bomb-pumped:
-    textColor: "{colors.red-bright}"
-  bomb-remote:
-    textColor: "{colors.blue-bright}"
-  explosion:
-    backgroundColor: "{colors.red}"
-    textColor: "{colors.yellow-bright}"
-  warning:
-    backgroundColor: "{colors.magenta}"
-    textColor: "{colors.white-bright}"
-  power-up:
-    textColor: "{colors.green-bright}"
+    backgroundColor: "{colors.sunny}"
+    textColor: "{colors.ink}"
+  hint-pill:
+    backgroundColor: "{colors.sunny}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+  error-pill:
+    backgroundColor: "{colors.coral}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.pill}"
+  ready:
+    textColor: "{colors.forest}"
+  problem:
+    textColor: "{colors.coral}"
+  key-badge:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.card}"
 ---
 
 ## Overview
 
-Nangor Blast is a terminal game. The CLI view (required) is the reference, and the GUI view (bonus B01) is a pixel translation of the same screens. A player who moves from the CLI to the GUI recognises the map, the HUD, and the meaning of every colour at once.
+Nangor Blast is a 3D window game made for children (bonus B01, task G-06). It looks like a box of toys on a snowy island: soft round models, bright colours on a light blue sky, and big chunky buttons that stand up from the screen like keys. The terminal view was removed on 23 November 2026 with the course assistant's agreement, so this file describes the window only.
 
-- Only the sixteen VGA colours. This is the palette the Lanterna terminal window shows, so the GUI uses the same values.
-- Every colour has a game meaning. Bright cyan is ice, magenta is Mantis and its attacks, red is danger, bright green is something good.
-- Colour never stands alone. Every state also has a symbol or word (`VULNERABLE`, `!`, `locked`), so the game reads on a terminal without colour and for colour-blind players.
+- Bright, soft colours on a sky gradient. Navy ink and navy outlines keep every word readable on any colour.
+- Every model is built in code (`view/gui/Toys.java`) and every icon is drawn in code (`view/gui/IconArt.java`). No image, model, font, or sound file is shipped.
+- Colour never stands alone. Every state also has a word, an icon, or a shape: `Exit locked` with a closed door, `Bomb Mantis now!`, a lock on the Remote chip, empty hearts.
+- The characters are original: Deeper in a parka, round blob enemies with horns, Hatchlings in egg shells, and a purple Mantis with a crown. Nothing is copied from another game.
 
-The frontmatter tokens are the source of every value. In code they live in `view/cli/Style.java` and `view/cli/LanternaPalette.java` for the CLI, and in `view/gui/Tint.java` and `view/gui/GuiPalette.java` for the GUI. Pictures and sounds are original and written in code. The only third-party asset is the bitmap font built into LibGDX (LSans).
+The frontmatter tokens are the source of every value. In code, the 2D colours live in `view/gui/GuiPalette.java`, the 3D colours in `view/gui/Toys.java`, the outfits in `view/gui/AvatarLook.java`, and the text sizes in `view/gui/Widgets.java`.
 
 ## Colors
 
-The hexadecimal values are Lanterna 3.1.5's `STANDARD_VGA` palette, the default of the terminal window the game opens on Windows. In a real Linux or macOS terminal the exact values follow the terminal theme, but the roles stay the same.
-
-`LanternaPalette` writes the basic ANSI colours plus the bold attribute. The Lanterna window shows bold text in a basic colour as its bright variant, so `tile-ice`, `selected`, `tile-exit-open`, and `boss-vulnerable` record the colour seen on screen, not the constant written in code.
+The 2D layer (buttons, cards, HUD):
 
 | Role | Token | Used for |
 | --- | --- | --- |
-| Background | `{colors.black}` | Screen background and floor |
-| Body text | `{colors.white}` | Content, HUD labels |
-| Strong text | `{colors.white-bright}` | HUD values, Normal Bomb |
-| Dim | `{colors.black-bright}` | Secondary hints, locked items, walls, floor dots |
-| Title | `{colors.cyan-bright}` | Screen titles, box titles, ice |
-| Frame | `{colors.cyan}` | Box lines |
-| Accent | `{colors.yellow-bright}` | Player, important hints, vulnerable Mantis, explosion core |
-| Danger | `{colors.red-bright}` and `{colors.red}` | Enemies, lives, low time, error messages, explosion background |
-| Good | `{colors.green-bright}` | Power-Ups, exit, win, safe time |
-| Boss | `{colors.magenta-bright}` and `{colors.magenta}` | Mantis, Hatchlings, attack zones |
-| Blocks | `{colors.yellow}` and `{colors.blue}` | Destructible (brown), Reinforced (blue) |
-| Remote | `{colors.blue-bright}` | Remote Bomb, text on ice |
+| Sky | `{colors.sky-top}` to `{colors.sky-bottom}` | The gradient behind every screen |
+| Card | `{colors.card}` | Panels, HUD chips, pills, number badges |
+| Ink | `{colors.ink}` | Text on cards |
+| Outline | `{colors.outline}` | The rim of every button and card, and the outline of white text |
+| Muted | `{colors.muted}` | Secondary hints, locked text, `Exit locked` |
+| Buttons | `{colors.mint}`, `{colors.sky}`, `{colors.orange}`, `{colors.coral}`, `{colors.grape}`, `{colors.pink}` | Menu buttons in this order, so every choice has its own colour |
+| Highlight | `{colors.sunny}` | The glow of the lit button, the chosen bomb chip, hint pills, vulnerable Mantis |
+| Good | `{colors.mint}`, `{colors.mint-soft}`, `{colors.forest}` | Open exit, a map that is ready to play |
+| Danger | `{colors.coral}`, `{colors.coral-soft}` | Errors, low time (under 60 seconds), Map Maker problems |
+| Heading | `{colors.grape}` | Headings inside cards (How to Play, the Map Maker legend) |
+| Locked | `{colors.locked}` | The Remote Bomb chip before the Remote Detonator is found |
 
-A colour never changes role. Bright green is never used for an enemy, and magenta is never used for something safe.
+The 3D world:
+
+| Thing | Token | Look |
+| --- | --- | --- |
+| Floor | `{colors.floor}`, `{colors.floor-shade}` | A soft checker of snow tiles |
+| Ice | `{colors.ice}` | Pale blue tiles with white streaks |
+| Walls | `{colors.wall}`, `{colors.wall-border}` | Rounded blocks with a snow cap. The outer ring is darker |
+| Destructible Block | `{colors.crate}` | A wooden crate with straps |
+| Reinforced Block | `{colors.steel}` | A riveted steel box |
+| Bombs | `{colors.bomb-normal}`, `{colors.bomb-pumped}`, `{colors.bomb-remote}` | See Shapes |
+| Normal Enemy | `{colors.enemy}`, `{colors.enemy-chasing}` | A blob with horns. Redder with an angry face while it chases |
+| Hatchling | `{colors.hatchling}` | A small pink creature in an egg shell |
+| Mantis | `{colors.mantis}` | A purple insect with a crown and hooked scythe arms |
+| Attack warning | `{colors.warning}` | A see-through tile with a `!` above it |
+| Explosion | `{colors.fire}` | Bright puffs of fire with a yellow core |
+
+A colour never changes role. Green is never used for an enemy, and red is never used for something safe.
 
 ## Typography
 
-- The CLI uses the terminal's monospace font. Hierarchy comes from `cli-strong` (bold) and colour, not size, because the game cannot set the terminal font size.
-- Large titles (NANGOR BLAST, PAUSED, YOU WIN, GAME OVER, final score) use `block-title`: five-row block letters from `view/BlockLetters.java`. In the CLI each cell is `#`. In the GUI each cell is one square.
-- The GUI uses `gui-text` for all other text, in one size. Emphasis comes from colour. GUI text scales with the window.
-- In-game text is English and ASCII only, and one How to Play line is at most 76 characters.
+- Big titles (NANGOR BLAST, PAUSED, YOU WIN, GAME OVER) use `display`: the five-row cells of `view/BlockLetters.java`, each cell drawn as a glossy ball, the letters in rainbow colours that bob a little.
+- The clock and the score use `digits`, the same cells in one colour.
+- All other text is drawn by Java AWT with the first rounded bold font the computer has, in the order of `typography.title.fontFamily`, and kept as textures. Sizes are `title` 26, `label` 21, `body` 17, and `small` 14. A button label is 0.4 of the button height.
+- White text on a coloured button always has a navy outline. Text on a white card is `{colors.ink}`.
+- In-game text is English and ASCII only. A How to Play line is at most 76 characters, and the page at most 19 lines (`ScreenPainterTest` checks the real file).
 
 ## Layout
 
-**CLI.** Every screen is designed for exactly 80 x 24 cells and is centred in a larger terminal. The numbers live in `view/cli/Layout.java`. One map tile is `{spacing.cli-tile}` wide, so the 14 x 10 map takes 42 x 10 cells. The map is on the left, a 34-cell HUD panel on the right, then the legend, the key list, and the message row below. A terminal smaller than 80 x 24 shows the "too small" screen.
+The reference size is 1024 x 576. The 2D layer scales as a whole to the window with a fixed aspect ratio. The sky fills the whole window, so a window of another shape shows more sky instead of black bars. The window opens at the largest half step of the reference size (1, 1.5, 2) that fits 80 percent of the screen, or smaller on a small screen. The numbers live in `GuiLayout`, `HudPainter`, `MakerPainter`, and `ScreenPainter`.
 
-**GUI.** The reference size is 1024 x 576. Content scales as a whole to the window with a fixed aspect ratio, and the leftover space becomes black bars. The window opens at the largest half step of the reference size (1, 1.5, 2) that fits 80 percent of the screen, or smaller on a small screen. The numbers live in `view/gui/GuiLayout.java`. Every distance between panels is a multiple of `{spacing.gui-unit}`.
-
-| Part | Position at the reference size |
+| Screen | Arrangement at the reference size |
 | --- | --- |
-| Title row | y 0 to 56. The window keys (`M sound: on`, `F11 fullscreen`) are top right on every screen, in `text-dim` |
-| Map | x 16, y 56, size 672 x 480 (tile `{spacing.gui-tile}`) |
-| HUD panel | x 704, y 56, size 304 x 480 |
-| Hint row and key row | y 538 and y 556 |
-| Edge | `{spacing.gui-margin}` on every side |
+| Main menu | Bubble title on top. The cast on an island on the left. Buttons on the right (x 600, 360 x 54, 66 apart) with the choice hint under them. The outfit picker at the bottom left |
+| Game | HUD cards along the top (Deeper, clock, score). The board in 3D between y 64 and y 514. Bomb chips at the bottom left, goal chips at the bottom right, the hint pill above them |
+| Pause | The frozen game under a 50 percent scrim. A white card with PAUSED and the buttons. The key list below it |
+| Map Maker | The map in 3D on the left 64 percent, between y 62 and y 500. A side card on the right with the cursor, the tile under it, the status, the legend, and the problems. The last message and the key list under the map. Its menu is a card of buttons over a 45 percent scrim |
+| How to Play | One white card with the page, and a yellow pill to go back |
+| WIN and GAME OVER | Bubble title, one sentence in a pill, the cast on the island, the final score card, and a pill with the keys |
 
-Both views use the same arrangement: map on the left, status on the right, the most urgent hint at the bottom.
+The window keys (`M sound: on`, `F11 fullscreen`) are in the bottom right corner of the menu, How to Play, and end screens, and under the pause card.
 
 ## Elevation & Depth
 
-The views are flat. No shadows, gradients, or glass effects.
+The window has real depth, drawn in three layers every frame.
 
-Depth appears in two forms only.
+1. **Sky.** A vertical gradient.
+2. **3D scene.** A perspective camera looks down at 52 degrees on the board (60 in the Map Maker, so every tile is easy to aim at) and is framed so the whole board fits between the HUD bars. A soft blue ambient light, a warm key light from above, a cool fill light, and up to five point lights from explosions and bomb sparks. Characters, bombs, and Power-Ups cast a soft round shadow.
+3. **2D layer.** Buttons, cards, chips, and pills are extruded 3D keycaps, 16 px deep with a bevelled front edge, seen through an orthographic camera and lit from the top left. The side of a key shows below its face as a lip, a soft shadow sits under it, and the upper part of the face has a gloss.
 
-- **Draw order inside one tile.** From the top: explosion, short GUI effect, attack warning, player, boss, enemy, bomb, Power-Up, block, then ground. The CLI draws only the top one and has no effects. A warned tile still shows its occupant in the middle (`!P!`).
-- **Pause layer.** The frozen game stays visible behind the pause box. The CLI dims the whole frame with `text-dim`. The GUI covers the frame with `{colors.black}` at 70 percent opacity.
+- **Scrims.** Pause darkens the game by 50 percent, the Map Maker menu by 45 percent.
+- **Inside one tile.** The depth buffer keeps the order. See-through things (Power-Up bubbles, attack warnings, the fill of the Map Maker cursor) are drawn last.
 
 ## Shapes
 
-Every corner uses `{rounded.none}`.
-
-- CLI boxes are drawn with `+`, `-`, and `|`, because not every Windows terminal has line-drawing characters.
-- GUI boxes are straight 2 px lines in the `frame` colour.
-- GUI sprites are 16 x 16 pixel art scaled three times with no smoothing. Each sprite uses only palette colours, with a `{colors.black}` outline on characters. The art is written as text in `view/gui/SpriteArt.java`, so there are no image files.
-- A sprite may have several frames, changing every 0.35 seconds. Only Deeper has four facings.
-- The three bombs differ in shape as well as colour: plain, a plus sign (Pumped), and a screen (Remote).
-- The Map Maker cursor is four white corners outlined in black, so it reads on floor and on ice, and it blinks.
-- State variants (chasing enemy, vulnerable Mantis, invulnerable player) swap the palette of the same sprite instead of redrawing it.
+- Everything is round. Models are made of balls, capsules, cones, and rounded boxes, with no sharp corners.
+- Buttons are pills (`{rounded.button}`) with a 2.5 px navy rim. Cards use `{rounded.card}`, chips `{rounded.chip}`, and hint pills `{rounded.pill}`.
+- The three bombs differ in shape as well as colour: plain and round (Normal), bigger with a white band and a plus sign (Pumped), and with an antenna and a screen (Remote).
+- A Power-Up floats in a see-through bubble on a coloured base, each type with its own icon inside.
+- The exit is an igloo. Its wooden door is locked until every enemy is defeated, then the doorway glows green and an arrow bobs above it.
+- The Map Maker cursor is a thick glowing yellow frame with a see-through yellow fill and a bead on each corner, and a big green arrow bobs above it.
 
 ## Components
 
-- **Map tiles.** `tile-floor`, `tile-wall`, `tile-ice`, `tile-exit`. The exit becomes `tile-exit-open` once every enemy and Mantis are defeated.
-- **Blocks.** `block-destructible` and `block-reinforced`. Border walls use `tile-wall`.
-- **Characters.** `player`, `enemy`, `hatchling`, `boss`. States: `player-invulnerable` after losing a life, `enemy-chasing` while a Chase Enemy chases, `boss-vulnerable` while Mantis can be hurt.
-- **Bombs.** `bomb-normal`, `bomb-pumped`, `bomb-remote`. CLI symbols are `o`, `O`, and `@`, so each type looks different (F02.3).
-- **Markers.** `explosion` (`***`) and `warning` (`!!!`). Both cover the tile except the occupant of a warned tile.
-- **Power-Ups.** `power-up` with the legend symbols `+`, `f`, `s`, `r`, `h`.
-- **HUD.** Labels use `hud-label` and values use `hud-value`. Lives show as five hearts. Time shows as `mm:ss` with a `bar-full` bar that turns `bar-low` under 60 seconds. The selected bomb type uses `selected`, and Remote Bomb uses `text-dim` while locked.
-- **Boxes and menus.** A `frame` border with a `title` on the top edge. Menu options are always numbered and chosen with number keys. Error messages use `error` right below the choice prompt.
-- **Hint row.** One `accent` sentence for the most urgent thing: an attack is coming, Mantis is vulnerable, the exit is open, or time is low.
-- **Large titles.** `block-title` in `title`, `victory`, or `error` depending on the screen.
+- **Menu button.** A coloured key per option, its number on a white badge, an icon read from the label (play, book, pencil, door, restart, home, save, folder, star, check, cross), and the label in white with a navy outline. The number keys choose. Up and Down light another button, and Enter chooses the lit one.
+- **Lit button.** Stands up 4 px, its face gets lighter, three soft yellow glow rings surround it, and a band of light sweeps across it every 2.6 seconds.
+- **Off button or chip.** The face fades 70 percent towards `{colors.locked}`, without gloss, and its text is `{colors.muted}`.
+- **Card.** A white keycap with ink text, used for HUD values, the Map Maker side card, and the pause and How to Play pages. Headings inside use `card-heading`.
+- **HUD.** Top left: Deeper's coat colour, hearts for up to five lives (a full red heart or an empty outline), the bomb key with the capacity, and the flame with the range. Top middle: the clock in `digits`, which turns `clock-low` and bounces under 60 seconds. Top right: the score with a star. Bottom left: the three bomb types with their keys. The chosen one is lit, and Remote shows a lock until it is found. Bottom right: enemies left, the state of Mantis (`Mantis guarded`, `Bomb Mantis now!` bouncing on yellow, `Mantis beaten`), and the exit (`Exit locked`, or `Exit open!` lit on mint).
+- **Hint pill.** One yellow pill above the bottom chips with the most urgent thing: an attack is coming, Mantis is vulnerable, the exit is open, or time is low.
+- **Key badge.** A navy disc with a white letter: the key to press.
+- **Outfit picker.** A white card with the coat colour, the outfit's name, and two arrows, under the line `Left / Right: pick your outfit`.
+- **Error pill.** A coral pill with white text under the menu, for example `'9' is not a menu option. Press 1-4.`
 
-### Avatars
+### Avatars and cast
 
-Portraits are 32 x 32 pixel art in `view/gui/AvatarArt.java`, shown only at whole multiples: five times in the menu, six on the end screen, four in the HUD.
+Deeper wears one of four outfits from `AvatarLook`. Only the look changes, never a rule.
 
-| Avatar | States |
-| --- | --- |
-| Deeper | Normal, hurt (while invulnerable), happy (WIN), down (no lives left or LOSE) |
-| Mantis | Normal, vulnerable, defeated |
+| Outfit | Coat | On the hood |
+| --- | --- | --- |
+| Glacier Scout | Yellow | Goggles, and a backpack |
+| Polar Bear | Light blue with a cream hood | Round ears |
+| Penguin | Navy | An orange beak |
+| Arctic Fox | Orange | Pointed ears with white tips |
 
-A portrait repeats what the HUD says in words. It is never the only sign of a state.
+Each state shows in the model as well as in the HUD. Deeper blinks while it cannot be hurt (F01.2.4). Mantis raises its scythes before a strike, and while vulnerable it droops, flashes, and has dizzy stars above its head. On the island Deeper waves on the menu, jumps under confetti on WIN, and stands sad under a rain cloud on GAME OVER.
 
 ### Motion
 
 - Motion is short and never changes where something is. A step glides for 0.18 seconds (Deeper, Mantis) or 0.28 seconds (enemies). A respawn does not glide.
-- Effects last 0.35 seconds: a puff where something disappears or hatches, a sparkle for a pickup, an impact for a hurt or a strike.
-- Nothing moves during Pause.
+- Effects last 0.35 seconds: a puff where something disappears or hatches, sparkles for a pickup, and a burst for a hurt or a strike.
+- Characters bob and sway while they stand, Power-Ups turn in their bubbles, title letters bob, and snow falls.
+- Panels spring into place in 0.3 seconds from 22 px lower, with a small overshoot (`swingOut`).
+- During Pause the game behind the card does not move. Only the lit button keeps its shine.
 
 ### Sound
 
@@ -244,7 +266,7 @@ Every sound is a recipe in `view/gui/Sfx.java`, synthesised as 22,050 Hz mono in
 
 | Level | Sounds |
 | --- | --- |
-| Quiet, because they repeat | Step, slide, cursor |
+| Quiet, because they repeat | Step, slide, cursor, outfit change |
 | Medium | Menu choices, error, bomb placed, pickup, hatch, countdown, editor tile |
 | Loud, because they matter | Explosion, hurt, Mantis strike and defeat, exit open, WIN and LOSE jingles |
 
@@ -252,12 +274,15 @@ One kind of sound plays once per frame, however many tiles caused it. Repeated s
 
 ## Do's and Don'ts
 
-- **Do** take colours from the tokens. In code, use `Style` or `Tint`, never a raw colour value.
-- **Do** pair every colour-coded state with a symbol or word.
-- **Do** change `Style.java` and `LanternaPalette.java` together, and `Tint.java` and `GuiPalette.java` together. When a role changes, update this file's frontmatter too.
-- **Do** take legend symbols from `map/MapSymbol.java`, so map files and screens never differ.
-- **Do** give every new sound a visible counterpart and keep M free: the window uses it for sound.
-- **Don't** add colours outside the sixteen VGA colours. For a new distinction, use a symbol, a word, or a palette background colour.
-- **Don't** use rounded corners, shadows, gradients, or emoji.
-- **Don't** reimplement game rules in a view. Views read only `GameSnapshot`.
-- **Don't** put text longer than its space. In the CLI, `TextCanvas` silently cuts text that is too long.
+- **Do** take 2D colours from `GuiPalette` and 3D colours from the constants in `Toys`, never a raw value in a painter. When a role changes, update this file's frontmatter too.
+- **Do** pair every colour-coded state with a word, an icon, or a shape.
+- **Do** build new models from the shapes in `Toys` (balls, capsules, cones, rounded boxes), round and chunky, and keep them original.
+- **Do** number every menu option. Up/Down plus Enter then work through `MenuFocus` with no extra code.
+- **Do** take legend symbols from `map/MapSymbol.java`, so map files, the Map Maker, and How to Play never differ.
+- **Do** give every new sound a visible counterpart, and keep M and F11 free, because the window uses them.
+- **Do** check a changed screen with `./gradlew guiPreview` at 800 x 600, 1024 x 576, and 1920 x 1080.
+- **Don't** add image, model, font, or sound files. Draw them in code.
+- **Don't** put text on the 3D board without a card, a pill, or an outline behind it.
+- **Don't** reimplement game rules in a view. Views read only `GameSnapshot` and `MapMakerFrame`.
+- **Don't** let text run past its card. Measure it with `GuiCanvas.width` and wrap it with `Widgets.wrap`.
+- **Don't** use emoji. Use an icon from `IconArt`.

@@ -1,6 +1,6 @@
 # Nangor Blast
 
-A bomb-and-maze game in Java where one player guides Deeper through White Glacier, defeats five Normal Enemies and the boss Mantis, and reaches the exit within 300 seconds. It runs in a terminal, or in a window with pixel art and sound (bonus B01). Built by group K2-H for the IF2010 Object-Oriented Programming course (2026).
+A bomb-and-maze game in Java where one player guides Deeper through White Glacier, defeats five Normal Enemies and the boss Mantis, and reaches the exit within 300 seconds. It runs in a 3D window with toy-like models, 3D buttons, and synthesised sound (bonus B01). Built by group K2-H for the IF2010 Object-Oriented Programming course (2026).
 
 | Item | Value |
 | --- | --- |
@@ -12,30 +12,30 @@ A bomb-and-maze game in Java where one player guides Deeper through White Glacie
 
 ## Problem Solved
 
-The IF2010 assignment asks for a Bomberman game that runs in a terminal and shows the seven required OOP concepts (inheritance, abstract class or interface, polymorphism, generics, exceptions, collections, concurrency), at least two design patterns, and at least three SOLID principles. Nangor Blast meets that with one White Glacier level where ice makes Deeper slide until normal ground or an obstacle, and with a five-thread game loop that keeps input, enemies, bombs, and drawing running at the same time.
+The IF2010 assignment asks for a Bomberman game that shows the seven required OOP concepts (inheritance, abstract class or interface, polymorphism, generics, exceptions, collections, concurrency), at least two design patterns, and at least three SOLID principles. The specification describes a terminal game. On 23 November 2026 the course assistant agreed that this group ships the window only, so the terminal view was removed (see Scope Changes in `doc/PRD.md`). Nangor Blast meets the assignment with one White Glacier level where ice makes Deeper slide until normal ground or an obstacle, and with a five-thread game loop that keeps input, enemies, bombs, and drawing running at the same time.
 
 ## Key Features
 
-- Main menu with Start Game, How to Play, Map Maker, and Exit.
+- Main menu with Start Game, How to Play, Map Maker, and Exit, drawn as 3D buttons. Choose with the number keys, or with Up/Down and Enter.
 - The White Glacier map loads from `config/` and is validated before play. A broken map stops the game with a message.
 - Deeper moves in real time and slides on Ice Tiles.
 - Five Normal Enemies patrol or chase, and Mantis attacks in two phases with warnings on the targeted tiles.
 - Normal Bombs, Power-Ups, lives with respawn, pause, restart, and win or lose screens.
-- Map Maker: edit a map with live validation, save it to one of five slots, load it, and play it, in the terminal or in the window.
-- Window mode (`--gui`): every screen with original pixel art, portraits of Deeper and Mantis, small animations, and 26 synthesised sound effects.
+- Map Maker: edit a map on a 3D board with live validation, save it to one of five slots, load it, and play it.
+- 3D look: every model (Deeper, enemies, Mantis, blocks, bombs, Power-Ups) is built in code, with no image or model files. Deeper has four outfits, picked with Left and Right on the main menu. Small animations, lights from bombs, and 26 synthesised sound effects.
 
 ## Screenshot or Demo
 
-No screenshot is committed yet. `./gradlew guiPreview` renders every window screen, the art, and the sounds into `build/gui-preview/`.
+No screenshot is committed yet. `./gradlew guiPreview` renders every screen (menu, How to Play, game, pause, Map Maker, win, game over) and the sounds into `build/gui-preview/`. It opens a hidden window, so it needs a desktop with OpenGL.
 
 ## Tech Stack and Rationale
 
 - **Java 21** because the specification requires Java.
 - **Gradle** through the wrapper, for build and packaging. The specification recommends Gradle or Maven.
-- **Lanterna 3.1.5** for real-time keyboard input and the terminal screen. The specification names JLine or Lanterna.
+- **LibGDX 1.14.2** (LWJGL3 backend) for the window (B01). It gives a frame loop, 3D models built in code, lights, key press and release events (needed for holding a move key), and sound in one library.
+- **Java AWT**, headless, to draw button and label text with a rounded system font (Arial Rounded MT Bold when the computer has it), so no font file is shipped.
 - **SLF4J and Logback** for structured logging to `logs/nangor-blast.log`. The specification recommends SLF4J.
 - **JUnit 5** for unit tests.
-- **LibGDX 1.14.2** for the GUI bonus (B01), loaded only with `--gui`. It gives a frame loop, a sprite batch, key press and release events (needed for holding a move key), and sound in one library. Pending: Nagita confirms this reason.
 
 ## Installation and Setup
 
@@ -46,7 +46,7 @@ No screenshot is committed yet. `./gradlew guiPreview` renders every window scre
 | JDK | 21 or newer | Check with `java -version`. Make uses `JAVA_HOME` when it is set, otherwise `java` on the PATH |
 | Gradle | None | Not needed. The repository has the Gradle Wrapper (`gradlew`), which downloads Gradle 9.1.0 |
 | GNU Make | Any | Optional. Git Bash does not include it. On Windows, MinGW-w64 provides it as `mingw32-make`, which works from Git Bash, PowerShell, and cmd. Without it, use the Gradle commands |
-| Terminal | At least 80 x 24 | A Linux or macOS terminal, or PowerShell or cmd on Windows. Do not run it from an IDE output panel |
+| Display | OpenGL 2.0 or newer | A desktop with a graphics driver. The game does not run on a machine without a screen |
 
 The first build downloads the libraries, so it needs an internet connection.
 
@@ -75,23 +75,20 @@ The tests need no display, so the build also works on a machine without a screen
 ### Run
 
 ```bash
-make run       # the terminal game
-make run-gui   # the window (bonus B01)
+make run       # opens the game window
 ```
 
 Without Make:
 
 ```bash
 ./gradlew jar
-java -jar build/libs/nangor-blast.jar         # the terminal game
-java -jar build/libs/nangor-blast.jar --gui   # the window
+java -jar build/libs/nangor-blast.jar
 ```
 
 - Run from the repository root, because the game reads `config/white_glacier.properties` (enemy routes, Mantis arena, Remote Detonator), `config/maps/white_glacier.txt` (layout), and `config/how-to-play.txt`.
-- On Windows, Lanterna 3.1.5 cannot drive the PowerShell or cmd console directly, so the game opens its own text-based terminal window.
-- `--gui` needs a desktop with OpenGL. The window opens at a size that fits the screen. If it cannot open, the game says so and the terminal game still works.
-- macOS and Linux have not been tested. On macOS the window should need no extra JVM option. If it still refuses to open, try `java -XstartOnFirstThread -jar build/libs/nangor-blast.jar --gui`. Windows on ARM has no LWJGL natives in the jar.
-- Any other argument prints the usage and exits with code 2.
+- The window opens at a size that fits the screen. If it cannot open, the game says so and exits with code 1.
+- The old `--gui` argument and `make run-gui` still work and do the same as the commands above. Any other argument prints the usage and exits with code 2.
+- macOS and Linux have not been tested. On macOS the window should need no extra JVM option. If it still refuses to open, try `java -XstartOnFirstThread -jar build/libs/nangor-blast.jar`. Windows on ARM has no LWJGL natives in the jar.
 
 ## How to Play
 
@@ -116,16 +113,19 @@ Current state: explosions, Pumped Bombs, Remote Bombs, and the score are still b
 | `R` | Select Remote Bomb (after collecting the Remote Detonator) |
 | `Q` | Detonate all your Remote Bombs |
 | `P` | Pause (resume, restart, or back to the main menu) |
-| Number keys | Choose a menu option |
+| Number keys, or `Up`/`Down` then `Enter` | Choose a menu option |
+| `Left` / `Right` on the main menu | Pick Deeper's outfit |
 | `Enter` or `Esc` | Leave the WIN or GAME OVER screen |
-| `M` | Sound on or off (window only) |
-| `F11` | Fullscreen (window only) |
+| `M` | Sound on or off |
+| `F11` | Fullscreen |
 
 ### Map Maker
 
-Choose **Map Maker** in the main menu. It works the same in the terminal and in the window. Arrow keys move the cursor, a legend symbol (for example `#`, `D`, `I`, `E`, `X`) places that tile, and Space clears it. Symbols are case-sensitive. The panel shows validation problems as you edit. Enter or Esc opens the menu: play this map, save to a slot, load from a slot, start from White Glacier, start a new blank map, or go back to the main menu. Saved maps go to `config/custom/slot-1.txt` to `slot-5.txt`. A map with validation problems cannot be played.
+Choose **Map Maker** in the main menu. The map is drawn in 3D on the left, with a glowing frame on the cursor. Arrow keys move the cursor, a legend symbol (for example `#`, `D`, `I`, `E`, `X`) places that tile, and Space clears it. Symbols are case-sensitive. The card on the right shows the tile under the cursor and every validation problem as you edit. Enter or Esc opens the menu: play this map, save to a slot, load from a slot, start from White Glacier, start a new blank map, or go back to the main menu. Saved maps go to `config/custom/slot-1.txt` to `slot-5.txt`. A map with validation problems cannot be played.
 
 ### Symbols
+
+Map files and the Map Maker use the legend of the specification (F07.2). The window draws each symbol as a 3D model.
 
 | Symbol | Meaning | Symbol | Meaning |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ Choose **Map Maker** in the main menu. It works the same in the terminal and in 
 | Muhammad Alfath Yubi Sanovan | 18225100 | System architect and integrator: contracts, game loop and concurrency, player, menu and game flow, integration, release | `app`, `core`, `engine`, `input`, `player` |
 | Almer Elrasha Putra Kartaga | 18225012 | Bombs, explosions, blocks, Power-Ups, score | `bomb`, `block`, `powerup`, `score` |
 | Leonardo Christian Lie | 18225114 | Patrol and Chase Enemies, boss Mantis (two phases, four attacks, Hatchlings), win and lose check | `enemy`, `enemy.boss`, `rules` |
-| Ayu Nagita Cahyaning Wulan | 18225024 | Map loader and validator, Ice Tile, config files, CLI and GUI views, Map Maker, documents | `map`, `view`, `config/`, `doc/` |
+| Ayu Nagita Cahyaning Wulan | 18225024 | Map loader and validator, Ice Tile, config files, 3D GUI view, Map Maker, documents | `map`, `view`, `config/`, `doc/` |
 
 The full task division is in `doc/K2_H_PembagianTugas.pdf`, and the task status is in `doc/TODO.md`.
 
@@ -185,9 +185,9 @@ Status values: **Done** (merged into `main`), **Local** (works in the working tr
 
 | Code | Bonus | Owner | Status |
 | --- | --- | --- | --- |
-| B01 | GUI (LibGDX, MVC) | Nagita | Local |
+| B01 | GUI (LibGDX, MVC), now 3D | Nagita | Local. The first window is in `main` (pull request #19). The 3D version (G-06) waits for its pull request |
 | B02 | Bomb Kick | Almer | Pending |
-| B03 | Map Maker | Nagita | Local |
+| B03 | Map Maker | Nagita | Done (pull requests #14 and #20). Its 3D board is part of G-06 |
 | B04 | Local Multiplayer | Almer | Pending |
 | B05 | Extra design patterns (up to five) | Yubi | Pending |
 | BXX | Creativity | Leon | Pending |
@@ -206,7 +206,7 @@ Every project document is in `doc/`:
 | --- | --- |
 | 16 November 2026, 20.10 | Assistance 1 |
 | 17 November 2026, 20.10 | Milestone 1: repository, task division PDF, class diagram PDF |
-| 26 November 2026 | Internal target: every required feature works in the CLI |
+| 26 November 2026 | Internal target: every required feature works in the game |
 | 1 December 2026 | Internal target: bonus cut-off |
 | 3 December 2026, 20.10 | Assistance 2 |
 | 4 December 2026, 20.10 | Milestone 2: public GitHub release with source code, booklet, and activity log |

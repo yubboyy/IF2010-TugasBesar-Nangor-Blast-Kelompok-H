@@ -22,7 +22,7 @@ Working rules for the coding agent and for any developer in the Nangor Blast rep
 
 ## Proceed Without Asking
 
-- Changes in Nagita's packages: `map`, `map.loading`, `map.maker`, `view`, `view.cli`, `view.gui`, files in `config/`, and documents in `doc/`.
+- Changes in Nagita's packages: `map`, `map.loading`, `map.maker`, `view`, `view.gui`, files in `config/`, and documents in `doc/`.
 - Adding or fixing tests for those packages.
 - Updating `doc/TODO.md`, the feature table in `README.md`, and `config/how-to-play.txt` to match the code.
 
@@ -35,9 +35,9 @@ Working rules for the coding agent and for any developer in the Nangor Blast rep
 
 ## Do Not
 
-- Do not make terminal mode load LibGDX or need a display. `./gradlew build` must pass on a machine without a screen, so GUI tests use the recording canvas.
+- Do not make a unit test open a window. `./gradlew build` must pass on a machine without a screen, so GUI tests use the recording canvas.
 - Do not reimplement game rules in a view.
-- Do not add third-party image or audio files. Sprites and portraits are text in `view/gui/SpriteArt` and `view/gui/AvatarArt`. Sounds are recipes in `view/gui/Sfx`.
+- Do not add third-party image, model, font, or audio files. 3D models are built in `view/gui/Toys`, icons are drawn in `view/gui/IconArt`, text uses a system font through `view/gui/TextImages`, and sounds are recipes in `view/gui/Sfx`.
 - Do not commit `logs/`, `build/`, `.gradle/`, or `config/custom/` (Map Maker save slots). `.gitignore` already excludes them.
 - Do not submit code a member cannot explain. The specification sanctions the whole group for irresponsible use of generative AI.
 
@@ -48,11 +48,11 @@ Run every command from the repository root.
 ```bash
 ./gradlew build                                  # compile, test, and build the jar
 ./gradlew test --tests "com.nangorblast.map.*"   # one package
-./gradlew jar && java -jar build/libs/nangor-blast.jar   # add --gui for the window
-./gradlew guiPreview                             # screenshots, art, and sounds in build/gui-preview/
+./gradlew jar && java -jar build/libs/nangor-blast.jar   # opens the game window
+./gradlew guiPreview                             # screenshots and sounds in build/gui-preview/
 ```
 
-A good build ends with `BUILD SUCCESSFUL` and no failing test. The test report is `build/reports/tests/test/index.html`. CLI screens are checked through the virtual-terminal tests in `view/cli`. GUI screens are checked through `./gradlew guiPreview`, which needs a display, and by running `--gui`.
+A good build ends with `BUILD SUCCESSFUL` and no failing test. The test report is `build/reports/tests/test/index.html`. Screens are checked through the recording-canvas tests in `view/gui`, through `./gradlew guiPreview`, which needs a display, and by running the jar.
 
 ## Definition of Done
 
