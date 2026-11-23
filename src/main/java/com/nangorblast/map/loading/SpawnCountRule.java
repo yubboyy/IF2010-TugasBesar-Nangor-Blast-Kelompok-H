@@ -2,6 +2,7 @@ package com.nangorblast.map.loading;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.nangorblast.core.GameConstants;
 import com.nangorblast.map.GameMap;
@@ -30,7 +31,7 @@ final class SpawnCountRule implements ValidationRule<LoadedMap> {
 
     private static void expect(List<String> problems, String what, MapSymbol symbol, int actual, int expected) {
         if (actual != expected) {
-            problems.add(String.format("Map has %d %s '%c', expected exactly %d (F00.3.2)",
+            problems.add(String.format(Locale.ROOT, "Map has %d %s '%c', expected exactly %d (F00.3.2)",
                     actual, what, symbol.symbol(), expected));
         }
     }

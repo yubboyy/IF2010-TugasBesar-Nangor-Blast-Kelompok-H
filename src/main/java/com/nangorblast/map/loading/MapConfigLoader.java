@@ -1,9 +1,10 @@
 package com.nangorblast.map.loading;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.nangorblast.core.ConfigException;
+import com.nangorblast.core.GameConstants;
 import com.nangorblast.core.Position;
 import com.nangorblast.map.BossArena;
 import com.nangorblast.map.EnemyBehaviour;
@@ -37,6 +39,7 @@ import com.nangorblast.map.PatrolRoute;
  */
 public final class MapConfigLoader {
 
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
     static final String MAP_FILE = "map.file";
     static final String ARENA_TOP_LEFT = "boss.arena.topLeft";
     static final String ARENA_BOTTOM_RIGHT = "boss.arena.bottomRight";
@@ -48,8 +51,10 @@ public final class MapConfigLoader {
 
     public MapConfig load(Path file) throws ConfigException {
         Properties properties = new Properties();
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            properties.load(reader);
+        try {
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            // Windows editors may save a byte order mark, which would become part of the first key.
+            properties.load(new StringReader(text.startsWith(BYTE_ORDER_MARK) ? text.substring(1) : text));
         } catch (NoSuchFileException missing) {
             throw new ConfigException("Config file not found: " + file
                     + " (start the game from the project folder so config/ can be found)", missing);
@@ -63,7 +68,13 @@ public final class MapConfigLoader {
     public MapConfig parse(Path file, Properties properties) throws ConfigException {
         Keys keys = new Keys(String.valueOf(file.getFileName()), properties);
         keys.rejectUnknown();
-        Path mapFile = resolveSibling(file, keys.required(MAP_FILE));
+        String mapName = keys.required(MAP_FILE);
+        Path mapFile;
+        try {
+            mapFile = resolveSibling(file, mapName);
+        } catch (InvalidPathException badName) {
+            throw keys.error(MAP_FILE, "is not a valid file name: " + badName.getReason());
+        }
         List<NormalEnemySetup> enemies = readEnemies(keys);
         BossArena arena = keys.arena();
         Optional<Position> remoteDetonatorBlock = keys.optionalPosition(REMOTE_DETONATOR_BLOCK);
@@ -107,12 +118,16 @@ public final class MapConfigLoader {
             }
         }
 
-        SortedSet<Integer> enemyNumbers() {
+        SortedSet<Integer> enemyNumbers() throws ConfigException {
             SortedSet<Integer> numbers = new TreeSet<>();
             for (String key : properties.stringPropertyNames()) {
                 Matcher matcher = ENEMY_KEY.matcher(key);
                 if (matcher.matches()) {
-                    numbers.add(Integer.parseInt(matcher.group(1)));
+                    try {
+                        numbers.add(Integer.parseInt(matcher.group(1)));
+                    } catch (NumberFormatException tooLarge) {
+                        throw error(key, "has too large an enemy number");
+                    }
                 }
             }
             return numbers;
@@ -173,8 +188,14 @@ public final class MapConfigLoader {
         }
 
         private Position parsePosition(String key, String text) throws ConfigException {
-            return MapPositions.parse(text)
+            Position position = MapPositions.parse(text)
                     .orElseThrow(() -> error(key, "has '" + text.trim() + "', expected coordinates like 3,4"));
+            // Checked here, before PatrolRoute.tiles() expands a typo like 30000000,3 into that many tiles.
+            if (!position.isInsideMap()) {
+                throw error(key, "has '" + text.trim() + "', which is outside the " + GameConstants.MAP_WIDTH
+                        + " x " + GameConstants.MAP_HEIGHT + " map");
+            }
+            return position;
         }
 
         private ConfigException error(String key, String problem) {
