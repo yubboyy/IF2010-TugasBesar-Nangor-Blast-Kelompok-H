@@ -3,12 +3,11 @@ package com.nangorblast.view.cli;
 import java.util.Objects;
 
 import com.nangorblast.engine.GameSnapshot;
+import com.nangorblast.view.GameProgress;
+import com.nangorblast.view.UiText;
 
 /** The running game (F09.3 "Print Map"): title, map, HUD, legend, keys and a hint for the moment. */
 final class GameScreen implements CliScreen {
-
-    // D-19 keys. TODO(nagita): read them from Yubi's KeyBindings (C-04) once it can describe its keys.
-    static final String KEYS = "Keys    W A S D move   B bomb   N E R bomb type   Q detonate   P pause";
 
     private static final int LEFT_MARGIN = 1;
     private static final int LEVEL_NAME_COLUMN = 15;
@@ -34,7 +33,7 @@ final class GameScreen implements CliScreen {
         HudPainter.paint(canvas, Layout.HUD_BOX_LEFT, Layout.BOX_TOP, snapshot);
         canvas.write(LEFT_MARGIN, Layout.LEGEND_ROW, LEGEND, Style.DIM);
         canvas.write(LEFT_MARGIN, Layout.LEGEND_ROW + 1, LEGEND_MORE, Style.DIM);
-        canvas.write(LEFT_MARGIN, Layout.KEYS_ROW, KEYS, Style.HUD_LABEL);
+        canvas.write(LEFT_MARGIN, Layout.KEYS_ROW, UiText.KEYS, Style.HUD_LABEL);
         GameProgress.of(snapshot).hint()
                 .ifPresent(hint -> canvas.writeCentered(Layout.MESSAGE_ROW, ">> " + hint + " <<", Style.ACCENT));
     }

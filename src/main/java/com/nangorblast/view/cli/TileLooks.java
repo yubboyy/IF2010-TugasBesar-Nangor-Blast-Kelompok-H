@@ -55,6 +55,23 @@ final class TileLooks {
         };
     }
 
+    /** A legend symbol as the Map Maker shows it: spawns look like the entity that will stand there. */
+    static TileLook symbol(MapSymbol symbol) {
+        char character = symbol.symbol();
+        return switch (symbol) {
+            case WALL -> new TileLook(character, Style.WALL, true);
+            case DESTRUCTIBLE_BLOCK -> new TileLook(character, Style.BLOCK_DESTRUCTIBLE, false);
+            case REINFORCED_BLOCK -> new TileLook(character, Style.BLOCK_REINFORCED, false);
+            case FLOOR -> new TileLook(character, Style.FLOOR, false);
+            case PLAYER_SPAWN -> new TileLook(character, Style.PLAYER, false);
+            case ENEMY_SPAWN -> new TileLook(character, Style.ENEMY, false);
+            case BOSS_SPAWN -> new TileLook(character, Style.BOSS, false);
+            case EXIT -> new TileLook(character, Style.EXIT, false);
+            case ICE -> new TileLook(character, Style.ICE, false);
+            case BOMB_UP, FIRE_UP, SPEED_UP, REMOTE_DETONATOR, HEART -> new TileLook(character, Style.POWER_UP, false);
+        };
+    }
+
     static TileLook sprite(Sprite sprite) {
         return switch (sprite.kind()) {
             case PLAYER -> new TileLook(spawnSymbol(SpawnKind.PLAYER),

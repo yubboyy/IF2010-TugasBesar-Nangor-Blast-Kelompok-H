@@ -1,6 +1,9 @@
 package com.nangorblast.view.cli;
 
 import java.util.Arrays;
+import java.util.List;
+
+import com.nangorblast.view.BlockLetters;
 
 /**
  * One frame of text being put together: a character and a {@link Style} per cell. Screens draw
@@ -12,6 +15,7 @@ import java.util.Arrays;
 final class TextCanvas {
 
     private static final char BLANK = ' ';
+    private static final char UNPRINTABLE = '?';
 
     private final int width;
     private final int height;
@@ -44,7 +48,8 @@ final class TextCanvas {
         if (column < 0 || column >= width || row < 0 || row >= height) {
             return;
         }
-        symbols[row][column] = symbol;
+        // Lanterna throws on control characters; typed keys and the text of broken files both end up here.
+        symbols[row][column] = Character.isISOControl(symbol) ? UNPRINTABLE : symbol;
         styles[row][column] = style;
     }
 
@@ -56,6 +61,14 @@ final class TextCanvas {
 
     void writeCentered(int row, String text, Style style) {
         write((width - text.length()) / 2, row, text, style);
+    }
+
+    /** Big {@link BlockLetters} text, centred, with its first row at {@code top}. */
+    void writeBlockLettersCentered(int top, String text, Style style) {
+        List<String> lines = BlockLetters.render(text);
+        for (int row = 0; row < lines.size(); row++) {
+            writeCentered(top + row, lines.get(row), style);
+        }
     }
 
     void fill(int column, int row, int columns, int rows, char symbol, Style style) {

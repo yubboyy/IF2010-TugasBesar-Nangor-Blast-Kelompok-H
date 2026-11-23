@@ -37,6 +37,13 @@ class MapPainterTest {
     }
 
     @Test
+    void paint_enemyAndBombShareATile_showsEnemy() {
+        TextCanvas canvas = paint(with(new Sprite(EntityKind.BOMB, at(11, 2), BombType.NORMAL.name())));
+
+        assertEquals('E', symbolOf(canvas, at(11, 2)));
+    }
+
+    @Test
     void paint_eachBombType_usesItsD13Symbol() {
         TextCanvas canvas = paint(with(
                 new Sprite(EntityKind.BOMB, at(2, 1), BombType.NORMAL.name()),
