@@ -195,6 +195,22 @@ class GameSessionTest {
     }
 
     @Test
+    void snapshotShowsExplosionTilesOnlyWhileTheBlastLasts() {
+        Position bombTile = player.getPosition();
+        session.handle(Command.PLACE_BOMB);
+
+        session.tickBombsAndMap(GameConstants.NORMAL_BOMB_FUSE_SECONDS - 0.1);
+        assertTrue(session.snapshot().explosionTiles().isEmpty(), "no fire before the fuse ends");
+
+        session.tickBombsAndMap(0.1);                                   // fuse ends, blast starts
+        assertTrue(session.snapshot().explosionTiles().contains(bombTile),
+                "the bomb's own tile burns");
+
+        session.tickBombsAndMap(GameConstants.EXPLOSION_DURATION_SECONDS);  // blast over
+        assertTrue(session.snapshot().explosionTiles().isEmpty(), "fire is gone after 0.5 s");
+    }
+
+    @Test
     void restartIsAFreshWorldWithItsOwnEventBus() {
         GameSession again = GameSession.start(load(), new Random(7));
         assertNotEquals(world, again.world());
