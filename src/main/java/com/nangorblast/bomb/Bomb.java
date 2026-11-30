@@ -18,9 +18,13 @@ public abstract class Bomb extends Entity implements Tickable {
     private boolean detonated;
 
     protected Bomb(Player owner, double fuseSeconds) {
+        this(owner, fuseSeconds, Objects.requireNonNull(owner, "owner").getBlastRange());
+    }
+
+    protected Bomb(Player owner, double fuseSeconds, int blastRange) {
         super(Objects.requireNonNull(owner, "owner").getPosition());
         this.owner = owner;
-        blastRange = owner.getBlastRange();
+        this.blastRange = blastRange;
         remainingFuseSeconds = fuseSeconds;
     }
 

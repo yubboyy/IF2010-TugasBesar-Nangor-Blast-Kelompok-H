@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.nangorblast.core.BombType;
 import com.nangorblast.core.EntityKind;
 import com.nangorblast.core.GameEvent;
 import com.nangorblast.core.Position;
@@ -27,14 +26,21 @@ public final class BombSystem implements Tickable {
         explosions = new ExplosionSystem(world);
     }
 
-    /** Places a Normal Bomb if the selected type, tile and capacity permit it (F02). */
+    /** Places the selected bomb if its type, tile and capacity permit it (F02). */
     public boolean placeBomb(Player player) {
         Position at = player.getPosition();
-        if (!player.canPlaceBomb() || player.getSelectedBombType() != BombType.NORMAL
-                || !world.isWalkableFor(at, EntityKind.PLAYER) || world.firstAt(at, Bomb.class).isPresent()) {
+        if (!player.canPlaceBomb() || !world.isWalkableFor(at, EntityKind.PLAYER)
+                || world.firstAt(at, Bomb.class).isPresent()) {
             return false;
         }
-        Bomb bomb = new NormalBomb(player);
+        Bomb bomb = switch (player.getSelectedBombType()) {
+            case NORMAL -> new NormalBomb(player);
+            case PUMPED -> new PumpedBomb(player);
+            case REMOTE -> null;
+        };
+        if (bomb == null) {
+            return false;
+        }
         world.add(bomb);
         pending.add(bomb);
         player.onBombPlaced();
