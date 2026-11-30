@@ -1,7 +1,11 @@
 package com.nangorblast.bomb;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.nangorblast.core.BombType;
 import com.nangorblast.core.EntityKind;
@@ -14,10 +18,13 @@ import com.nangorblast.player.Player;
 /** Placement and capacity accounting run under the engine's world lock. */
 public final class BombSystem implements Tickable {
     private final WorldMutator world;
+    private final ExplosionSystem explosions;
+    private final Map<Bomb, Explosion> activeBlasts = new HashMap<>();
     private final List<Bomb> pending = new ArrayList<>();
 
     public BombSystem(WorldMutator world) {
         this.world = world;
+        explosions = new ExplosionSystem(world);
     }
 
     /** Places a Normal Bomb if the selected type, tile and capacity permit it (F02). */
@@ -37,15 +44,39 @@ public final class BombSystem implements Tickable {
 
     @Override
     public void tick(double deltaSeconds) {
+        if (deltaSeconds <= 0) {
+            return;
+        }
         for (Bomb bomb : List.copyOf(pending)) {
             bomb.tick(deltaSeconds);
-            if (bomb.isFinished()) {
-                pending.remove(bomb);
+            if (bomb.isActive()) {
+                continue;
+            }
+            Explosion blast = activeBlasts.get(bomb);
+            if (blast == null) {
                 world.remove(bomb);
+                blast = explosions.start(bomb);
+                activeBlasts.put(bomb, blast);
+                explosions.applyDamage(blast);
+            } else if (!bomb.isFinished()) {
+                explosions.applyDamage(blast);
+            }
+            if (bomb.isFinished()) {
+                activeBlasts.remove(bomb);
+                pending.remove(bomb);
                 Player owner = bomb.getOwner();
                 owner.onBombFinished();
                 world.events().publish(new GameEvent.BombExploded(bomb, owner));
             }
         }
+    }
+
+    /** Returns an immutable view of the active blast tiles. Read under the world lock (F03). */
+    public Set<Position> explosionTiles() {
+        Set<Position> tiles = new HashSet<>();
+        for (Explosion blast : activeBlasts.values()) {
+            tiles.addAll(blast.tiles());
+        }
+        return Set.copyOf(tiles);
     }
 }
