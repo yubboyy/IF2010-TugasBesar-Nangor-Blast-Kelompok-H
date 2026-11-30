@@ -36,16 +36,28 @@ public final class BombSystem implements Tickable {
         Bomb bomb = switch (player.getSelectedBombType()) {
             case NORMAL -> new NormalBomb(player);
             case PUMPED -> new PumpedBomb(player);
-            case REMOTE -> null;
+            case REMOTE -> new RemoteBomb(player);
         };
-        if (bomb == null) {
-            return false;
-        }
         world.add(bomb);
         pending.add(bomb);
         player.onBombPlaced();
         world.events().publish(new GameEvent.BombPlaced(bomb, player));
         return true;
+    }
+
+    /**
+     * Triggers all active Remote Bombs owned by this player (F02.3.3).
+     * Call under the world lock. Returns whether any bomb was triggered.
+     */
+    public boolean detonateRemoteBombs(Player owner) {
+        boolean triggered = false;
+        for (Bomb bomb : List.copyOf(pending)) {
+            if (bomb instanceof RemoteBomb && bomb.getOwner() == owner && bomb.isActive() && bomb.detonateNow()) {
+                startExplosion(bomb);
+                triggered = true;
+            }
+        }
+        return triggered;
     }
 
     @Override
@@ -60,10 +72,7 @@ public final class BombSystem implements Tickable {
             }
             Explosion blast = activeBlasts.get(bomb);
             if (blast == null) {
-                world.remove(bomb);
-                blast = explosions.start(bomb);
-                activeBlasts.put(bomb, blast);
-                explosions.applyDamage(blast);
+                startExplosion(bomb);
             } else if (!bomb.isFinished()) {
                 explosions.applyDamage(blast);
             }
@@ -75,6 +84,13 @@ public final class BombSystem implements Tickable {
                 world.events().publish(new GameEvent.BombExploded(bomb, owner));
             }
         }
+    }
+
+    private void startExplosion(Bomb bomb) {
+        world.remove(bomb);
+        Explosion blast = explosions.start(bomb);
+        activeBlasts.put(bomb, blast);
+        explosions.applyDamage(blast);
     }
 
     /** Returns an immutable view of the active blast tiles. Read under the world lock (F03). */

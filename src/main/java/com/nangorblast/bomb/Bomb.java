@@ -17,6 +17,11 @@ public abstract class Bomb extends Entity implements Tickable {
     private double remainingExplosionSeconds = GameConstants.EXPLOSION_DURATION_SECONDS;
     private boolean detonated;
 
+    /** Creates a bomb that waits for a manual trigger. */
+    protected Bomb(Player owner) {
+        this(owner, Double.POSITIVE_INFINITY);
+    }
+
     protected Bomb(Player owner, double fuseSeconds) {
         this(owner, fuseSeconds, Objects.requireNonNull(owner, "owner").getBlastRange());
     }
@@ -67,6 +72,9 @@ public abstract class Bomb extends Entity implements Tickable {
             return;
         }
         if (!detonated) {
+            if (remainingFuseSeconds == Double.POSITIVE_INFINITY) {
+                return;
+            }
             remainingFuseSeconds -= deltaSeconds;
             if (remainingFuseSeconds > GameConstants.TIME_EPSILON_SECONDS) {
                 return;
