@@ -85,6 +85,7 @@ class RemoteBombTest {
         Bomb second = world.firstAt(owner.getPosition(), Bomb.class).orElseThrow();
         assertTrue(owner.selectBombType(timedType));
         owner.step(Direction.RIGHT);
+        owner.step(Direction.RIGHT);
         assertTrue(bombs.placeBomb(owner));
         Bomb timed = world.firstAt(owner.getPosition(), Bomb.class).orElseThrow();
 

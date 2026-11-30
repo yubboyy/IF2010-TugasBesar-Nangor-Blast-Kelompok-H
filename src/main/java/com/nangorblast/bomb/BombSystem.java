@@ -1,8 +1,10 @@
 package com.nangorblast.bomb;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,7 +21,7 @@ public final class BombSystem implements Tickable {
     private final WorldMutator world;
     private final ExplosionSystem explosions;
     private final Map<Bomb, Explosion> activeBlasts = new HashMap<>();
-    private final List<Bomb> pending = new ArrayList<>();
+    private final Set<Bomb> pending = new LinkedHashSet<>();
 
     public BombSystem(WorldMutator world) {
         this.world = world;
@@ -42,22 +44,30 @@ public final class BombSystem implements Tickable {
         pending.add(bomb);
         player.onBombPlaced();
         world.events().publish(new GameEvent.BombPlaced(bomb, player));
+        if (activeBlasts.values().stream().anyMatch(blast -> blast.tiles().contains(at)) && bomb.detonateNow()) {
+            Deque<Bomb> triggered = new ArrayDeque<>();
+            triggered.addLast(bomb);
+            startExplosions(triggered);
+        }
         return true;
     }
 
     /**
      * Triggers all active Remote Bombs owned by this player (F02.3.3).
-     * Call under the world lock. Returns whether any bomb was triggered.
+     * Call under the world lock. Returns whether any of the player's Remote Bombs was triggered.
      */
     public boolean detonateRemoteBombs(Player owner) {
-        boolean triggered = false;
-        for (Bomb bomb : List.copyOf(pending)) {
+        Deque<Bomb> triggered = new ArrayDeque<>();
+        for (Bomb bomb : pending) {
             if (bomb instanceof RemoteBomb && bomb.getOwner() == owner && bomb.isActive() && bomb.detonateNow()) {
-                startExplosion(bomb);
-                triggered = true;
+                triggered.addLast(bomb);
             }
         }
-        return triggered;
+        if (triggered.isEmpty()) {
+            return false;
+        }
+        startExplosions(triggered);
+        return true;
     }
 
     @Override
@@ -65,17 +75,24 @@ public final class BombSystem implements Tickable {
         if (deltaSeconds <= 0) {
             return;
         }
-        for (Bomb bomb : List.copyOf(pending)) {
+        List<Bomb> bombs = List.copyOf(pending);
+        Deque<Bomb> triggered = new ArrayDeque<>();
+        // Advance every timer before propagation so chained bombs get a full blast duration.
+        for (Bomb bomb : bombs) {
             bomb.tick(deltaSeconds);
             if (bomb.isActive()) {
                 continue;
             }
             Explosion blast = activeBlasts.get(bomb);
             if (blast == null) {
-                startExplosion(bomb);
+                triggered.addLast(bomb);
             } else if (!bomb.isFinished()) {
                 explosions.applyDamage(blast);
             }
+        }
+        startExplosions(triggered);
+
+        for (Bomb bomb : bombs) {
             if (bomb.isFinished()) {
                 activeBlasts.remove(bomb);
                 pending.remove(bomb);
@@ -86,11 +103,22 @@ public final class BombSystem implements Tickable {
         }
     }
 
-    private void startExplosion(Bomb bomb) {
-        world.remove(bomb);
-        Explosion blast = explosions.start(bomb);
-        activeBlasts.put(bomb, blast);
-        explosions.applyDamage(blast);
+    private void startExplosions(Deque<Bomb> triggered) {
+        while (!triggered.isEmpty()) {
+            Bomb bomb = triggered.removeFirst();
+            world.remove(bomb);
+            Explosion blast = explosions.start(bomb);
+            activeBlasts.put(bomb, blast);
+            explosions.applyDamage(blast);
+
+            for (Position tile : blast.tiles()) {
+                Bomb neighbor = world.firstAt(tile, Bomb.class).orElse(null);
+                // Deactivate on enqueue so overlapping blasts cannot queue the same bomb twice.
+                if (neighbor != null && pending.contains(neighbor) && neighbor.detonateNow()) {
+                    triggered.addLast(neighbor);
+                }
+            }
+        }
     }
 
     /** Returns an immutable view of the active blast tiles. Read under the world lock (F03). */
