@@ -212,7 +212,7 @@ public final class GameSession {
         Hud hud = new Hud(Math.max(0, player.getLives()), score, world.remainingSeconds(),
                 player.getSelectedBombType(), player.getBombCapacity(), player.getBlastRange(),
                 player.isRemoteUnlocked());
-        return new GameSnapshot(terrain, sprites, Set.of(), enemies.warningTiles(), hud, world.state());
+        return new GameSnapshot(terrain, sprites, bombs.explosionTiles(), enemies.warningTiles(), hud, world.state());
     }
 
     private void resolvePlayerHits() {
