@@ -2,6 +2,7 @@ package com.nangorblast.engine;
 
 import com.nangorblast.block.Block;
 import com.nangorblast.bomb.Bomb;
+import com.nangorblast.core.BombType;
 import com.nangorblast.core.DamageSource;
 import com.nangorblast.core.DamageType;
 import com.nangorblast.core.EntityKind;
@@ -208,6 +209,20 @@ class GameSessionTest {
 
         session.tickBombsAndMap(GameConstants.EXPLOSION_DURATION_SECONDS);  // blast over
         assertTrue(session.snapshot().explosionTiles().isEmpty(), "fire is gone after 0.5 s");
+    }
+
+    @Test
+    void detonateSetsOffTheRemoteBombInsteadOfAFuse() {
+        player.unlockRemote();
+        player.selectBombType(BombType.REMOTE);
+        Position bombTile = player.getPosition();
+        session.handle(Command.PLACE_BOMB);
+
+        session.tickBombsAndMap(GameConstants.PUMPED_BOMB_FUSE_SECONDS + 1);   // no fuse: still waiting
+        assertTrue(session.snapshot().explosionTiles().isEmpty(), "a remote bomb never explodes by itself");
+
+        session.handle(Command.DETONATE);
+        assertTrue(session.snapshot().explosionTiles().contains(bombTile), "DETONATE starts the blast");
     }
 
     @Test

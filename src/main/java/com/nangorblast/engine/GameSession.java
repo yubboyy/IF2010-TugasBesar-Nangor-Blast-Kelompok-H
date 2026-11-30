@@ -148,7 +148,7 @@ public final class GameSession {
             case SELECT_NORMAL_BOMB -> player.selectBombType(BombType.NORMAL);
             case SELECT_PUMPED_BOMB -> player.selectBombType(BombType.PUMPED);
             case SELECT_REMOTE_BOMB -> player.selectBombType(BombType.REMOTE);
-            case DETONATE -> log.debug("DETONATE pressed; Remote Bomb arrives with B-05");
+            case DETONATE -> bombs.detonateRemoteBombs(player);
             case PAUSE -> { }
         }
     }
