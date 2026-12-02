@@ -37,6 +37,7 @@ import com.nangorblast.powerup.PowerUpCollector;
 import com.nangorblast.powerup.PowerUpDropper;
 import com.nangorblast.rules.WinLoseChecker;
 import com.nangorblast.rules.WinLoseRules;
+import com.nangorblast.score.ScoreService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,13 +83,14 @@ public final class GameSession {
     private final char[][] terrain;
     @SuppressWarnings("unused") // kept so the session visibly owns its subscribed dropper (one per world)
     private final PowerUpDropper dropper;
-    private int score;
+    private final ScoreService scoring;
 
     private GameSession(World world, Player player, Random random) {
         this.world = world;
         this.player = player;
         this.enemies = new EnemySystem(world);
         this.bombs = new BombSystem(world);
+        this.scoring = new ScoreService(world.events());
         this.rules = new WinLoseRules(world.map().exit());
         this.terrain = world.map().terrainSymbols();
         this.dropper = new PowerUpDropper(world, random);
@@ -163,9 +165,12 @@ public final class GameSession {
         controller.tick(deltaSeconds);
         resolvePlayerHits();
         rules.check(world).ifPresent(result -> {
+             if (result == GameState.WIN) {
+             scoring.awardWinBonus(Math.max(0, player.getLives()), world.remainingSeconds());
+            }
             world.setState(result);
-            log.info("Game over: {} with {} s left", result, world.remainingSeconds());
-        });
+            log.info("Game over: {} with {} s left, score {}", result, world.remainingSeconds(), scoring.score());
+         });
     }
 
     /** Enemy thread: Normal Enemies, Hatchlings and Mantis (Leon's {@link EnemySystem}). */
@@ -200,7 +205,7 @@ public final class GameSession {
 
     /** Score so far. Points arrive with Almer's ScoreService (B-08); until then this stays 0. */
     public int score() {
-        return score;
+        return scoring.score();
     }
 
     /** Copies everything the view needs into an immutable snapshot (read by the render thread). */
@@ -209,7 +214,7 @@ public final class GameSession {
         for (Entity entity : world.activeEntities()) {
             spriteOf(entity).ifPresent(sprites::add);
         }
-        Hud hud = new Hud(Math.max(0, player.getLives()), score, world.remainingSeconds(),
+        Hud hud = new Hud(Math.max(0, player.getLives()), scoring.score(), world.remainingSeconds(),
                 player.getSelectedBombType(), player.getBombCapacity(), player.getBlastRange(),
                 player.isRemoteUnlocked());
         return new GameSnapshot(terrain, sprites, bombs.explosionTiles(), enemies.warningTiles(), hud, world.state());

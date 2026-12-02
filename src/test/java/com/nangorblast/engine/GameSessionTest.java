@@ -232,4 +232,12 @@ class GameSessionTest {
         assertFalse(world.events() == again.world().events());
         assertFalse(world.lock() == again.world().lock());
     }
+
+    @Test
+    void defeatedEnemyAddsItsPointsToTheHud() {
+        NormalEnemy enemy = world.entitiesOf(NormalEnemy.class).get(0);
+        world.events().publish(new GameEvent.EnemyDefeated(enemy));
+        assertEquals(enemy.getScoreValue(), session.score());
+        assertEquals(enemy.getScoreValue(), session.snapshot().hud().score());
+    }
 }
