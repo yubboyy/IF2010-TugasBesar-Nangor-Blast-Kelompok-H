@@ -104,7 +104,8 @@ public final class GameSession implements CheatTarget {
         this.terrain = world.map().terrainSymbols();
         this.dropper = new PowerUpDropper(world, random);
         this.collector = new PowerUpCollector(world);
-        this.controller = new PlayerController(world, player, new IceTileRule(world.map()), collector::collectAt);
+        this.controller = new PlayerController(world, player, new IceTileRule(world.map()), collector::collectAt,
+                bombs::tryKick);
     }
 
     /** Builds a fresh session from a loaded and validated map setup, on the spec's level (HARD). */

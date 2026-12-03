@@ -32,20 +32,33 @@ import java.util.function.Consumer;
  */
 public final class PlayerController implements Tickable {
 
+    /** Kicks the bomb on {@code bombAt} one tile in {@code direction}; true when it moved (B02). */
+    @FunctionalInterface
+    public interface Kicker {
+        boolean tryKick(Position bombAt, Direction direction);
+    }
+
     private final WorldView world;
     private final Player player;
     private final TerrainRule terrainRule;
     private final Consumer<Player> onStep;
+    private final Kicker kicker;
     private Direction requested;
     private Direction sliding;
     private double secondsUntilNextStep;
     private double lateBySeconds; // how far this tick is past the moment a step became due
 
     public PlayerController(WorldView world, Player player, TerrainRule terrainRule, Consumer<Player> onStep) {
+        this(world, player, terrainRule, onStep, (bombAt, direction) -> false);
+    }
+
+    public PlayerController(WorldView world, Player player, TerrainRule terrainRule, Consumer<Player> onStep,
+            Kicker kicker) {
         this.world = Objects.requireNonNull(world, "world");
         this.player = Objects.requireNonNull(player, "player");
         this.terrainRule = Objects.requireNonNull(terrainRule, "terrainRule");
         this.onStep = Objects.requireNonNull(onStep, "onStep");
+        this.kicker = Objects.requireNonNull(kicker, "kicker");
     }
 
     /** Remembers the newest move key. Ignored while sliding on ice (F07.3.4.2). */
@@ -74,7 +87,7 @@ public final class PlayerController implements Tickable {
         } else if (requested != null) {
             Direction direction = requested;
             requested = null;
-            if (tryStep(direction)) {
+            if (tryStep(direction) || tryKickAndStep(direction)) {
                 sliding = terrainRule.forcedDirection(player.getPosition(), direction).orElse(null);
             }
         }
@@ -95,6 +108,11 @@ public final class PlayerController implements Tickable {
         }
         Optional<Direction> forced = terrainRule.forcedDirection(player.getPosition(), direction);
         sliding = forced.orElse(null);
+    }
+
+    // Only a deliberate step kicks; a slide on ice stops in front of the bomb instead (X-02).
+    private boolean tryKickAndStep(Direction direction) {
+        return kicker.tryKick(player.getPosition().step(direction), direction) && tryStep(direction);
     }
 
     private boolean tryStep(Direction direction) {

@@ -135,4 +135,47 @@ class PlayerControllerTest {
         controller.tick(0);
         assertEquals(new Position(1, 1), player.getPosition());
     }
+
+    @Test
+    void walkingIntoABombKicksItAndTakesItsTile() {
+        NormalBomb bomb = new NormalBomb(new Player(new Position(2, 1)));
+        world.add(bomb);
+        List<Position> kicks = new ArrayList<>();
+        PlayerController kicking = new PlayerController(world, player, rule, p -> { }, (at, direction) -> {
+            kicks.add(at);
+            world.remove(bomb);              // the bomb rolled away
+            return true;
+        });
+        kicking.requestMove(Direction.RIGHT);
+        kicking.tick(STEP);
+        assertEquals(List.of(new Position(2, 1)), kicks);
+        assertEquals(new Position(2, 1), player.getPosition());
+    }
+
+    @Test
+    void aBombThatCannotRollKeepsThePlayerInPlace() {
+        world.add(new NormalBomb(new Player(new Position(2, 1))));
+        PlayerController kicking = new PlayerController(world, player, rule, p -> { }, (at, direction) -> false);
+        kicking.requestMove(Direction.RIGHT);
+        kicking.tick(STEP);
+        assertEquals(new Position(1, 1), player.getPosition());
+    }
+
+    @Test
+    void slidingOnIceStopsInFrontOfABombWithoutKicking() {
+        ice = Set.of(new Position(2, 1), new Position(3, 1));
+        world.add(new NormalBomb(new Player(new Position(4, 1))));
+        List<Position> kicks = new ArrayList<>();
+        PlayerController kicking = new PlayerController(world, player, rule, p -> { }, (at, direction) -> {
+            kicks.add(at);
+            return true;
+        });
+        kicking.requestMove(Direction.RIGHT);
+        kicking.tick(STEP);   // onto ice at (2,1)
+        kicking.tick(STEP);   // slide to (3,1)
+        kicking.tick(STEP);   // bomb ahead: stop
+        assertEquals(new Position(3, 1), player.getPosition());
+        assertFalse(kicking.isSliding());
+        assertTrue(kicks.isEmpty(), "a slide never kicks");
+    }
 }
