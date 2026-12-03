@@ -22,11 +22,18 @@ public class ChaseEnemy extends NormalEnemy {
 
     private final PatrolMovement patrol;
     private final ChaseMovement chase = new ChaseMovement();
+    private final int chaseRangeTiles;
     private Mode mode = Mode.PATROL;
 
     public ChaseEnemy(Position spawn, List<Position> patrolRoute, WorldMutator world) {
-        super(spawn, GameConstants.SCORE_NORMAL_ENEMY, GameConstants.NORMAL_ENEMY_SPEED_TILES_PER_SECOND, world);
+        this(spawn, patrolRoute, EnemyStats.STANDARD, world);
+    }
+
+    /** @param stats walking speed and detection range for the chosen difficulty (X-05) */
+    public ChaseEnemy(Position spawn, List<Position> patrolRoute, EnemyStats stats, WorldMutator world) {
+        super(spawn, GameConstants.SCORE_NORMAL_ENEMY, stats.speedTilesPerSecond(), world);
         this.patrol = new PatrolMovement(patrolRoute, spawn);
+        this.chaseRangeTiles = stats.chaseRangeTiles();
     }
 
     @Override
@@ -50,11 +57,15 @@ public class ChaseEnemy extends NormalEnemy {
         return patrol.waypoints();
     }
 
+    /** Tiles at which this enemy starts chasing: 3 in the spec, fewer on an easier level. */
+    public int getChaseRangeTiles() {
+        return chaseRangeTiles;
+    }
+
     // D-10: "3 tiles" is grid (Manhattan) distance, walls don't block detection.
     private boolean playerWithinDetectionRange() {
         return ChaseMovement.nearestLivingPlayer(getPosition(), world)
-                .map(player -> player.getPosition().manhattanDistanceTo(getPosition())
-                        <= GameConstants.CHASE_DETECTION_RANGE_TILES)
+                .map(player -> player.getPosition().manhattanDistanceTo(getPosition()) <= chaseRangeTiles)
                 .orElse(false);
     }
 }

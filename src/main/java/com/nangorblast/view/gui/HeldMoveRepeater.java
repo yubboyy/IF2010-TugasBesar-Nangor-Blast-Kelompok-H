@@ -67,6 +67,9 @@ final class HeldMoveRepeater {
         if (!editor && !(screen instanceof GuiScreen.Game)) {
             return Optional.empty();
         }
+        if (screen instanceof GuiScreen.Game game && game.snapshot().cheat().typing()) {
+            return Optional.empty(); // a held W must not type WWWW into the cheat box (X-05)
+        }
         KeyInput newest = null;
         for (KeyInput key : held.values()) {
             if (!editor || key.type() != KeyInput.Type.CHARACTER) { // in the editor a letter is a tile, not a step

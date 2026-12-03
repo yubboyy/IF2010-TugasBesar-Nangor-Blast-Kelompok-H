@@ -12,6 +12,7 @@ import com.nangorblast.map.loading.MapSetupLoader;
 import com.nangorblast.map.maker.CustomMapStore;
 import com.nangorblast.map.maker.MapMaker;
 import com.nangorblast.map.maker.MapMakerView;
+import com.nangorblast.rules.Difficulty;
 import com.nangorblast.view.GameView;
 import com.nangorblast.view.HowToPlayText;
 import com.nangorblast.view.gui.GuiLauncher;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.Function;
 
 /**
  * Entry point (C-05) and main-menu flow (C-07, F09.1).
@@ -101,15 +103,16 @@ public final class App {
     private static void play(GameView view, GameView customMapView, MapMakerView makerView, InputSource input,
             MapSetup setup, List<String> howToPlay) throws InterruptedException {
         Random random = new Random();
-        GameEngine engine = new GameEngine(() -> GameSession.start(setup, random), view, input);
+        Function<Difficulty, GameEngine> newGame = level ->
+                new GameEngine(() -> GameSession.start(setup, random, level), view, input);
         MapMaker mapMaker = new MapMaker(makerView, input, new CustomMapStore(CUSTOM_MAPS), setup.config().mapFile(),
                 custom -> new GameEngine(() -> GameSession.start(custom, random), customMapView, input).run()
                         == GameEngine.Exit.CLOSED);
-        runMenu(view, input, engine, mapMaker, howToPlay);
+        runMenu(view, input, newGame, mapMaker, howToPlay);
     }
 
-    private static void runMenu(GameView view, InputSource input, GameEngine engine, MapMaker mapMaker,
-            List<String> howToPlay) throws InterruptedException {
+    private static void runMenu(GameView view, InputSource input, Function<Difficulty, GameEngine> newGame,
+            MapMaker mapMaker, List<String> howToPlay) throws InterruptedException {
         Optional<String> error = Optional.empty();
         while (true) {
             view.showMenu(MainMenu.labels(), error);
@@ -127,7 +130,12 @@ public final class App {
             }
             switch (choice) {
                 case START_GAME -> {
-                    if (engine.run() == GameEngine.Exit.CLOSED) {
+                    LevelChoice level = chooseLevel(view, input);
+                    if (level.windowClosed()) {
+                        return;
+                    }
+                    if (level.level().isPresent()
+                            && newGame.apply(level.level().get()).run() == GameEngine.Exit.CLOSED) {
                         return;
                     }
                 }
@@ -145,6 +153,30 @@ public final class App {
                 case EXIT -> {
                     return;
                 }
+            }
+        }
+    }
+
+    /** What the level menu ended with: a level, Esc back to the main menu (no level), or a closed window. */
+    private record LevelChoice(Optional<Difficulty> level, boolean windowClosed) {
+    }
+
+    /** The level menu after Start Game (X-05): Easy, Medium or Hard with the number keys, Esc goes back. */
+    private static LevelChoice chooseLevel(GameView view, InputSource input) throws InterruptedException {
+        Optional<String> error = Optional.empty();
+        while (true) {
+            view.showMenu(Difficulty.labels(), error);
+            KeyInput key = waitForKey(input);
+            if (key.type() == KeyInput.Type.CLOSED) {
+                return new LevelChoice(Optional.empty(), true);
+            }
+            if (key.type() == KeyInput.Type.ESCAPE) {
+                return new LevelChoice(Optional.empty(), false);
+            }
+            try {
+                return new LevelChoice(Optional.of(Difficulty.choose(key)), false);
+            } catch (InvalidInputException invalid) {
+                error = Optional.of(invalid.getMessage());
             }
         }
     }

@@ -135,6 +135,19 @@ public abstract class Boss extends Enemy {
                 && stageSecondsElapsed < GameConstants.BOSS_VULNERABLE_SECONDS - GameConstants.TIME_EPSILON_SECONDS;
     }
 
+    /**
+     * Test cheat (X-05): starts a cooldown that leaves the boss vulnerable right now, as if it had just
+     * finished a Scythe Swipe. Any attack in progress is dropped, and the normal cycle goes on afterwards.
+     */
+    public void openVulnerableWindow() {
+        if (!isActive()) {
+            return;
+        }
+        vulnerableAfterCurrentAttack = true;
+        enterStage(Stage.COOLDOWN, GameConstants.BOSS_COOLDOWN_SECONDS);
+        log.info("{} made vulnerable by a cheat", this);
+    }
+
     /** Tiles to draw as {@code !} (F05.3.1.4). Empty outside the warning. */
     @Override
     public Set<Position> warningTiles() {

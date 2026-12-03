@@ -16,6 +16,8 @@ public record KeyInput(Type type, char character) {
         ARROW_RIGHT,
         ENTER,
         ESCAPE,
+        /** Deletes the last typed character, in the cheat box (X-05). Nothing else uses it. */
+        BACKSPACE,
         /**
          * The input stream ended, for example because the window was closed (CCR-B).
          * The engine should stop the game cleanly when it reads this.

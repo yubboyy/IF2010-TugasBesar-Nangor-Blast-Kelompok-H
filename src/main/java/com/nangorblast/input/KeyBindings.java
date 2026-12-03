@@ -23,7 +23,7 @@ public final class KeyBindings {
             case ARROW_LEFT -> Optional.of(Command.MOVE_LEFT);
             case ARROW_RIGHT -> Optional.of(Command.MOVE_RIGHT);
             case CHARACTER -> fromCharacter(key.character());
-            case ENTER, ESCAPE, CLOSED -> Optional.empty();
+            case ENTER, ESCAPE, BACKSPACE, CLOSED -> Optional.empty();
         };
     }
 

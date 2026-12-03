@@ -156,14 +156,19 @@ public final class GameEngine {
     private void applyKey(GameSession current, KeyInput key) {
         GameState state = current.world().state();
         switch (state) {
-            case PLAYING -> KeyBindings.toCommand(key).ifPresent(command -> {
-                if (command == Command.PAUSE) {
-                    current.pause();
-                    log.info("Paused");
-                } else {
-                    current.handle(command);
+            case PLAYING -> {
+                if (current.handleCheatKey(key)) {
+                    return; // X-05: the secret code and the cheat number keys are never game commands
                 }
-            });
+                KeyBindings.toCommand(key).ifPresent(command -> {
+                    if (command == Command.PAUSE) {
+                        current.pause();
+                        log.info("Paused");
+                    } else {
+                        current.handle(command);
+                    }
+                });
+            }
             case PAUSED -> {
                 if (key.type() == KeyInput.Type.ESCAPE || isChar(key, 'p') || isChar(key, '1')) {
                     current.resume();

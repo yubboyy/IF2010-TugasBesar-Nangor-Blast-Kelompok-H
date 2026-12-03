@@ -12,7 +12,12 @@ public class PatrolEnemy extends NormalEnemy {
     private final PatrolMovement patrol;
 
     public PatrolEnemy(Position spawn, List<Position> patrolRoute, WorldMutator world) {
-        super(spawn, GameConstants.SCORE_NORMAL_ENEMY, GameConstants.NORMAL_ENEMY_SPEED_TILES_PER_SECOND, world);
+        this(spawn, patrolRoute, EnemyStats.STANDARD, world);
+    }
+
+    /** @param stats walking speed for the chosen difficulty (X-05); a Patrol Enemy ignores the chase range */
+    public PatrolEnemy(Position spawn, List<Position> patrolRoute, EnemyStats stats, WorldMutator world) {
+        super(spawn, GameConstants.SCORE_NORMAL_ENEMY, stats.speedTilesPerSecond(), world);
         this.patrol = new PatrolMovement(patrolRoute, spawn);
     }
 

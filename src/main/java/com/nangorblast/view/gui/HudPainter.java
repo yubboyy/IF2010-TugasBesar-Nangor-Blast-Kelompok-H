@@ -3,6 +3,7 @@ package com.nangorblast.view.gui;
 import com.badlogic.gdx.math.MathUtils;
 import com.nangorblast.core.BombType;
 import com.nangorblast.core.GameConstants;
+import com.nangorblast.engine.CheatStatus;
 import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.engine.Hud;
 import com.nangorblast.input.Command;
@@ -24,6 +25,10 @@ final class HudPainter {
     static final float BOARD_TOP = 1 - 2f * TOP / GuiLayout.HEIGHT;
     static final float BOARD_BOTTOM = 1 - 2f * BOTTOM / GuiLayout.HEIGHT;
 
+    static final String CHEAT_BADGE = "CHEAT";
+    static final String CHEAT_TITLE = "Cheat code";
+    static final String CHEAT_KEYS = "Enter: use    Esc: cancel";
+
     private static final float CHIP_HEIGHT = 44;
     private static final float CHIP_Y = BOTTOM + 10;
 
@@ -34,14 +39,53 @@ final class HudPainter {
     static void paint(GuiCanvas canvas, GameSnapshot snapshot, AvatarLook look, float time, boolean hints) {
         Hud hud = snapshot.hud();
         GameProgress progress = GameProgress.of(snapshot);
+        CheatStatus cheat = snapshot.cheat();
         player(canvas, hud, look);
         clock(canvas, progress, time);
         score(canvas, hud.score());
         bombTypes(canvas, hud);
         goals(canvas, progress, time);
-        if (hints) {
-            progress.hint().ifPresent(hint -> hint(canvas, hint, time));
+        if (cheat.used()) {
+            cheatBadge(canvas);
         }
+        if (hints && !cheat.typing()) {
+            if (cheat.message().isPresent()) {
+                cheatMessage(canvas, cheat.message().get(), cheat.accepted());
+            } else {
+                progress.hint().ifPresent(hint -> hint(canvas, hint, time));
+            }
+        }
+        if (cheat.typing()) {
+            cheatBox(canvas, cheat.typed(), time);
+        }
+    }
+
+    /** X-05: once a cheat worked, a red CHEAT tag under the score says this game is not a fair run. */
+    private static void cheatBadge(GuiCanvas canvas) {
+        Widgets.pill(canvas, CHEAT_BADGE, GuiLayout.WIDTH - 60, TOP + 2, 15, GuiPalette.CORAL, GuiPalette.WHITE);
+    }
+
+    /** The answer to a code: green when it worked, red for an unknown code, in words either way. */
+    private static void cheatMessage(GuiCanvas canvas, String message, boolean accepted) {
+        Widgets.pill(canvas, message, GuiLayout.CENTER_X, BOTTOM - 52, 18,
+                accepted ? GuiPalette.MINT_SOFT : GuiPalette.CORAL_SOFT, accepted ? GuiPalette.FOREST : GuiPalette.CORAL);
+    }
+
+    /** The cheat box over the frozen board: what is typed, a blinking cursor, and the two keys that end it. */
+    private static void cheatBox(GuiCanvas canvas, String typed, float time) {
+        canvas.scrim(0.45f);
+        float width = 440;
+        float height = 168;
+        float x = GuiLayout.CENTER_X - width / 2;
+        float y = (TOP + BOTTOM) / 2f - height / 2;
+        Widgets.card(canvas, x, y, width, height);
+        canvas.centred(CHEAT_TITLE, GuiLayout.CENTER_X, y + 16, GuiPalette.INK, 24);
+        float fieldY = y + 58;
+        canvas.block(x + 30, fieldY, width - 60, 48, 14, GuiPalette.SUNNY_SOFT, 3, Look.RESTING);
+        boolean cursorOn = (int) (time * 2) % 2 == 0;
+        String shown = typed + (cursorOn ? "_" : " ");
+        canvas.centred(shown, GuiLayout.CENTER_X, Widgets.middle(fieldY + 24, 24), GuiPalette.INK, 24);
+        canvas.centred(CHEAT_KEYS, GuiLayout.CENTER_X, y + height - 36, GuiPalette.MUTED, 16);
     }
 
     /** Hearts for lives (a full and an empty heart differ in shape and brightness), bombs with their key, range. */

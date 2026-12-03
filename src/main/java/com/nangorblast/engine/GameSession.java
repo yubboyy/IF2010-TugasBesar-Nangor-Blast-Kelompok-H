@@ -19,12 +19,14 @@ import com.nangorblast.core.GameState;
 import com.nangorblast.core.Position;
 import com.nangorblast.enemy.ChaseEnemy;
 import com.nangorblast.enemy.Enemy;
+import com.nangorblast.enemy.EnemyStats;
 import com.nangorblast.enemy.EnemySystem;
 import com.nangorblast.enemy.Hatchling;
 import com.nangorblast.enemy.NormalEnemies;
 import com.nangorblast.enemy.boss.Boss;
 import com.nangorblast.enemy.boss.Mantis;
 import com.nangorblast.input.Command;
+import com.nangorblast.input.KeyInput;
 import com.nangorblast.map.EntityFactory;
 import com.nangorblast.map.GameMap;
 import com.nangorblast.map.IceTileRule;
@@ -35,6 +37,9 @@ import com.nangorblast.player.PlayerController;
 import com.nangorblast.powerup.PowerUp;
 import com.nangorblast.powerup.PowerUpCollector;
 import com.nangorblast.powerup.PowerUpDropper;
+import com.nangorblast.rules.CheatConsole;
+import com.nangorblast.rules.CheatTarget;
+import com.nangorblast.rules.Difficulty;
 import com.nangorblast.rules.WinLoseChecker;
 import com.nangorblast.rules.WinLoseRules;
 
@@ -68,7 +73,7 @@ import java.util.Set;
  * pending hit and either respawns the player and publishes {@link GameEvent.PlayerDamaged}, or publishes
  * {@link GameEvent.PlayerDied}. One lost life therefore gives exactly one respawn and one event.
  */
-public final class GameSession {
+public final class GameSession implements CheatTarget {
 
     private static final Logger log = LoggerFactory.getLogger(GameSession.class);
 
@@ -79,14 +84,18 @@ public final class GameSession {
     private final EnemySystem enemies;
     private final BombSystem bombs;
     private final WinLoseChecker rules;
+    private final CheatConsole cheats;
+    private final Difficulty difficulty;
     private final char[][] terrain;
     @SuppressWarnings("unused") // kept so the session visibly owns its subscribed dropper (one per world)
     private final PowerUpDropper dropper;
     private int score;
 
-    private GameSession(World world, Player player, Random random) {
+    private GameSession(World world, Player player, Random random, Difficulty difficulty) {
         this.world = world;
         this.player = player;
+        this.difficulty = difficulty;
+        this.cheats = new CheatConsole(this);
         this.enemies = new EnemySystem(world);
         this.bombs = new BombSystem(world);
         this.rules = new WinLoseRules(world.map().exit());
@@ -96,10 +105,20 @@ public final class GameSession {
         this.controller = new PlayerController(world, player, new IceTileRule(world.map()), collector::collectAt);
     }
 
-    /** Builds a fresh session from a loaded and validated map setup. */
+    /** Builds a fresh session from a loaded and validated map setup, on the spec's level (HARD). */
     public static GameSession start(MapSetup setup, Random random) {
+        return start(setup, random, Difficulty.HARD);
+    }
+
+    /**
+     * Builds a fresh session on the chosen level (X-05). Only the Normal Enemies depend on it: EASY has
+     * none, MEDIUM has slower ones. Restart calls this again with the same level.
+     */
+    public static GameSession start(MapSetup setup, Random random, Difficulty difficulty) {
         Objects.requireNonNull(setup, "setup");
         Objects.requireNonNull(random, "random");
+        Objects.requireNonNull(difficulty, "difficulty");
+        EnemyStats enemyStats = difficulty.normalEnemies().orElse(EnemyStats.STANDARD);
         GameMap map = setup.gameMap();
         World world = new World(map, new EventBus());               // stage 1: empty world
         world.lock().lock();
@@ -107,17 +126,19 @@ public final class GameSession {
             BlockFactory blockFactory = new BlockFactory();
             EntityFactory<Block, Enemy, PowerUp> factory = new EntityFactory<>(
                     blockFactory::create,
-                    enemySetup -> NormalEnemies.create(enemySetup, world),
+                    enemySetup -> NormalEnemies.create(enemySetup, enemyStats, world),
                     (spawn, arena) -> new Mantis(spawn, arena, random, world),
                     PowerUp::new);
             factory.createBlocks(setup).forEach(world::add);          // stage 2: fill it
             factory.createPowerUps(setup).forEach(world::add);
-            factory.createNormalEnemies(setup).forEach(world::add);
+            if (difficulty.normalEnemies().isPresent()) {
+                factory.createNormalEnemies(setup).forEach(world::add);
+            }
             world.add(factory.createBoss(setup));
             Player player = new Player(map.playerSpawn());
             world.add(player);
-            GameSession session = new GameSession(world, player, random);
-            log.info("New game: {} entities, {} s on the clock", world.activeEntities().size(),
+            GameSession session = new GameSession(world, player, random, difficulty);
+            log.info("New {} game: {} entities, {} s on the clock", difficulty, world.activeEntities().size(),
                     world.remainingSeconds());
             return session;
         } finally {
@@ -126,12 +147,44 @@ public final class GameSession {
     }
 
     /** Safe to call without the lock: the reference never changes. */
+    @Override
     public World world() {
         return world;
     }
 
+    @Override
     public Player player() {
         return player;
+    }
+
+    public Difficulty difficulty() {
+        return difficulty;
+    }
+
+    /** The cheat box of this game (X-05). */
+    public CheatConsole cheats() {
+        return cheats;
+    }
+
+    /** The NANGOR cheat: more time, never past the full game length. */
+    @Override
+    public void addSeconds(int seconds) {
+        world.addSeconds(seconds);
+    }
+
+    /**
+     * Gives a key typed while PLAYING to the cheat box first (X-05): '/' opens it, and while it is open
+     * every key belongs to it.
+     *
+     * @return true if the box took the key, so it must not become a game command
+     */
+    public boolean handleCheatKey(KeyInput key) {
+        return world.state() == GameState.PLAYING && cheats.accept(key);
+    }
+
+    /** While the cheat box is open the game holds still, as in a pause, but without the pause menu. */
+    private boolean running() {
+        return world.state() == GameState.PLAYING && !cheats.isOpen();
     }
 
     /** Applies one player command (logic thread). PAUSE is handled by the engine, not here. */
@@ -155,9 +208,10 @@ public final class GameSession {
 
     /** Logic thread: timer, invulnerability, movement, then the game-over check (F09.3, F09.4). */
     public void tickLogic(double deltaSeconds) {
-        if (world.state() != GameState.PLAYING) {
+        if (!running()) {
             return;
         }
+        cheats.tick(deltaSeconds);
         world.countDown(deltaSeconds);
         player.tick(deltaSeconds);
         controller.tick(deltaSeconds);
@@ -170,7 +224,7 @@ public final class GameSession {
 
     /** Enemy thread: Normal Enemies, Hatchlings and Mantis (Leon's {@link EnemySystem}). */
     public void tickEnemies(double deltaSeconds) {
-        if (world.state() != GameState.PLAYING) {
+        if (!running()) {
             return;
         }
         enemies.tick(deltaSeconds);
@@ -179,7 +233,7 @@ public final class GameSession {
 
     /** Bomb/map thread: bomb fuses and explosions (Almer's {@link BombSystem}). */
     public void tickBombsAndMap(double deltaSeconds) {
-        if (world.state() != GameState.PLAYING) {
+        if (!running()) {
             return;
         }
         bombs.tick(deltaSeconds);
@@ -212,7 +266,11 @@ public final class GameSession {
         Hud hud = new Hud(Math.max(0, player.getLives()), score, world.remainingSeconds(),
                 player.getSelectedBombType(), player.getBombCapacity(), player.getBlastRange(),
                 player.isRemoteUnlocked());
-        return new GameSnapshot(terrain, sprites, bombs.explosionTiles(), enemies.warningTiles(), hud, world.state());
+        CheatStatus cheat = new CheatStatus(cheats.isOpen(), cheats.typed(),
+                cheats.message().map(CheatConsole.Message::text),
+                cheats.message().map(CheatConsole.Message::accepted).orElse(false), cheats.wasUsed());
+        return new GameSnapshot(terrain, sprites, bombs.explosionTiles(), enemies.warningTiles(), hud, world.state(),
+                cheat);
     }
 
     private void resolvePlayerHits() {
