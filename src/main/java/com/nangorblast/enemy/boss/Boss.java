@@ -53,6 +53,7 @@ public abstract class Boss extends Enemy {
 
     private final BossArena arena;
     private final Random random;
+    private final BossStats stats;
     private Direction facing = Direction.DOWN;
     private int phase = 1;
     private Stage stage = Stage.DORMANT;
@@ -68,9 +69,21 @@ public abstract class Boss extends Enemy {
 
     protected Boss(Position spawn, int maxHealth, int scoreValue, double speedTilesPerSecond,
                    BossArena arena, Random random, WorldMutator world) {
-        super(spawn, maxHealth, scoreValue, speedTilesPerSecond, world);
+        this(spawn, scoreValue, speedTilesPerSecond, arena, random, world, new BossStats(maxHealth,
+                GameConstants.BOSS_WARNING_SECONDS, GameConstants.BOSS_VULNERABLE_SECONDS, true));
+    }
+
+    /** @param stats health, warning and vulnerable window for the chosen level (X-05) */
+    protected Boss(Position spawn, int scoreValue, double speedTilesPerSecond, BossArena arena, Random random,
+                   WorldMutator world, BossStats stats) {
+        super(spawn, stats.maxHealth(), scoreValue, speedTilesPerSecond, world);
         this.arena = Objects.requireNonNull(arena, "arena");
         this.random = Objects.requireNonNull(random, "random");
+        this.stats = stats;
+    }
+
+    public BossStats getStats() {
+        return stats;
     }
 
     /** Every attack this boss knows, in both phases. Each attack reads the phase itself. */
@@ -123,7 +136,7 @@ public abstract class Boss extends Enemy {
             deactivate();
             world.events().publish(new GameEvent.BossDefeated(this));
             log.info("{} defeated", this);
-        } else if (phase == 1 && healthLeft <= GameConstants.BOSS_PHASE_TWO_HEALTH) {
+        } else if (phase == 1 && healthLeft <= stats.phaseTwoHealth()) {
             phase = 2;
             log.info("{} enters phase 2 with {} health", this, healthLeft);
         }
@@ -132,7 +145,7 @@ public abstract class Boss extends Enemy {
 
     public boolean isVulnerable() {
         return stage == Stage.COOLDOWN && vulnerableAfterCurrentAttack
-                && stageSecondsElapsed < GameConstants.BOSS_VULNERABLE_SECONDS - GameConstants.TIME_EPSILON_SECONDS;
+                && stageSecondsElapsed < stats.vulnerableSeconds() - GameConstants.TIME_EPSILON_SECONDS;
     }
 
     /**
@@ -245,7 +258,7 @@ public abstract class Boss extends Enemy {
         currentAttack = attack;
         plan = attack.lockTarget(this, world);
         facing = plan.facing();
-        enterStage(Stage.WARNING, GameConstants.BOSS_WARNING_SECONDS);
+        enterStage(Stage.WARNING, stats.warningSeconds());
         log.debug("{} warns {} on {}", this, attack.name(), plan.zone());
     }
 

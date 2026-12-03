@@ -17,6 +17,14 @@ public interface GameView {
     /** Main menu (F09.1). {@code errorMessage} is shown after an invalid choice. */
     void showMenu(List<String> options, Optional<String> errorMessage);
 
+    /**
+     * The level menu after Start Game (X-05): like the main menu, with more room between the buttons.
+     * A view without its own level menu shows the main menu layout.
+     */
+    default void showLevelMenu(List<String> levels, Optional<String> errorMessage) {
+        showMenu(levels, errorMessage);
+    }
+
     /** Goal of the game and the controls (F09.1.1). */
     void showHowToPlay(List<String> lines);
 

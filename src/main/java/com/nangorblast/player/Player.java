@@ -41,8 +41,18 @@ public class Player extends Entity implements Damageable, Tickable {
     private DamageSource pendingHit;
 
     public Player(Position spawn) {
+        this(spawn, GameConstants.PLAYER_START_LIVES);
+    }
+
+    /** @param startLives lives at the start, 1 to the maximum; the levels of X-05 change it */
+    public Player(Position spawn, int startLives) {
         super(spawn);
+        if (startLives < 1 || startLives > GameConstants.PLAYER_MAX_LIVES) {
+            throw new IllegalArgumentException("start lives must be 1-" + GameConstants.PLAYER_MAX_LIVES
+                    + ": " + startLives);
+        }
         this.spawn = spawn;
+        this.lives = startLives;
     }
 
     @Override

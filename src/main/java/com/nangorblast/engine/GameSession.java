@@ -113,8 +113,8 @@ public final class GameSession implements CheatTarget {
     }
 
     /**
-     * Builds a fresh session on the chosen level (X-05). Only the Normal Enemies depend on it: EASY has
-     * none, MEDIUM has slower ones. Restart calls this again with the same level.
+     * Builds a fresh session on the chosen level (X-05): the level decides the Normal Enemies, how tough
+     * Mantis is and whether it calls Hatchlings, and Deeper's starting lives. Restart reuses the level.
      */
     public static GameSession start(MapSetup setup, Random random, Difficulty difficulty) {
         Objects.requireNonNull(setup, "setup");
@@ -129,7 +129,7 @@ public final class GameSession implements CheatTarget {
             EntityFactory<Block, Enemy, PowerUp> factory = new EntityFactory<>(
                     blockFactory::create,
                     enemySetup -> NormalEnemies.create(enemySetup, enemyStats, world),
-                    (spawn, arena) -> new Mantis(spawn, arena, random, world),
+                    (spawn, arena) -> new Mantis(spawn, arena, random, world, difficulty.boss()),
                     PowerUp::new);
             factory.createBlocks(setup).forEach(world::add);          // stage 2: fill it
             factory.createPowerUps(setup).forEach(world::add);
@@ -137,7 +137,7 @@ public final class GameSession implements CheatTarget {
                 factory.createNormalEnemies(setup).forEach(world::add);
             }
             world.add(factory.createBoss(setup));
-            Player player = new Player(map.playerSpawn());
+            Player player = new Player(map.playerSpawn(), difficulty.startLives());
             world.add(player);
             GameSession session = new GameSession(world, player, random, difficulty);
             log.info("New {} game: {} entities, {} s on the clock", difficulty, world.activeEntities().size(),

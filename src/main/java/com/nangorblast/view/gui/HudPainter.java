@@ -7,6 +7,7 @@ import com.nangorblast.engine.CheatStatus;
 import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.engine.Hud;
 import com.nangorblast.input.Command;
+import com.nangorblast.rules.Cheat;
 import com.nangorblast.view.GameProgress;
 import com.nangorblast.view.UiText;
 import com.nangorblast.view.gui.GuiCanvas.Look;
@@ -28,6 +29,10 @@ final class HudPainter {
     static final String CHEAT_BADGE = "CHEAT";
     static final String CHEAT_TITLE = "Cheat code";
     static final String CHEAT_KEYS = "Enter: use    Esc: cancel";
+    /** The badge sits 12 px under the score card: the card starts at y 10, is 46 tall and has a 6 px 3D edge. */
+    static final float CHEAT_BADGE_Y = 10 + 46 + 6 + 12;
+
+    private static final float CHEAT_ROW = 26;
 
     private static final float CHIP_HEIGHT = 44;
     private static final float CHIP_Y = BOTTOM + 10;
@@ -62,7 +67,7 @@ final class HudPainter {
 
     /** X-05: once a cheat worked, a red CHEAT tag under the score says this game is not a fair run. */
     private static void cheatBadge(GuiCanvas canvas) {
-        Widgets.pill(canvas, CHEAT_BADGE, GuiLayout.WIDTH - 60, TOP + 2, 15, GuiPalette.CORAL, GuiPalette.WHITE);
+        Widgets.pill(canvas, CHEAT_BADGE, GuiLayout.WIDTH - 60, CHEAT_BADGE_Y, 15, GuiPalette.CORAL, GuiPalette.WHITE);
     }
 
     /** The answer to a code: green when it worked, red for an unknown code, in words either way. */
@@ -71,21 +76,33 @@ final class HudPainter {
                 accepted ? GuiPalette.MINT_SOFT : GuiPalette.CORAL_SOFT, accepted ? GuiPalette.FOREST : GuiPalette.CORAL);
     }
 
-    /** The cheat box over the frozen board: what is typed, a blinking cursor, and the two keys that end it. */
+    /**
+     * The cheat box over the frozen board: what is typed with a blinking cursor, every code with what it does
+     * (the codes that still fit the typed letters stay dark, the rest fade), and the two keys that end it.
+     */
     private static void cheatBox(GuiCanvas canvas, String typed, float time) {
         canvas.scrim(0.45f);
-        float width = 440;
-        float height = 168;
+        float width = 560;
+        float height = 370;
         float x = GuiLayout.CENTER_X - width / 2;
         float y = (TOP + BOTTOM) / 2f - height / 2;
         Widgets.card(canvas, x, y, width, height);
-        canvas.centred(CHEAT_TITLE, GuiLayout.CENTER_X, y + 16, GuiPalette.INK, 24);
-        float fieldY = y + 58;
-        canvas.block(x + 30, fieldY, width - 60, 48, 14, GuiPalette.SUNNY_SOFT, 3, Look.RESTING);
+        canvas.centred(CHEAT_TITLE, GuiLayout.CENTER_X, y + 14, GuiPalette.INK, 24);
+
+        float fieldY = y + 52;
+        canvas.block(x + 30, fieldY, width - 60, 46, 14, GuiPalette.SUNNY_SOFT, 3, Look.RESTING);
         boolean cursorOn = (int) (time * 2) % 2 == 0;
-        String shown = typed + (cursorOn ? "_" : " ");
-        canvas.centred(shown, GuiLayout.CENTER_X, Widgets.middle(fieldY + 24, 24), GuiPalette.INK, 24);
-        canvas.centred(CHEAT_KEYS, GuiLayout.CENTER_X, y + height - 36, GuiPalette.MUTED, 16);
+        canvas.centred(typed + (cursorOn ? "_" : " "), GuiLayout.CENTER_X, Widgets.middle(fieldY + 23, 24),
+                GuiPalette.INK, 24);
+
+        float rowY = y + 116;
+        for (Cheat cheat : Cheat.values()) {
+            boolean fits = cheat.code().startsWith(typed);
+            canvas.text(cheat.code(), x + 44, rowY, fits ? GuiPalette.INK : GuiPalette.LOCKED, 16);
+            canvas.text(cheat.description(), x + 214, rowY, fits ? GuiPalette.MUTED : GuiPalette.LOCKED, 15);
+            rowY += CHEAT_ROW;
+        }
+        canvas.centred(CHEAT_KEYS, GuiLayout.CENTER_X, y + height - 34, GuiPalette.MUTED, 16);
     }
 
     /** Hearts for lives (a full and an empty heart differ in shape and brightness), bombs with their key, range. */

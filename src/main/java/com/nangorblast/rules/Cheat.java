@@ -26,19 +26,19 @@ import java.util.stream.Collectors;
 public enum Cheat {
 
     /** More time for a demo: +60 s, never past the full 300 s. */
-    NANGOR(target -> {
+    NANGOR("+60 seconds on the clock", target -> {
         target.addSeconds(Cheat.EXTRA_SECONDS);
         return "+" + Cheat.EXTRA_SECONDS + " seconds!";
     }),
 
     /** Deeper ignores every hit until the code is typed again. */
-    DEEPERGOD(target -> {
+    DEEPERGOD("God mode on/off", target -> {
         Player player = target.player();
         player.setInvincible(!player.isInvincible());
         return player.isInvincible() ? "God mode on" : "God mode off";
     }),
 
-    BIGBOOM(target -> {
+    BIGBOOM("Biggest blast range", target -> {
         Player player = target.player();
         while (player.getBlastRange() < GameConstants.PLAYER_MAX_BLAST_RANGE) {
             player.increaseBlastRange();
@@ -46,7 +46,7 @@ public enum Cheat {
         return "Blast range " + GameConstants.PLAYER_MAX_BLAST_RANGE + "!";
     }),
 
-    MOREBOMB(target -> {
+    MOREBOMB("Most bombs at once", target -> {
         Player player = target.player();
         while (player.getBombCapacity() < GameConstants.PLAYER_MAX_BOMB_CAPACITY) {
             player.increaseBombCapacity();
@@ -54,12 +54,12 @@ public enum Cheat {
         return GameConstants.PLAYER_MAX_BOMB_CAPACITY + " bombs at once!";
     }),
 
-    CLICK(target -> {
+    CLICK("Remote Detonator", target -> {
         target.player().unlockRemote();
         return "Remote Detonator unlocked!";
     }),
 
-    FULLHEART(target -> {
+    FULLHEART("Full lives", target -> {
         Player player = target.player();
         while (player.getLives() < GameConstants.PLAYER_MAX_LIVES) {
             player.addLife();
@@ -68,14 +68,14 @@ public enum Cheat {
     }),
 
     /** Mantis starts its 4-second vulnerable window right now (F05.3.1.6). */
-    MANTISNAP(target -> {
+    MANTISNAP("Mantis vulnerable now", target -> {
         var bosses = target.world().entitiesOf(Boss.class);
         bosses.forEach(Boss::openVulnerableWindow);
         return bosses.isEmpty() ? "Mantis is already beaten" : "Mantis is vulnerable, bomb it!";
     }),
 
     /** Every enemy and Mantis gone, so the exit opens: the quickest way to the WIN screen. */
-    OPENSESAME(target -> {
+    OPENSESAME("Clear all enemies, open exit", target -> {
         target.world().entitiesOf(NormalEnemy.class).forEach(NormalEnemy::deactivate); // Hatchlings too
         target.world().entitiesOf(Boss.class).forEach(Boss::deactivate);
         return "All enemies gone, the exit is open!";
@@ -87,10 +87,17 @@ public enum Cheat {
     private static final Map<String, Cheat> BY_CODE = Arrays.stream(values())
             .collect(Collectors.toUnmodifiableMap(Cheat::code, cheat -> cheat));
 
+    private final String description;
     private final Function<CheatTarget, String> effect;
 
-    Cheat(Function<CheatTarget, String> effect) {
+    Cheat(String description, Function<CheatTarget, String> effect) {
+        this.description = description;
         this.effect = effect;
+    }
+
+    /** One short line for the list inside the cheat box. */
+    public String description() {
+        return description;
     }
 
     /** What the player types, for example "NANGOR". */

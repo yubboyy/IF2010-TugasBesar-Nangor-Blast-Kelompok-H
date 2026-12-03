@@ -18,10 +18,15 @@ sealed interface GuiScreen {
     record Blank() implements GuiScreen {
     }
 
-    record Menu(List<String> options, Optional<String> error) implements GuiScreen {
+    /** @param spacious true for the level menu (X-05), whose few short buttons get more room between them */
+    record Menu(List<String> options, Optional<String> error, boolean spacious) implements GuiScreen {
         public Menu {
             options = List.copyOf(options);
             Objects.requireNonNull(error, "error");
+        }
+
+        public Menu(List<String> options, Optional<String> error) {
+            this(options, error, false);
         }
     }
 

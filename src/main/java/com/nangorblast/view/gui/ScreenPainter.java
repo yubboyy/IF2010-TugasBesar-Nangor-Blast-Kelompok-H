@@ -18,6 +18,8 @@ final class ScreenPainter {
 
     private static final float MENU_BUTTON_HEIGHT = 54;
     private static final float MENU_STEP = 66;
+    /** The level menu (X-05): the same buttons, 10 px further apart. */
+    static final float LEVEL_STEP = MENU_STEP + 10;
 
     private ScreenPainter() {
     }
@@ -56,9 +58,10 @@ final class ScreenPainter {
         float x = 600;
         float width = 360;
         float top = 150 + drop;
-        Widgets.buttons(canvas, menu.options(), x, top, width, MENU_BUTTON_HEIGHT, MENU_STEP, lit);
+        float step = menu.spacious() ? LEVEL_STEP : MENU_STEP;
+        Widgets.buttons(canvas, menu.options(), x, top, width, MENU_BUTTON_HEIGHT, step, lit);
         float centre = x + width / 2;
-        float below = top + options * MENU_STEP;
+        float below = top + options * step;
         canvas.centredOutlined(UiText.choiceHint(options) + " " + UiText.ARROWS_HINT, centre, below, GuiPalette.INK,
                 GuiPalette.WHITE, Widgets.BODY);
         menu.error().ifPresent(error ->

@@ -165,7 +165,7 @@ public final class App {
     private static LevelChoice chooseLevel(GameView view, InputSource input) throws InterruptedException {
         Optional<String> error = Optional.empty();
         while (true) {
-            view.showMenu(Difficulty.labels(), error);
+            view.showLevelMenu(Difficulty.labels(), error);
             KeyInput key = waitForKey(input);
             if (key.type() == KeyInput.Type.CLOSED) {
                 return new LevelChoice(Optional.empty(), true);

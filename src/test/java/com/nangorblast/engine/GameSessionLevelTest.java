@@ -1,5 +1,6 @@
 package com.nangorblast.engine;
 
+import com.nangorblast.core.GameConstants;
 import com.nangorblast.enemy.ChaseEnemy;
 import com.nangorblast.enemy.EnemyStats;
 import com.nangorblast.enemy.NormalEnemy;
@@ -54,6 +55,28 @@ class GameSessionLevelTest {
         assertEquals(Difficulty.HARD, session.difficulty());
         for (NormalEnemy enemy : session.world().entitiesOf(NormalEnemy.class)) {
             assertEquals(EnemyStats.STANDARD.speedTilesPerSecond(), enemy.getSpeedTilesPerSecond(), 1e-9);
+        }
+    }
+
+    @Test
+    void easy_startsWithFullLives_andAWeakMantis() {
+        GameSession session = GameSession.start(load(), new Random(7), Difficulty.EASY);
+        Boss mantis = session.world().entitiesOf(Boss.class).get(0);
+
+        assertEquals(GameConstants.PLAYER_MAX_LIVES, session.player().getLives());
+        assertEquals(Difficulty.EASY.boss(), mantis.getStats());
+        assertEquals(Difficulty.EASY.boss().maxHealth(), mantis.getHealth());
+    }
+
+    @Test
+    void impossible_startsWithOneLife_fastEnemies_andATougherMantis() {
+        GameSession session = GameSession.start(load(), new Random(7), Difficulty.IMPOSSIBLE);
+
+        assertEquals(1, session.player().getLives());
+        assertEquals(Difficulty.IMPOSSIBLE.boss().maxHealth(),
+                session.world().entitiesOf(Boss.class).get(0).getHealth());
+        for (NormalEnemy enemy : session.world().entitiesOf(NormalEnemy.class)) {
+            assertEquals(3.5, enemy.getSpeedTilesPerSecond(), 1e-9);
         }
     }
 }
