@@ -18,6 +18,9 @@ final class ScreenPainter {
 
     private static final float MENU_BUTTON_HEIGHT = 54;
     private static final float MENU_STEP = 66;
+    /** X-05: the score of a game in which a cheat worked is marked, so nobody takes it for a fair run. */
+    static final String CHEATED_SCORE = "Cheat used - no win bonus";
+
     /** The level menu (X-05): the same buttons, 10 px further apart. */
     static final float LEVEL_STEP = MENU_STEP + 10;
 
@@ -139,6 +142,10 @@ final class ScreenPainter {
         float y = 392 + Widgets.entrance(age);
         canvas.block(GuiLayout.CENTER_X - width / 2, y, width, 100, 28, GuiPalette.CARD, 8, GuiCanvas.Look.RESTING);
         canvas.centred(UiText.FINAL_SCORE_LABEL, GuiLayout.CENTER_X, y + 12, GuiPalette.MUTED, Widgets.BODY);
+        if (over.cheated()) {
+            Widgets.pill(canvas, CHEATED_SCORE, GuiLayout.CENTER_X, y - 40, Widgets.BODY, GuiPalette.CORAL,
+                    GuiPalette.WHITE);
+        }
         canvas.bubbleText(score, GuiLayout.CENTER_X, y + 42, 8, new int[] {GuiPalette.ORANGE}, time, 0.1f);
         Widgets.pill(canvas, UiText.END_SCREEN_HINT, GuiLayout.CENTER_X, 512 - 3 * Math.abs((float) Math.sin(time * 4)),
                 Widgets.BODY, GuiPalette.SUNNY, GuiPalette.INK);

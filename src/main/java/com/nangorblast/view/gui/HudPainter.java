@@ -8,9 +8,12 @@ import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.engine.Hud;
 import com.nangorblast.input.Command;
 import com.nangorblast.rules.Cheat;
+import com.nangorblast.rules.Difficulty;
 import com.nangorblast.view.GameProgress;
 import com.nangorblast.view.UiText;
 import com.nangorblast.view.gui.GuiCanvas.Look;
+
+import java.util.Locale;
 
 /**
  * The HUD around the 3D board while playing (F09.3 "Print Map", F02.3.3): Deeper's card with hearts, bombs and
@@ -47,9 +50,12 @@ final class HudPainter {
         CheatStatus cheat = snapshot.cheat();
         player(canvas, hud, look);
         clock(canvas, progress, time);
+        if (!hud.level().isEmpty()) {
+            level(canvas, hud.level());
+        }
         score(canvas, hud.score());
         bombTypes(canvas, hud);
-        goals(canvas, progress, time);
+        goals(canvas, progress, hud, time);
         if (cheat.used()) {
             cheatBadge(canvas);
         }
@@ -63,6 +69,19 @@ final class HudPainter {
         if (cheat.typing()) {
             cheatBox(canvas, cheat.typed(), time);
         }
+    }
+
+    /** Mantis' health left, for example "5/8". */
+    static String bossHealth(Hud hud) {
+        return hud.bossHealth() + "/" + hud.bossMaxHealth();
+    }
+
+    /** X-05: the level being played, 12 px under the clock, in the colour of its button in the level menu. */
+    private static void level(GuiCanvas canvas, String level) {
+        int index = Difficulty.labels().indexOf(level);
+        int colour = index < 0 ? GuiPalette.GRAPE : GuiPalette.BUTTONS[index % GuiPalette.BUTTONS.length];
+        Widgets.pill(canvas, level.toUpperCase(Locale.ROOT), GuiLayout.CENTER_X, CHEAT_BADGE_Y, 15, colour,
+                GuiPalette.WHITE);
     }
 
     /** X-05: once a cheat worked, a red CHEAT tag under the score says this game is not a fair run. */
@@ -169,7 +188,7 @@ final class HudPainter {
     }
 
     /** What is left: enemies, Mantis (its vulnerable window spelled out, F05.3.1) and the exit. */
-    private static void goals(GuiCanvas canvas, GameProgress progress, float time) {
+    private static void goals(GuiCanvas canvas, GameProgress progress, Hud hud, float time) {
         float right = GuiLayout.WIDTH - 12;
         boolean open = progress.isExitOpen();
         String exit = open ? "Exit open!" : "Exit locked";
@@ -183,6 +202,9 @@ final class HudPainter {
 
         boolean vulnerable = progress.bossAlive() && progress.bossVulnerable();
         String boss = !progress.bossAlive() ? "Mantis beaten" : vulnerable ? "Bomb Mantis now!" : "Mantis guarded";
+        if (progress.bossAlive() && hud.bossMaxHealth() > 0) { // X-05: health left, so every hit visibly counts
+            boss = (vulnerable ? "Bomb Mantis! " : "Mantis ") + bossHealth(hud); // as short as before: no overlap
+        }
         float bossWidth = 48 + canvas.width(boss, 17) + 16;
         float bossX = exitX - 10 - bossWidth;
         float hop = vulnerable ? 3 * Math.abs(MathUtils.sin(time * 8)) : 0;

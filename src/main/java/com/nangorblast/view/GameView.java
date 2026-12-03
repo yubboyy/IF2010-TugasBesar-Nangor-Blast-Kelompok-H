@@ -37,6 +37,14 @@ public interface GameView {
     /** WIN or LOSE with the final score (F09.4, F08.1.6). */
     void showGameOver(GameState result, int finalScore);
 
+    /**
+     * WIN or LOSE with the final score, marked when a cheat was used in this game (X-05). A view without
+     * the mark shows the plain end screen.
+     */
+    default void showGameOver(GameState result, int finalScore, boolean cheated) {
+        showGameOver(result, finalScore);
+    }
+
     /** Closes the window. Called once on exit. */
     void close();
 }

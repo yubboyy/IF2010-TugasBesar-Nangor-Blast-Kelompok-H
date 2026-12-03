@@ -61,7 +61,12 @@ final class GdxGameView implements GameView, MapMakerView {
 
     @Override
     public void showGameOver(GameState result, int finalScore) {
-        screen.set(new GuiScreen.GameOver(result, finalScore));
+        showGameOver(result, finalScore, false);
+    }
+
+    @Override
+    public void showGameOver(GameState result, int finalScore, boolean cheated) {
+        screen.set(new GuiScreen.GameOver(result, finalScore, cheated));
     }
 
     @Override

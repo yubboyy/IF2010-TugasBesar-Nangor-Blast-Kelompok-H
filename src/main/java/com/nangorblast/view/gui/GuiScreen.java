@@ -51,11 +51,16 @@ sealed interface GuiScreen {
         }
     }
 
-    record GameOver(GameState result, int finalScore) implements GuiScreen {
+    /** @param cheated true if a cheat code was used in this game (X-05); the score is then marked */
+    record GameOver(GameState result, int finalScore, boolean cheated) implements GuiScreen {
         public GameOver {
             if (result != GameState.WIN && result != GameState.LOSE) {
                 throw new IllegalArgumentException("Game over needs WIN or LOSE, got " + result);
             }
+        }
+
+        public GameOver(GameState result, int finalScore) {
+            this(result, finalScore, false);
         }
     }
 
