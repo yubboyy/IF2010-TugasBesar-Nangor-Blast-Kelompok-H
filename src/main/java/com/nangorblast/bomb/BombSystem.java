@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.nangorblast.core.Direction;
 import com.nangorblast.core.EntityKind;
+import com.nangorblast.core.GameConstants;
 import com.nangorblast.core.GameEvent;
 import com.nangorblast.core.Position;
 import com.nangorblast.core.Tickable;
@@ -44,12 +46,42 @@ public final class BombSystem implements Tickable {
         pending.add(bomb);
         player.onBombPlaced();
         world.events().publish(new GameEvent.BombPlaced(bomb, player));
-        if (activeBlasts.values().stream().anyMatch(blast -> blast.tiles().contains(at)) && bomb.detonateNow()) {
+        triggerIfBurning(bomb);
+        return true;
+    }
+
+    private void triggerIfBurning(Bomb bomb) {
+        if (activeBlasts.values().stream().anyMatch(blast -> blast.tiles().contains(bomb.getPosition()))
+                && bomb.detonateNow()) {
             Deque<Bomb> triggered = new ArrayDeque<>();
             triggered.addLast(bomb);
             startExplosions(triggered);
         }
+    }
+
+    /** Called under the world lock. True when the adjacent bomb moved its first tile. */
+    public boolean tryKick(Position bombAt, Direction direction) {
+        Bomb bomb = world.firstAt(bombAt, Bomb.class).orElse(null);
+        return bomb != null && pending.contains(bomb) && bomb.kickDirection() == null && rollOneTile(bomb, direction);
+    }
+
+    private boolean rollOneTile(Bomb bomb, Direction direction) {
+        Position next = bomb.getPosition().step(direction);
+        if (!canRollTo(next)) {
+            bomb.stopRolling();
+            return false;
+        }
+        bomb.rollTo(next, direction);
+        triggerIfBurning(bomb);
         return true;
+    }
+
+    private boolean canRollTo(Position tile) {
+        return world.isWalkableFor(tile, EntityKind.BOMB)
+                && world.entitiesAt(tile).stream().noneMatch(entity -> switch (entity.kind()) {
+                    case PLAYER, NORMAL_ENEMY, BOSS -> true;
+                    default -> false;
+                });
     }
 
     /**
@@ -72,9 +104,30 @@ public final class BombSystem implements Tickable {
 
     @Override
     public void tick(double deltaSeconds) {
-        if (deltaSeconds <= 0) {
-            return;
+        while (deltaSeconds > 0 && !pending.isEmpty()) {
+            double nextStep = Double.POSITIVE_INFINITY;
+            double nextFuse = Double.POSITIVE_INFINITY;
+            for (Bomb bomb : pending) {
+                nextStep = Math.min(nextStep, bomb.secondsUntilStep());
+                nextFuse = Math.min(nextFuse, bomb.secondsUntilFuse());
+            }
+            if (nextStep == Double.POSITIVE_INFINITY) {
+                tickTimers(deltaSeconds);
+                return;
+            }
+            double elapsed = Math.min(deltaSeconds, Math.min(nextStep, nextFuse));
+            // Resolve a fuse or chain at this instant before moving any bomb due for a step.
+            tickTimers(elapsed);
+            for (Bomb bomb : List.copyOf(pending)) {
+                if (bomb.secondsUntilStep() <= GameConstants.TIME_EPSILON_SECONDS) {
+                    rollOneTile(bomb, bomb.kickDirection());
+                }
+            }
+            deltaSeconds -= elapsed;
         }
+    }
+
+    private void tickTimers(double deltaSeconds) {
         List<Bomb> bombs = List.copyOf(pending);
         Deque<Bomb> triggered = new ArrayDeque<>();
         // Advance every timer before propagation so chained bombs get a full blast duration.
