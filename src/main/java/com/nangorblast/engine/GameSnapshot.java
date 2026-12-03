@@ -16,6 +16,7 @@ import java.util.Set;
  * {@link #terrain()} returns a copy. Safe to hand to another thread.
  *
  * @param terrain map tiles as legend symbols (F07.2), indexed {@code terrain[y][x]}
+ * @param cheat the cheat box and badge (X-05)
  */
 public record GameSnapshot(
         char[][] terrain,
@@ -23,7 +24,8 @@ public record GameSnapshot(
         Set<Position> explosionTiles,
         Set<Position> warningTiles,
         Hud hud,
-        GameState state) {
+        GameState state,
+        CheatStatus cheat) {
 
     public GameSnapshot {
         terrain = copyOf(Objects.requireNonNull(terrain, "terrain"));
@@ -32,6 +34,13 @@ public record GameSnapshot(
         warningTiles = Set.copyOf(warningTiles);
         Objects.requireNonNull(hud, "hud");
         Objects.requireNonNull(state, "state");
+        Objects.requireNonNull(cheat, "cheat");
+    }
+
+    /** A frame without the cheat box, as before X-05. */
+    public GameSnapshot(char[][] terrain, List<Sprite> sprites, Set<Position> explosionTiles,
+            Set<Position> warningTiles, Hud hud, GameState state) {
+        this(terrain, sprites, explosionTiles, warningTiles, hud, state, CheatStatus.NONE);
     }
 
     /** A copy, so a caller can't change the snapshot that the render thread is reading. */

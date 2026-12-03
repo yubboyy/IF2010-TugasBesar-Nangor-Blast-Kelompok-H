@@ -16,10 +16,16 @@ public final class NormalEnemies {
     private NormalEnemies() {
     }
 
+    /** An enemy with the spec's speed and detection range. */
     public static NormalEnemy create(NormalEnemySetup setup, WorldMutator world) {
+        return create(setup, EnemyStats.STANDARD, world);
+    }
+
+    /** An enemy with the speed and detection range of the chosen difficulty (X-05). */
+    public static NormalEnemy create(NormalEnemySetup setup, EnemyStats stats, WorldMutator world) {
         return switch (setup.behaviour()) {
-            case PATROL -> new PatrolEnemy(setup.spawn(), setup.route().tiles(), world);
-            case CHASE -> new ChaseEnemy(setup.spawn(), setup.route().tiles(), world);
+            case PATROL -> new PatrolEnemy(setup.spawn(), setup.route().tiles(), stats, world);
+            case CHASE -> new ChaseEnemy(setup.spawn(), setup.route().tiles(), stats, world);
         };
     }
 }

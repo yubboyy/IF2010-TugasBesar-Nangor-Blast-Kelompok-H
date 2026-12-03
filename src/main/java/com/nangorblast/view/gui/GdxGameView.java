@@ -38,6 +38,11 @@ final class GdxGameView implements GameView, MapMakerView {
     }
 
     @Override
+    public void showLevelMenu(List<String> levels, Optional<String> errorMessage) {
+        screen.set(new GuiScreen.Menu(levels, errorMessage, true));
+    }
+
+    @Override
     public void showHowToPlay(List<String> lines) {
         screen.set(new GuiScreen.HowToPlay(lines));
     }

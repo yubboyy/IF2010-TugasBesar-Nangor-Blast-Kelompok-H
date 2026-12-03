@@ -35,13 +35,24 @@ public class Player extends Entity implements Damageable, Tickable {
     private double speedTilesPerSecond = GameConstants.BASE_PLAYER_SPEED_TILES_PER_SECOND;
     private double invulnerableSecondsLeft;
     private boolean remoteUnlocked;
+    private boolean invincible;
     private BombType selectedBombType = BombType.NORMAL;
     private long lastHitActivationId = NO_HIT_YET;
     private DamageSource pendingHit;
 
     public Player(Position spawn) {
+        this(spawn, GameConstants.PLAYER_START_LIVES);
+    }
+
+    /** @param startLives lives at the start, 1 to the maximum; the levels of X-05 change it */
+    public Player(Position spawn, int startLives) {
         super(spawn);
+        if (startLives < 1 || startLives > GameConstants.PLAYER_MAX_LIVES) {
+            throw new IllegalArgumentException("start lives must be 1-" + GameConstants.PLAYER_MAX_LIVES
+                    + ": " + startLives);
+        }
         this.spawn = spawn;
+        this.lives = startLives;
     }
 
     @Override
@@ -61,7 +72,7 @@ public class Player extends Entity implements Damageable, Tickable {
      */
     @Override
     public boolean takeDamage(DamageSource source) {
-        if (isOutOfLives() || isInvulnerable() || source.activationId() == lastHitActivationId) {
+        if (invincible || isOutOfLives() || isInvulnerable() || source.activationId() == lastHitActivationId) {
             return false;
         }
         lastHitActivationId = source.activationId();
@@ -183,6 +194,15 @@ public class Player extends Entity implements Damageable, Tickable {
 
     public double getSpeedTilesPerSecond() {
         return speedTilesPerSecond;
+    }
+
+    /** The DEEPERGOD cheat (X-05): while on, no hit costs a life. */
+    public void setInvincible(boolean invincible) {
+        this.invincible = invincible;
+    }
+
+    public boolean isInvincible() {
+        return invincible;
     }
 
     public boolean isInvulnerable() {

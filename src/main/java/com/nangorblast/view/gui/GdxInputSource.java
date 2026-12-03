@@ -23,7 +23,8 @@ import com.nangorblast.input.KeyInput;
  *
  * <p>The operating system's own key repeat is dropped: a character counts once for each key that went
  * down. Walking on is {@link HeldMoveRepeater}'s job, so a held key can't type into a menu.
- * Two keys belong to the window and never reach the game: M for sound and F11 for fullscreen.
+ * Two keys belong to the window and never reach the game: M for sound and F11 for fullscreen. The one
+ * exception is the cheat box (X-05): while it is open, M is a letter of the code.
  */
 final class GdxInputSource extends InputAdapter implements InputSource {
 
@@ -104,6 +105,11 @@ final class GdxInputSource extends InputAdapter implements InputSource {
             case Keys.RIGHT -> send(keycode, KeyInput.of(KeyInput.Type.ARROW_RIGHT));
             case Keys.ENTER, Keys.NUMPAD_ENTER -> send(keycode, KeyInput.of(KeyInput.Type.ENTER));
             case Keys.ESCAPE -> send(keycode, KeyInput.of(KeyInput.Type.ESCAPE));
+            case Keys.BACKSPACE -> {
+                if (typingCheat()) { // only the cheat box edits text; everywhere else it stays a dropped key
+                    send(keycode, KeyInput.of(KeyInput.Type.BACKSPACE));
+                }
+            }
             case Keys.F11 -> toggleFullscreen.run();
             case Keys.SHIFT_LEFT, Keys.SHIFT_RIGHT, Keys.CONTROL_LEFT, Keys.CONTROL_RIGHT, Keys.ALT_LEFT,
                     Keys.ALT_RIGHT -> { } // they type nothing themselves
@@ -119,6 +125,9 @@ final class GdxInputSource extends InputAdapter implements InputSource {
     public boolean keyTyped(char character) {
         // LibGDX reports the key first and its character after it. The keycode is only needed to know
         // when the key is released; the character is what respects the keyboard layout and Shift.
+        if (character == '\b') {
+            return true; // Backspace was already sent by keyDown and never waits for its character
+        }
         char lower = Character.toLowerCase(character);
         if (typedByHeldKey.containsValue(lower)) {
             return true; // a held key's repeat: it must not be taken for a key that types nothing, like Caps Lock
@@ -130,7 +139,7 @@ final class GdxInputSource extends InputAdapter implements InputSource {
         if (down.contains(keycode)) {
             typedByHeldKey.put(keycode, lower);
         }
-        if (lower == 'm') { // no binding and no legend symbol uses M
+        if (lower == 'm' && !typingCheat()) { // no binding and no legend symbol uses M
             toggleSound.run();
         } else {
             boolean printable = character >= FIRST_PRINTABLE && character <= LAST_PRINTABLE;
@@ -146,6 +155,11 @@ final class GdxInputSource extends InputAdapter implements InputSource {
         typedByHeldKey.remove(keycode);
         repeater.release(keycode);
         return true;
+    }
+
+    /** True while the game shows the cheat box, where every letter is part of the code. */
+    private boolean typingCheat() {
+        return showing instanceof GuiScreen.Game game && game.snapshot().cheat().typing();
     }
 
     /** Up and down light another button and Enter picks the lit one; any other key goes on as usual. */

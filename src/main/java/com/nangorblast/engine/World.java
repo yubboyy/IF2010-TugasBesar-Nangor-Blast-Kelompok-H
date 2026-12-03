@@ -126,6 +126,11 @@ public final class World implements WorldMutator {
         return (int) Math.ceil(Math.max(0, secondsLeft - GameConstants.TIME_EPSILON_SECONDS));
     }
 
+    /** Adds time to the clock for the NANGOR cheat (X-05), never past the full game length. */
+    public void addSeconds(int seconds) {
+        secondsLeft = Math.min(GameConstants.GAME_DURATION_SECONDS, secondsLeft + Math.max(0, seconds));
+    }
+
     /** Counts the game timer down. Only called while PLAYING, so pause freezes it (F09.5). */
     public void countDown(double deltaSeconds) {
         secondsLeft = Math.max(0, secondsLeft - Math.max(0, deltaSeconds));

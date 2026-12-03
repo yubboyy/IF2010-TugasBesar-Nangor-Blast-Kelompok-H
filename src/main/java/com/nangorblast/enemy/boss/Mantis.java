@@ -18,15 +18,23 @@ public class Mantis extends Boss {
 
     private final ScytheSwipe scytheSwipe = new ScytheSwipe();
     private final WallCrawl wallCrawl = new WallCrawl();
-    private final List<BossAttack> attacks = List.of(scytheSwipe, new JumpSlam(), new Spiderling(), wallCrawl);
+    private final List<BossAttack> attacks;
 
     /**
      * @param arena  read from config/ by the map loader (Q5)
      * @param random injected so tests can fix the attack order with a seed (D-18)
      */
     public Mantis(Position spawn, BossArena arena, Random random, WorldMutator world) {
-        super(spawn, GameConstants.BOSS_MAX_HEALTH, GameConstants.SCORE_BOSS,
-                GameConstants.MANTIS_SPEED_TILES_PER_SECOND, arena, random, world);
+        this(spawn, arena, random, world, BossStats.STANDARD);
+    }
+
+    /** @param stats the chosen level (X-05); without Hatchlings Mantis never uses Spiderling */
+    public Mantis(Position spawn, BossArena arena, Random random, WorldMutator world, BossStats stats) {
+        super(spawn, GameConstants.SCORE_BOSS, GameConstants.MANTIS_SPEED_TILES_PER_SECOND, arena, random, world,
+                stats);
+        attacks = stats.summonsHatchlings()
+                ? List.of(scytheSwipe, new JumpSlam(), new Spiderling(), wallCrawl)
+                : List.of(scytheSwipe, new JumpSlam(), wallCrawl);
     }
 
     @Override
