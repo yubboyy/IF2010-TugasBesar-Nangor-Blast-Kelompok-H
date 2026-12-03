@@ -219,7 +219,7 @@ public final class GameSession implements CheatTarget {
         controller.tick(deltaSeconds);
         resolvePlayerHits();
         rules.check(world).ifPresent(result -> {
-             if (result == GameState.WIN) {
+             if (result == GameState.WIN && !cheats.wasUsed()) { // X-05: a cheated run earns no bonus
              scoring.awardWinBonus(Math.max(0, player.getLives()), world.remainingSeconds());
             }
             world.setState(result);
@@ -268,9 +268,10 @@ public final class GameSession implements CheatTarget {
         for (Entity entity : world.activeEntities()) {
             spriteOf(entity).ifPresent(sprites::add);
         }
+        int bossHealth = world.entitiesOf(Boss.class).stream().mapToInt(Boss::getHealth).sum();
         Hud hud = new Hud(Math.max(0, player.getLives()), scoring.score(), world.remainingSeconds(),
                 player.getSelectedBombType(), player.getBombCapacity(), player.getBlastRange(),
-                player.isRemoteUnlocked());
+                player.isRemoteUnlocked(), difficulty.label(), bossHealth, difficulty.boss().maxHealth());
         CheatStatus cheat = new CheatStatus(cheats.isOpen(), cheats.typed(),
                 cheats.message().map(CheatConsole.Message::text),
                 cheats.message().map(CheatConsole.Message::accepted).orElse(false), cheats.wasUsed());

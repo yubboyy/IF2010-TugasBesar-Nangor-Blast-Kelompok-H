@@ -218,7 +218,7 @@ public final class GameEngine {
         switch (snapshot.state()) {
             case PLAYING -> view.render(snapshot);
             case PAUSED -> view.showPause(PAUSE_OPTIONS);
-            case WIN, LOSE -> view.showGameOver(snapshot.state(), snapshot.hud().score());
+            case WIN, LOSE -> view.showGameOver(snapshot.state(), snapshot.hud().score(), snapshot.cheat().used());
             case MENU -> { }
         }
     }
