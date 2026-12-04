@@ -250,11 +250,11 @@ final class HudPainter {
             canvas.block(x, CHIP_Y, width, CHIP_HEIGHT, 18, chosen ? GuiPalette.SUNNY_SOFT : GuiPalette.CARD, 6, shown); // soft, so the rings show
             float centreY = (chosen ? CHIP_Y - GuiCanvas.LIFT : CHIP_Y) + CHIP_HEIGHT / 2;
             if (firstChose) { // a ring in the outfit's colour; the key itself stays dark so its letter reads
-                canvas.disc(x + 21, centreY, 16, look.coat);
+                chosenRing(canvas, x + 21, centreY, look.coat);
             }
             Widgets.key(canvas, x + 21, centreY, keyOf(type, PlayerCommand.FIRST), firstLocked);
             if (secondChose) {
-                canvas.disc(x + 50, centreY, 16, look.step(1).coat);
+                chosenRing(canvas, x + 50, centreY, look.step(1).coat);
             }
             Widgets.key(canvas, x + 50, centreY, keyOf(type, PlayerCommand.SECOND), secondLocked);
             canvas.disc(x + 77, centreY, 9, locked ? GuiPalette.LOCKED : bombColour(type));
@@ -265,6 +265,15 @@ final class HudPainter {
             }
             x += width + 8;
         }
+    }
+
+    /**
+     * The ring around a key that a player has picked, in that player's outfit colour. A white gap sits between
+     * the ring and the dark key, so a dark outfit (the Penguin) still shows as a ring and not as a bigger key.
+     */
+    private static void chosenRing(GuiCanvas canvas, float centreX, float centreY, int coat) {
+        canvas.disc(centreX, centreY, 17, coat);
+        canvas.disc(centreX, centreY, 14.5f, GuiPalette.WHITE);
     }
 
     private static String keyOf(BombType type, int player) {
