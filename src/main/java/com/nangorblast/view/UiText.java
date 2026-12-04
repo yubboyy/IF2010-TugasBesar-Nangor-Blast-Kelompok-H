@@ -7,6 +7,7 @@ import java.util.Locale;
 import com.nangorblast.input.Command;
 import com.nangorblast.input.KeyBindings;
 import com.nangorblast.input.KeyInput;
+import com.nangorblast.input.PlayerCommand;
 import com.nangorblast.map.MapSymbol;
 
 /** The words the game shows, kept in one place so every screen, and the tests, say the same thing. */
@@ -29,6 +30,23 @@ public final class UiText {
             + keysFor(Command.SELECT_NORMAL_BOMB, Command.SELECT_PUMPED_BOMB, Command.SELECT_REMOTE_BOMB) + " bomb type   "
             + keysFor(Command.DETONATE) + " detonate   "
             + keysFor(Command.PAUSE) + " pause";
+
+    /** B04: every key of player 1 in a co-op game, read from KeyBindings like {@link #KEYS}. */
+    public static final String KEYS_FIRST_PLAYER = "P1    "
+            + keysFor(PlayerCommand.FIRST, Command.MOVE_UP, Command.MOVE_LEFT, Command.MOVE_DOWN, Command.MOVE_RIGHT) + " move   "
+            + keysFor(PlayerCommand.FIRST, Command.PLACE_BOMB) + " bomb   "
+            + keysFor(PlayerCommand.FIRST, Command.SELECT_NORMAL_BOMB, Command.SELECT_PUMPED_BOMB, Command.SELECT_REMOTE_BOMB)
+            + " bomb type   "
+            + keysFor(PlayerCommand.FIRST, Command.DETONATE) + " detonate   "
+            + keysFor(PlayerCommand.FIRST, Command.PAUSE) + " pause";
+
+    /** B04: every key of player 2; the arrows move player 2 and have no letter. */
+    public static final String KEYS_SECOND_PLAYER = "P2    Arrows move   "
+            + keysFor(PlayerCommand.SECOND, Command.PLACE_BOMB) + " bomb   "
+            + keysFor(PlayerCommand.SECOND, Command.SELECT_NORMAL_BOMB, Command.SELECT_PUMPED_BOMB, Command.SELECT_REMOTE_BOMB)
+            + " bomb type   "
+            + keysFor(PlayerCommand.SECOND, Command.DETONATE) + " detonate   "
+            + keysFor(PlayerCommand.FIRST, Command.PAUSE) + " pause";
 
     /** The window's menus also follow the arrows; Enter picks the lit button (G-06). */
     public static final String ARROWS_HINT = "or Up/Down + Enter";
@@ -75,6 +93,23 @@ public final class UiText {
         for (Command command : commands) {
             for (char key = 'A'; key <= 'Z'; key++) {
                 if (KeyBindings.toCommand(KeyInput.of(key)).filter(command::equals).isPresent()) {
+                    keys.add(String.valueOf(key));
+                }
+            }
+        }
+        return String.join(" ", keys);
+    }
+
+    /**
+     * The letters that do these commands for one player of a co-op game (B04), for example "L" for player 2's
+     * bomb. Read from {@link KeyBindings#toPlayerCommand}, so the HUD can never name a key that does not work.
+     */
+    public static String keysFor(int player, Command... commands) {
+        List<String> keys = new ArrayList<>();
+        for (Command command : commands) {
+            for (char key = 'A'; key <= 'Z'; key++) {
+                if (KeyBindings.toPlayerCommand(KeyInput.of(key), 2)
+                        .filter(found -> found.player() == player && found.command() == command).isPresent()) {
                     keys.add(String.valueOf(key));
                 }
             }

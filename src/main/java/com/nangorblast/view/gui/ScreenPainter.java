@@ -96,9 +96,19 @@ final class ScreenPainter {
         canvas.centred(UiText.choiceHint(options) + " " + UiText.ARROWS_HINT, GuiLayout.CENTER_X, y + height - 60,
                 GuiPalette.MUTED, Widgets.SMALL + 1);
         canvas.centred(UiText.FROZEN_NOTE, GuiLayout.CENTER_X, y + height - 36, GuiPalette.MUTED, Widgets.SMALL + 1);
-        canvas.centredOutlined(UiText.KEYS, GuiLayout.CENTER_X, y + height + 16, GuiPalette.WHITE, GuiPalette.OUTLINE,
-                Widgets.BODY);
-        canvas.centredOutlined(Widgets.windowKeys(soundOn), GuiLayout.CENTER_X, y + height + 42, GuiPalette.WHITE,
+        boolean coop = pause.frozen().filter(game -> game.snapshot().secondPlayer().isPresent()).isPresent();
+        float below = y + height + 16;
+        if (coop) { // B04: one line of keys per player
+            canvas.centredOutlined(UiText.KEYS_FIRST_PLAYER, GuiLayout.CENTER_X, below, GuiPalette.WHITE,
+                    GuiPalette.OUTLINE, Widgets.BODY);
+            below += 26;
+            canvas.centredOutlined(UiText.KEYS_SECOND_PLAYER, GuiLayout.CENTER_X, below, GuiPalette.WHITE,
+                    GuiPalette.OUTLINE, Widgets.BODY);
+        } else {
+            canvas.centredOutlined(UiText.KEYS, GuiLayout.CENTER_X, below, GuiPalette.WHITE, GuiPalette.OUTLINE,
+                    Widgets.BODY);
+        }
+        canvas.centredOutlined(Widgets.windowKeys(soundOn), GuiLayout.CENTER_X, below + 26, GuiPalette.WHITE,
                 GuiPalette.OUTLINE, Widgets.SMALL);
     }
 

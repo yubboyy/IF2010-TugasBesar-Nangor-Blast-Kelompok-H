@@ -111,6 +111,11 @@ final class IconArt {
             case ARROW_RIGHT -> List.of(new Layer(triangle(54, 32, 18, 10, 18, 54), 0x1F2A44FF));
             case PLAY -> List.of(new Layer(polygon(14, 6, 14, 58, 59, 32), OUTLINE),
                     new Layer(polygon(20, 15, 20, 49, 48, 32), WHITE));
+            case TWO_PLAYERS -> List.of( // B04: two players side by side, the front one a little bigger
+                    new Layer(any(circle(43, 16, 10), halfDisc(43, 50, 18)), OUTLINE),
+                    new Layer(any(circle(43, 16, 6), halfDisc(43, 47, 12)), 0x3FA9F5FF),
+                    new Layer(any(circle(22, 21, 12), halfDisc(22, 60, 20)), OUTLINE),
+                    new Layer(any(circle(22, 21, 7.5f), halfDisc(22, 57, 14)), WHITE));
             case BOOK -> List.of(new Layer(rect(6, 10, 58, 56), OUTLINE), new Layer(rect(11, 15, 30, 51), WHITE),
                     new Layer(rect(34, 15, 53, 51), WHITE),
                     new Layer(any(rect(15, 23, 27, 26), rect(15, 31, 27, 34), rect(15, 39, 24, 42),
@@ -179,6 +184,12 @@ final class IconArt {
             float overhang = Math.max(0, Math.abs(along) - (length - thickness) / 2);
             return overhang * overhang + across * across <= thickness * thickness / 4;
         };
+    }
+
+    /** The top half of a disc whose flat side lies on {@code baseY}: a person's shoulders. */
+    private static Shape halfDisc(float centreX, float baseY, float radius) {
+        Shape disc = circle(centreX, baseY, radius);
+        return (x, y) -> y <= baseY && disc.contains(x, y);
     }
 
     private static Shape rect(float left, float top, float right, float bottom) {

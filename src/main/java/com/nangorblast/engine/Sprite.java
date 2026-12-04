@@ -17,7 +17,8 @@ import java.util.Objects;
  *       (INDESTRUCTIBLE, DESTRUCTIBLE, REINFORCED)</li>
  *   <li>NORMAL_ENEMY: "CHASE" while chasing, "HATCHLING" for a Hatchling, otherwise ""</li>
  *   <li>BOSS: "VULNERABLE" during the vulnerable window (F05.3.1), otherwise ""</li>
- *   <li>PLAYER: "INVULNERABLE" while invulnerable after a hit (F01.2.4), otherwise ""</li>
+ *   <li>PLAYER: "INVULNERABLE" while invulnerable after a hit (F01.2.4), otherwise "". The second player of
+ *       a co-op game (B04) has "P2" in front: "P2" or "P2_INVULNERABLE"</li>
  * </ul>
  *
  * @param variant subtype the view needs to pick a symbol or highlight; empty string when the
@@ -29,10 +30,22 @@ public record Sprite(EntityKind kind, Position position, String variant) {
     public static final String HATCHLING = "HATCHLING";
     public static final String VULNERABLE = "VULNERABLE";
     public static final String INVULNERABLE = "INVULNERABLE";
+    public static final String SECOND_PLAYER = "P2";
+    public static final String SECOND_PLAYER_INVULNERABLE = SECOND_PLAYER + "_" + INVULNERABLE;
 
     public Sprite {
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(position, "position");
         Objects.requireNonNull(variant, "variant");
+    }
+
+    /** True for the second player of a co-op game (B04). */
+    public boolean isSecondPlayer() {
+        return kind == EntityKind.PLAYER && variant.startsWith(SECOND_PLAYER);
+    }
+
+    /** True while a player blinks after a hit, whichever player it is. */
+    public boolean isInvulnerablePlayer() {
+        return kind == EntityKind.PLAYER && variant.endsWith(INVULNERABLE);
     }
 }

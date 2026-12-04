@@ -54,6 +54,18 @@ class AnimationTest {
     }
 
     @Test
+    void eachPlayerTurnsOnItsOwnInCoop() { // B04
+        Sprite second = new Sprite(EntityKind.PLAYER, at(5, 5), Sprite.SECOND_PLAYER);
+        follow(game(player(1, 1), new Sprite(EntityKind.PLAYER, at(4, 5), Sprite.SECOND_PLAYER), BOSS),
+                game(player(1, 1), second, BOSS));
+        assertEquals(Direction.RIGHT, animation.facing(second));
+
+        follow(game(player(2, 1), second, BOSS), game(player(1, 1), second, BOSS));
+        assertEquals(Direction.LEFT, animation.facing(player(1, 1)));
+        assertEquals(Direction.RIGHT, animation.facing(second), "Deeper's step does not turn player 2");
+    }
+
+    @Test
     void aRespawnJumpsInsteadOfGliding() {
         Sprite respawned = player(1, 1);
         follow(game(player(2, 1), BOSS), game(new Hud(2, 0, 300, BombType.NORMAL, 1, 1, false), respawned, BOSS));

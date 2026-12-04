@@ -11,6 +11,7 @@ import com.nangorblast.map.TerrainRule;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Moves the player one tile at a time at the player's speed (C-04, F01.2.1, F01.2.3, F07.3.4).
@@ -19,6 +20,8 @@ import java.util.function.Consumer;
  * <ul>
  *   <li>A step happens only if the target tile is walkable for the player. Bombs block the target, but the
  *       player may always leave the tile it stands on, so it can walk off a bomb it just placed (F01.2.5).</li>
+ *   <li>In co-op (B04) the other player blocks the target too, so two players never share a tile. The
+ *       world itself lets anything onto a player, so a bomb can still go under the player's own feet.</li>
  *   <li>The newest move key wins; holding a key keeps moving because the terminal repeats it.</li>
  *   <li>Ice Tile: when a step ends on ice, {@link TerrainRule} forces the same direction. The player keeps
  *       sliding one tile per step interval, move keys are ignored and the facing does not change. The
@@ -43,6 +46,7 @@ public final class PlayerController implements Tickable {
     private final TerrainRule terrainRule;
     private final Consumer<Player> onStep;
     private final Kicker kicker;
+    private final Predicate<Position> otherPlayerAt;
     private Direction requested;
     private Direction sliding;
     private double secondsUntilNextStep;
@@ -54,6 +58,13 @@ public final class PlayerController implements Tickable {
 
     public PlayerController(WorldView world, Player player, TerrainRule terrainRule, Consumer<Player> onStep,
             Kicker kicker) {
+        this(world, player, terrainRule, onStep, kicker, tile -> false);
+    }
+
+    /** @param otherPlayerAt true where another player in the game stands (B04), so this one cannot step there */
+    public PlayerController(WorldView world, Player player, TerrainRule terrainRule, Consumer<Player> onStep,
+            Kicker kicker, Predicate<Position> otherPlayerAt) {
+        this.otherPlayerAt = Objects.requireNonNull(otherPlayerAt, "otherPlayerAt");
         this.world = Objects.requireNonNull(world, "world");
         this.player = Objects.requireNonNull(player, "player");
         this.terrainRule = Objects.requireNonNull(terrainRule, "terrainRule");
@@ -117,7 +128,7 @@ public final class PlayerController implements Tickable {
 
     private boolean tryStep(Direction direction) {
         Position target = player.getPosition().step(direction);
-        if (!world.isWalkableFor(target, EntityKind.PLAYER)) {
+        if (!world.isWalkableFor(target, EntityKind.PLAYER) || otherPlayerAt.test(target)) {
             return false;
         }
         player.step(direction);

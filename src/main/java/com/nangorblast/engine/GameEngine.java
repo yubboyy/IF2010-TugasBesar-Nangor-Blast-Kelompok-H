@@ -160,8 +160,9 @@ public final class GameEngine {
                 if (current.handleCheatKey(key)) {
                     return; // X-05: the secret code and the cheat number keys are never game commands
                 }
-                KeyBindings.toCommand(key).ifPresent(command -> {
-                    if (command == Command.PAUSE) {
+                // B04: with two players the key also says whose command it is
+                KeyBindings.toPlayerCommand(key, current.playerCount()).ifPresent(command -> {
+                    if (command.command() == Command.PAUSE) {
                         current.pause();
                         log.info("Paused");
                     } else {

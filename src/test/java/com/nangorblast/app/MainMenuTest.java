@@ -14,16 +14,18 @@ class MainMenuTest {
 
     @Test
     void numberKeysPickTheOptions() throws InvalidInputException {
-        assertEquals(List.of("Start Game", "How to Play", "Map Maker", "Exit"), MainMenu.labels());
+        assertEquals(List.of("Start Game", "2 Players (Co-op)", "How to Play", "Map Maker", "Exit"),
+                MainMenu.labels());
         assertEquals(MainMenu.START_GAME, MainMenu.choose(KeyInput.of('1')));
-        assertEquals(MainMenu.HOW_TO_PLAY, MainMenu.choose(KeyInput.of('2')));
-        assertEquals(MainMenu.MAP_MAKER, MainMenu.choose(KeyInput.of('3')));
-        assertEquals(MainMenu.EXIT, MainMenu.choose(KeyInput.of('4')));
+        assertEquals(MainMenu.TWO_PLAYERS, MainMenu.choose(KeyInput.of('2')));
+        assertEquals(MainMenu.HOW_TO_PLAY, MainMenu.choose(KeyInput.of('3')));
+        assertEquals(MainMenu.MAP_MAKER, MainMenu.choose(KeyInput.of('4')));
+        assertEquals(MainMenu.EXIT, MainMenu.choose(KeyInput.of('5')));
     }
 
     @Test
     void anythingElseIsAnInvalidChoice() {
-        assertThrows(InvalidInputException.class, () -> MainMenu.choose(KeyInput.of('5')));
+        assertThrows(InvalidInputException.class, () -> MainMenu.choose(KeyInput.of('6')));
         assertThrows(InvalidInputException.class, () -> MainMenu.choose(KeyInput.of('0')));
         assertThrows(InvalidInputException.class, () -> MainMenu.choose(KeyInput.of('x')));
         assertThrows(InvalidInputException.class, () -> MainMenu.choose(KeyInput.of(KeyInput.Type.ENTER)));
@@ -34,6 +36,6 @@ class MainMenuTest {
         InvalidInputException invalid = assertThrows(InvalidInputException.class,
                 () -> MainMenu.choose(KeyInput.of('9')));
 
-        assertTrue(invalid.getMessage().contains("1-4"), invalid.getMessage());
+        assertTrue(invalid.getMessage().contains("1-5"), invalid.getMessage());
     }
 }

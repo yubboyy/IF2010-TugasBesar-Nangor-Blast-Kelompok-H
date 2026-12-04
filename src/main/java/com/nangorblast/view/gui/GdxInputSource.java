@@ -15,6 +15,7 @@ import java.util.function.IntConsumer;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.nangorblast.input.InputSource;
+import com.nangorblast.input.KeyBindings;
 import com.nangorblast.input.KeyInput;
 
 /**
@@ -41,6 +42,8 @@ final class GdxInputSource extends InputAdapter implements InputSource {
 
     // These are used by the LibGDX thread only.
     private final HeldMoveRepeater repeater = new HeldMoveRepeater();
+    // B04: player 2 holds the arrows while player 1 holds WASD, so each player keeps a repeat of their own
+    private final HeldMoveRepeater secondRepeater = new HeldMoveRepeater();
     private final Deque<Integer> waitingForCharacter = new ArrayDeque<>();
     private final Set<Integer> down = new HashSet<>();
     private final Map<Integer, Character> typedByHeldKey = new HashMap<>();
@@ -73,6 +76,7 @@ final class GdxInputSource extends InputAdapter implements InputSource {
         showing = screen;
         focus.follow(screen);
         repeater.update(deltaSeconds, screen).ifPresent(keys::offer);
+        secondRepeater.update(deltaSeconds, screen).ifPresent(keys::offer);
     }
 
     /** The lit menu button, for the painters. */
@@ -83,6 +87,7 @@ final class GdxInputSource extends InputAdapter implements InputSource {
     /** The window lost focus, so the key-up events will not arrive. */
     void releaseAll() {
         repeater.clear();
+        secondRepeater.clear();
         waitingForCharacter.clear();
         down.clear();
         typedByHeldKey.clear();
@@ -154,6 +159,7 @@ final class GdxInputSource extends InputAdapter implements InputSource {
         down.remove(keycode);
         typedByHeldKey.remove(keycode);
         repeater.release(keycode);
+        secondRepeater.release(keycode);
         return true;
     }
 
@@ -169,6 +175,7 @@ final class GdxInputSource extends InputAdapter implements InputSource {
             case Keys.DOWN -> focus.move(1);
             case Keys.ENTER, Keys.NUMPAD_ENTER -> {
                 repeater.clear();
+                secondRepeater.clear();
                 focus.choose().ifPresent(keys::offer);
             }
             default -> {
@@ -180,8 +187,21 @@ final class GdxInputSource extends InputAdapter implements InputSource {
 
     private void send(int keycode, KeyInput key) {
         keys.offer(key);
-        if (down.contains(keycode)) {
-            repeater.press(keycode, key);
+        if (!down.contains(keycode)) {
+            return;
         }
+        if (twoPlayers() && KeyBindings.isSecondPlayerKey(key)) {
+            secondRepeater.press(keycode, key);
+            return;
+        }
+        repeater.press(keycode, key);
+        if (key.type() == KeyInput.Type.ENTER || key.type() == KeyInput.Type.ESCAPE) {
+            secondRepeater.clear(); // a menu opens for both players
+        }
+    }
+
+    /** True while a co-op game (B04) is showing. */
+    private boolean twoPlayers() {
+        return showing instanceof GuiScreen.Game game && game.snapshot().secondPlayer().isPresent();
     }
 }

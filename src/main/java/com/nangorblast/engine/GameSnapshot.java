@@ -5,6 +5,7 @@ import com.nangorblast.core.Position;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -17,6 +18,7 @@ import java.util.Set;
  *
  * @param terrain map tiles as legend symbols (F07.2), indexed {@code terrain[y][x]}
  * @param cheat the cheat box and badge (X-05)
+ * @param secondPlayer the second player's numbers in a co-op game (B04); empty with one player
  */
 public record GameSnapshot(
         char[][] terrain,
@@ -25,7 +27,8 @@ public record GameSnapshot(
         Set<Position> warningTiles,
         Hud hud,
         GameState state,
-        CheatStatus cheat) {
+        CheatStatus cheat,
+        Optional<Hud> secondPlayer) {
 
     public GameSnapshot {
         terrain = copyOf(Objects.requireNonNull(terrain, "terrain"));
@@ -35,6 +38,13 @@ public record GameSnapshot(
         Objects.requireNonNull(hud, "hud");
         Objects.requireNonNull(state, "state");
         Objects.requireNonNull(cheat, "cheat");
+        Objects.requireNonNull(secondPlayer, "secondPlayer");
+    }
+
+    /** A one-player frame (everything before B04). */
+    public GameSnapshot(char[][] terrain, List<Sprite> sprites, Set<Position> explosionTiles,
+            Set<Position> warningTiles, Hud hud, GameState state, CheatStatus cheat) {
+        this(terrain, sprites, explosionTiles, warningTiles, hud, state, cheat, Optional.empty());
     }
 
     /** A frame without the cheat box, as before X-05. */

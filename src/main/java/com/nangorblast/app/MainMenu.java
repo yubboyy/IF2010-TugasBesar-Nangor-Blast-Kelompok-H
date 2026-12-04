@@ -3,11 +3,13 @@ package com.nangorblast.app;
 import com.nangorblast.core.InvalidInputException;
 import com.nangorblast.input.KeyInput;
 
+import java.util.Arrays;
 import java.util.List;
 
 /** Main menu choices (F09.1): number keys only, anything else is an invalid choice (F09.1.2.6). */
 enum MainMenu {
     START_GAME("Start Game"),
+    TWO_PLAYERS("2 Players (Co-op)"), // B04 Local Multiplayer
     HOW_TO_PLAY("How to Play"),
     MAP_MAKER("Map Maker"),
     EXIT("Exit");
@@ -19,7 +21,7 @@ enum MainMenu {
     }
 
     static List<String> labels() {
-        return List.of(START_GAME.label, HOW_TO_PLAY.label, MAP_MAKER.label, EXIT.label);
+        return Arrays.stream(values()).map(option -> option.label).toList();
     }
 
     /** Turns a key into a menu choice, or explains why it is not one. */

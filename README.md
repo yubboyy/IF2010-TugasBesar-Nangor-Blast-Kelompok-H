@@ -16,7 +16,7 @@ The IF2010 assignment asks for a Bomberman game that shows the seven required OO
 
 ## Key Features
 
-- Main menu with Start Game, How to Play, Map Maker, and Exit, drawn as 3D buttons. Choose with the number keys, or with Up/Down and Enter.
+- Main menu with Start Game, 2 Players (Co-op), How to Play, Map Maker, and Exit, drawn as 3D buttons. Choose with the number keys, or with Up/Down and Enter.
 - The White Glacier map loads from `config/` and is validated before play. A broken map stops the game with a message.
 - Deeper moves in real time and slides on Ice Tiles.
 - Five Normal Enemies patrol or chase, and Mantis attacks in two phases with warnings on the targeted tiles.
@@ -119,6 +119,20 @@ Current state: explosions, Pumped Bombs, Remote Bombs, and the score are still b
 | `M` | Sound on or off |
 | `F11` | Fullscreen |
 
+### Local Multiplayer (bonus B04)
+
+Choose **2 Players (Co-op)** in the main menu. Both players share the map, the enemies, the score and the timer. Each player has their own lives, bombs and power-ups, and a blast hurts both players, its owner included. The game is lost when the timer reaches 0 or both players are out of lives. It is won when Mantis is defeated and one living player reaches the exit.
+
+| Action | Player 1 | Player 2 |
+| --- | --- | --- |
+| Move | `W` `A` `S` `D` | Arrow keys |
+| Place a bomb | `B` | `L` |
+| Select Normal / Pumped / Remote Bomb | `N` / `E` / `R` | `J` / `K` / `I` |
+| Detonate Remote Bombs | `Q` | `O` |
+| Pause | `P` | `P` |
+
+Player 2 appears on the free tile nearest to Player 1's spawn and wears the next outfit. The two players block each other, so they never share a tile (a player out of lives no longer blocks). A slide on ice stops in front of the other player, as it stops in front of a bomb (F07.3.4 rule 3). Mantis turns to face the nearest player. Cheat codes help every player who still has lives. The HUD shows both players in one card.
+
 ### Map Maker
 
 Choose **Map Maker** in the main menu. The map is drawn in 3D on the left, with a glowing frame on the cursor. Arrow keys move the cursor, a legend symbol (for example `#`, `D`, `I`, `E`, `X`) places that tile, and Space clears it. Symbols are case-sensitive. The card on the right shows the tile under the cursor and every validation problem as you edit. Enter or Esc opens the menu: play this map, save to a slot, load from a slot, start from White Glacier, start a new blank map, or go back to the main menu. Saved maps go to `config/custom/slot-1.txt` to `slot-5.txt`. A map with validation problems cannot be played.
@@ -188,7 +202,7 @@ Status values: **Done** (merged into `main`), **Local** (works in the working tr
 | B01 | GUI (LibGDX, MVC), now 3D | Nagita | Local. The first window is in `main` (pull request #19). The 3D version (G-06) waits for its pull request |
 | B02 | Bomb Kick | Almer | Pending |
 | B03 | Map Maker | Nagita | Done (pull requests #14 and #20). Its 3D board is part of G-06 |
-| B04 | Local Multiplayer | Almer | Pending |
+| B04 | Local Multiplayer (co-op, two players on one keyboard) | Yubi, Almer | Done (branch `feat/X-04-local-multiplayer`) |
 | B05 | Extra design patterns (up to five) | Yubi | Pending |
 | BXX | Creativity | Leon | Pending |
 
