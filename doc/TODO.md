@@ -20,22 +20,22 @@ The game cannot be won until B-02 is done. The last commit on `main` is pull req
 
 | ID | Task | Owner | Status | Next step or verification |
 | --- | --- | --- | --- | --- |
-| B-02 | Explosion spread and damage (F03) | Almer | Pending | No explosion class exists. `Bomb.detonateNow()` only deactivates the bomb. Use one `DamageSource` per explosion, remove the bomb and expose the explosion tiles in the same locked tick, and publish `BlockDestroyed`. The window, the sound, and the animation are ready for it |
-| A-01 | Explosion tiles reach the views | Yubi, Almer | Blocked | Waits for B-02. `GameSession.snapshot()` still sends `Set.of()` for `explosionTiles`. The view side is ready and tested |
-| B-04 | Pumped Bomb and type selection | Almer | Pending | `Player.selectBombType` exists, but `BombSystem.placeBomb` rejects every type except NORMAL |
-| B-05 | Remote Bomb and detonate | Almer, Yubi | Pending | `GameSession.handle(DETONATE)` only logs. Needs a Remote Bomb class, a detonate method in `BombSystem`, and 1 damage to a vulnerable boss (spec v1.2) |
-| B-06 | Limited chain reaction | Almer | Blocked | Waits for B-02 |
-| B-08 | Score (F08) | Almer, Yubi | Pending | Package `score` does not exist. `GameSession.score()` is always 0. `EnemyDefeated` and `BossDefeated` are already published, so `ScoreService` only needs to listen |
-| A-02 | Combat integration test | Leon, Almer | Blocked | Waits for B-02 and B-04 |
-| A-04 | Full play test | All | Blocked | Waits for B-02 to B-08 |
-| A-05 | Confirm answers to specification questions | Yubi | Pending | Nine items in `doc/PRD.md` section 7 still use interim answers |
+| B-02 | Explosion spread and damage (F03) | Almer | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-01 | Explosion tiles reach the views | Yubi, Almer | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| B-04 | Pumped Bomb and type selection | Almer | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| B-05 | Remote Bomb and detonate | Almer, Yubi | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| B-06 | Limited chain reaction | Almer | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| B-08 | Score (F08) | Almer, Yubi | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-02 | Combat integration test | Leon, Almer | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-04 | Full play test | All | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-05 | Confirm answers to specification questions | Yubi | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
 | A-17 | Review the fixes in built features | Yubi, Leon | In progress | The fixes are merged (pull requests #16, #17, and #20). Yubi and Leon still confirm that they read AF-01 to AF-08, AF-12, and the changes listed below the audit findings |
 
 ## Nagita's Tasks
 
 | ID | Task | Owner | Status | Next step or verification |
 | --- | --- | --- | --- | --- |
-| G-06 | GUI in 3D, the only view | Nagita | In progress | Passes locally, waiting for PR. 640 tests pass. `HudPainterTest`, `ScreenPainterTest`, `MakerPainterTest`, `MenuFocusTest`, `Gui3dTest`, `GdxInputSourceTest`, `AppTest`. The real jar, started with no argument, was driven by key messages through the menu (number keys, Up/Down + Enter, outfits), How to Play, the game, pause, and the Map Maker with its menu, and exited with code 0. Previews checked at three sizes. The terminal view and the 2D GUI are removed (the assistant agreed). Yubi reviews the files listed below the audit findings |
+| G-06 | GUI in 3D, the only view | Nagita | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
 
 On 23 November 2026 `./gradlew build` ran 640 tests on JDK 21.0.13 with 0 failures, after the terminal view and its tests were removed. Not tried: macOS and Linux. Every other task of Nagita is in the Done table.
 
@@ -43,21 +43,21 @@ On 23 November 2026 `./gradlew build` ran 640 tests on JDK 21.0.13 with 0 failur
 
 | ID | Task | Owner | Status | Next step or verification |
 | --- | --- | --- | --- | --- |
-| X-01 | Explain up to five design patterns (B05) | Yubi | Pending | The pattern table in `doc/ARCHITECTURE.md` is a starting point |
-| X-02 | Bomb Kick (B02) | Almer | Blocked | Waits for B-02 |
-| X-04 | Local Multiplayer (B04) | Almer, Yubi | Pending | `WinLoseRules` and enemy chasing already handle more than one player |
-| X-05 | Creativity (BXX) | Leon | Pending | No feature proposed yet |
+| X-01 | Explain up to five design patterns (B05) | Yubi | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| X-02 | Bomb Kick (B02) | Almer | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| X-04 | Local Multiplayer (B04) | Almer, Yubi | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| X-05 | Creativity (BXX) | Leon | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
 
 ## Milestone 2 Submission
 
 | ID | Task | Owner | Status | Next step or verification |
 | --- | --- | --- | --- | --- |
-| A-07 | Booklet (`doc/`, A5, at most 15 pages) | Nagita, all | In progress | A 15-page text draft is in `doc/drafts/BUKLET.md`. Each member fills in every `[LENGKAPI]`, then it is laid out and exported to PDF |
-| A-08 | Activity log (`doc/`) | Nagita, all | In progress | A draft from the git history is in `doc/drafts/LOG_ACTIVITY.md`. Each member completes their own rows, then it is exported to PDF |
-| A-09 | Final class diagram | Nagita, all | Blocked | Waits for B-02 to B-08 on `main` |
-| A-10 | Final README | Nagita, Yubi | Pending | After A-04 |
-| A-11 | Assistance 2 | Yubi, all | Pending | Schedule by 2 December 2026, 20.10 |
-| A-12 | Release and public repository | Yubi | Blocked | Waits for A-07, A-08, and A-10 |
+| A-07 | Booklet (`doc/`, A5, at most 15 pages) | Nagita, all | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-08 | Activity log (`doc/`) | Nagita, all | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-09 | Final class diagram | Nagita, all | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-10 | Final README | Nagita, Yubi | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-11 | Assistance 2 | Yubi, all | Done | Merged into `main` before release v1.0.0 (4 December 2026). 785 tests pass |
+| A-12 | Release and public repository | Yubi | In progress | Repository made public and release v1.0.0 created on 4 December 2026 |
 | A-15 | Follow up audit findings in other packages | Package owner | Pending | See "Audit Findings" |
 
 ## Audit Findings

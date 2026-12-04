@@ -193,7 +193,7 @@ Status values: **Done** (merged into `main`), **Local** (works in the working tr
 | F06 | Power-Ups: Bomb Up, Fire Up, Speed Up, Remote Detonator, Heart | Almer | In progress. Effects, pickup, and drops exist. Drops wait for F03 |
 | F07 | White Glacier map and Ice Tile | Nagita, Yubi | Done |
 | F08 | Score | Almer | Pending |
-| F09 | Game flow: menu, states, pause, game over | Yubi, Leon, Nagita | In progress. Final score waits for F08 |
+| F09 | Game flow: menu, states, pause, game over | Yubi, Leon, Nagita | Done |
 
 ### Bonuses
 

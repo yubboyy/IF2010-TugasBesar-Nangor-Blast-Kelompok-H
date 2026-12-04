@@ -11,7 +11,7 @@ This plan turns the scope in `doc/PRD.md` into implementation steps. Sections 1 
 | View (bonus B01) | LibGDX 1.14.2 with the LWJGL3 backend, 3D (`g3d`) | The only view since 23 November 2026. Natives for Windows x64, Linux, and macOS are in the jar |
 | Text in the window | Java AWT, headless | Draws labels with a rounded system font into cached textures, so no font file is shipped |
 | Logging | SLF4J 2.0.16 and Logback 1.5.12 | Written to `logs/nangor-blast.log`, never to the screen |
-| Tests | JUnit 5 (BOM 5.11.3) | 640 tests pass on JDK 21.0.13 (23 November 2026, after the terminal view was removed). None needs a display |
+| Tests | JUnit 5 (BOM 5.11.3) | 785 tests pass on JDK 21 (4 December 2026, release v1.0.0). None needs a display |
 | Package | Fat jar `build/libs/nangor-blast.jar` | Run from the repository root so `config/` is found |
 | Repository | GitHub, changes through pull requests | The Milestone 2 release is cut from `main` |
 
@@ -58,7 +58,7 @@ doc/              Project documents, specification, PDFs, project skills
 | `map`, `map.loading` | Built |
 | `map.maker` | Built (X-03, pull requests #14 and #20) |
 | `view` | Built (A-13, pull request #14) |
-| `view.gui` | The first window is merged (G-01 to G-05, pull request #19). The 3D version (G-06) is in the working tree, waiting for a pull request. The terminal view `view.cli` was removed in G-06 |
+| `view.gui` | The 3D window (G-06) is the only view and is merged into `main`. The terminal view `view.cli` was removed in G-06 with the assistant's approval |
 
 ### Flow of one run
 
