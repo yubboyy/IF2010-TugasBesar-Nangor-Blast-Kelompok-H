@@ -1,22 +1,23 @@
 ; How to Play page for the main menu (F09.1.1, task M-06, owner: Nagita).
 ; Lines starting with ';' are notes and are not shown. "## " starts a heading.
 ; Max 76 characters per line and 19 lines, so it fits the window's card (ScreenPainterTest checks this).
-; Keys follow decision D-19; update this file if KeyBindings changes.
+; Keys follow decision D-19 and B04; update this file if KeyBindings changes.
 ## Goal
-Defeat all 5 Normal Enemies and Mantis, then reach the exit X within 300 s.
-Hatchlings that Mantis calls must be defeated too. Ice (I) makes you slide.
+Beat every enemy (Hatchlings too) and Mantis, then reach exit X in 300 s.
+Ice (I) is slippery: you keep sliding until normal ground or an obstacle.
 ## Controls
-W A S D or arrows  move   B  bomb   Q  detonate   N/E/R  bomb type  P  pause
-2 Players: P1 W A S D, B, Q, N/E/R    P2 arrows, L, O (detonate), J/K/I
-Co-op shares the score and the clock; you lose when both are out of lives.
+W A S D or arrows  move     B  place bomb     N / E / R  pick a bomb type
+Q  detonate Remote Bombs   P  pause   /  cheat code   walk into a bomb: kick
+2 Players: P1 as above without arrows; P2 arrows, L bomb, O detonate, J/K/I
 ## Bombs
 Normal: 3 s fuse.  Pumped: 4.5 s fuse, +2 range, 2 damage to Mantis.
-Remote: needs the Remote Detonator, explodes when you press Q.
-Your own blast hurts you too, so step out of its cross!
+Remote: needs the Remote Detonator, explodes when you press Q (P2: O).
+A blast sets off other bombs, and your own blast hurts you too!
 ## Mantis
-Watch the ! tiles: an attack lands there 1 s later. Mantis can only be
-hurt for 4 s right after Scythe Swipe or Jump Slam (HUD: VULNERABLE).
+Watch the ! tiles: an attack lands there 1 s later. Mantis can only be hurt
+for a short time after Scythe Swipe or Jump Slam (HUD: Bomb Mantis!).
+## Levels and Map Maker
+Easy: only Mantis  Medium: slower enemies  Hard: normal  Impossible: 1 life
+Map Maker (main menu 4): build your own map, save it, and play it.
 ## Power-ups (sometimes inside D blocks)
 + more bombs   f longer blast   s faster   r Remote Detonator   h extra life
-## Map Maker
-Main menu 4. Arrows move, type a symbol to place it, Enter opens its menu.
