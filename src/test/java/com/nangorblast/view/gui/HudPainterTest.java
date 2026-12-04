@@ -98,6 +98,22 @@ class HudPainterTest {
         assertFalse(paused.showsPart("Mantis attack incoming"));
     }
 
+    @Test
+    void coopShowsBothPlayersInTheSameCard() { // B04: each player's own lives, bombs and range
+        GameSnapshot one = TestSnapshots.whiteGlacier(List.of(), Set.of(), Set.of(), new Hud(2, 0, 300, BombType.NORMAL, 1, 1, false));
+        Hud second = new Hud(4, 0, 300, BombType.NORMAL, 2, 3, false);
+        paint(new GameSnapshot(one.terrain(), one.sprites(), one.explosionTiles(), one.warningTiles(), one.hud(),
+                one.state(), one.cheat(), java.util.Optional.of(second)));
+
+        assertEquals(6, canvas.count(Icon.HEART), "2 + 4 lives");
+        assertEquals(4, canvas.count(Icon.HEART_EMPTY));
+        assertTrue(canvas.shows("2/3"), "player 2's bombs");
+        assertTrue(canvas.shows("3/5"), "player 2's range");
+        assertTrue(canvas.shows("L"), "player 2's bomb key");
+        assertTrue(canvas.shows("O"), "player 2's detonate key");
+        assertTrue(canvas.shows("J") && canvas.shows("K") && canvas.shows("I"), "player 2's bomb type keys");
+    }
+
     private void paint(GameSnapshot snapshot) {
         HudPainter.paint(canvas, snapshot, AvatarLook.GLACIER_SCOUT, 0, true);
     }

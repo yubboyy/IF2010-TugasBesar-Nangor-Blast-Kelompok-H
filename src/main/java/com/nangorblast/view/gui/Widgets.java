@@ -79,6 +79,9 @@ final class Widgets {
         if (words.startsWith("start") || words.startsWith("play") || words.startsWith("resume")) {
             return Optional.of(Icon.PLAY);
         }
+        if (words.startsWith("2 players")) { // B04
+            return Optional.of(Icon.TWO_PLAYERS);
+        }
         if (words.startsWith("how to")) {
             return Optional.of(Icon.BOOK);
         }
@@ -121,6 +124,15 @@ final class Widgets {
     static void key(GuiCanvas canvas, float centreX, float centreY, String key, boolean off) {
         canvas.disc(centreX, centreY, 12, off ? GuiPalette.LOCKED : GuiPalette.INK);
         canvas.centred(key, centreX, middle(centreY, 15), GuiPalette.WHITE, 15);
+    }
+
+    /**
+     * A smaller key badge for the two-row co-op HUD (B04). {@code colour} tells whose key it is: a player's
+     * coat colour when that player has picked this, otherwise ink, or grey when the key does nothing yet.
+     */
+    static void smallKey(GuiCanvas canvas, float centreX, float centreY, String key, int colour) {
+        canvas.disc(centreX, centreY, 10, colour);
+        canvas.centred(key, centreX, middle(centreY, 13), GuiPalette.WHITE, 13);
     }
 
     /** One sentence on a coloured 3D pill, centred on {@code centreX}; returns the pill's height. */

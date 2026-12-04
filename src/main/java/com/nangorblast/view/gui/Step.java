@@ -36,7 +36,7 @@ record Step(EntityKind kind, Position from, Position to) {
 
     private static boolean isInvulnerable(GameSnapshot snapshot) {
         return snapshot.sprites().stream().anyMatch(
-                sprite -> sprite.kind() == EntityKind.PLAYER && sprite.variant().equals(Sprite.INVULNERABLE));
+                Sprite::isInvulnerablePlayer);
     }
 
     Direction direction() {

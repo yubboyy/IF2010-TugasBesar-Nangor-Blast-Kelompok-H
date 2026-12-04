@@ -24,7 +24,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Entry point (C-05) and main-menu flow (C-07, F09.1).
@@ -103,15 +103,15 @@ public final class App {
     private static void play(GameView view, GameView customMapView, MapMakerView makerView, InputSource input,
             MapSetup setup, List<String> howToPlay) throws InterruptedException {
         Random random = new Random();
-        Function<Difficulty, GameEngine> newGame = level ->
-                new GameEngine(() -> GameSession.start(setup, random, level), view, input);
+        BiFunction<Difficulty, Integer, GameEngine> newGame = (level, players) ->
+                new GameEngine(() -> GameSession.start(setup, random, level, players), view, input);
         MapMaker mapMaker = new MapMaker(makerView, input, new CustomMapStore(CUSTOM_MAPS), setup.config().mapFile(),
                 custom -> new GameEngine(() -> GameSession.start(custom, random), customMapView, input).run()
                         == GameEngine.Exit.CLOSED);
         runMenu(view, input, newGame, mapMaker, howToPlay);
     }
 
-    private static void runMenu(GameView view, InputSource input, Function<Difficulty, GameEngine> newGame,
+    private static void runMenu(GameView view, InputSource input, BiFunction<Difficulty, Integer, GameEngine> newGame,
             MapMaker mapMaker, List<String> howToPlay) throws InterruptedException {
         Optional<String> error = Optional.empty();
         while (true) {
@@ -129,13 +129,14 @@ public final class App {
                 continue;
             }
             switch (choice) {
-                case START_GAME -> {
+                case START_GAME, TWO_PLAYERS -> {
+                    int players = choice == MainMenu.TWO_PLAYERS ? 2 : 1; // B04 Local Multiplayer
                     LevelChoice level = chooseLevel(view, input);
                     if (level.windowClosed()) {
                         return;
                     }
                     if (level.level().isPresent()
-                            && newGame.apply(level.level().get()).run() == GameEngine.Exit.CLOSED) {
+                            && newGame.apply(level.level().get(), players).run() == GameEngine.Exit.CLOSED) {
                         return;
                     }
                 }

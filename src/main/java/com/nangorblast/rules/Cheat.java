@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
  * <p>Command pattern: every code is one object with its own effect, so a new code is one more constant and
  * nothing else changes (Open/Closed). Each effect answers the message shown to the player.
  *
+ * <p>The player cheats work on every player still in the game, so in co-op (B04) both get them.
+ *
  * <p>A cheat never earns points: enemies it removes are deactivated without an {@code EnemyDefeated} or
  * {@code BossDefeated} event.
  */
@@ -31,38 +33,44 @@ public enum Cheat {
         return "+" + Cheat.EXTRA_SECONDS + " seconds!";
     }),
 
-    /** Deeper ignores every hit until the code is typed again. */
+    /**
+     * Every player ignores every hit until the code is typed again. In co-op the first player's state decides,
+     * so one code always turns both on or both off.
+     */
     DEEPERGOD("God mode on/off", target -> {
-        Player player = target.player();
-        player.setInvincible(!player.isInvincible());
-        return player.isInvincible() ? "God mode on" : "God mode off";
+        boolean on = !target.player().isInvincible();
+        target.playersInGame().forEach(player -> player.setInvincible(on));
+        return on ? "God mode on" : "God mode off";
     }),
 
     BIGBOOM("Biggest blast range", target -> {
-        Player player = target.player();
-        while (player.getBlastRange() < GameConstants.PLAYER_MAX_BLAST_RANGE) {
-            player.increaseBlastRange();
+        for (Player player : target.playersInGame()) {
+            while (player.getBlastRange() < GameConstants.PLAYER_MAX_BLAST_RANGE) {
+                player.increaseBlastRange();
+            }
         }
         return "Blast range " + GameConstants.PLAYER_MAX_BLAST_RANGE + "!";
     }),
 
     MOREBOMB("Most bombs at once", target -> {
-        Player player = target.player();
-        while (player.getBombCapacity() < GameConstants.PLAYER_MAX_BOMB_CAPACITY) {
-            player.increaseBombCapacity();
+        for (Player player : target.playersInGame()) {
+            while (player.getBombCapacity() < GameConstants.PLAYER_MAX_BOMB_CAPACITY) {
+                player.increaseBombCapacity();
+            }
         }
         return GameConstants.PLAYER_MAX_BOMB_CAPACITY + " bombs at once!";
     }),
 
     CLICK("Remote Detonator", target -> {
-        target.player().unlockRemote();
+        target.playersInGame().forEach(Player::unlockRemote);
         return "Remote Detonator unlocked!";
     }),
 
     FULLHEART("Full lives", target -> {
-        Player player = target.player();
-        while (player.getLives() < GameConstants.PLAYER_MAX_LIVES) {
-            player.addLife();
+        for (Player player : target.playersInGame()) {
+            while (player.getLives() < GameConstants.PLAYER_MAX_LIVES) {
+                player.addLife();
+            }
         }
         return "Lives full!";
     }),

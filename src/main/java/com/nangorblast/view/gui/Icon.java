@@ -16,6 +16,7 @@ enum Icon {
     ARROW_LEFT,
     ARROW_RIGHT,
     PLAY,
+    TWO_PLAYERS,
     BOOK,
     PENCIL,
     HOME,

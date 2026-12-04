@@ -9,6 +9,7 @@ import java.util.Optional;
 import com.nangorblast.core.Direction;
 import com.nangorblast.core.EntityKind;
 import com.nangorblast.core.Position;
+import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.engine.Sprite;
 
 /**
@@ -66,6 +67,7 @@ final class Animation {
     private final Map<Key, Glide> glides = new HashMap<>();
     private final List<Running> running = new ArrayList<>();
     private Direction facing = Direction.DOWN;
+    private Direction secondFacing = Direction.DOWN; // B04: player 2 turns on its own
     private float time;
     private float lastPlayerStep;
 
@@ -91,7 +93,7 @@ final class Animation {
         }
         for (Step step : Step.between(was.snapshot(), now.snapshot())) {
             float seconds = switch (step.kind()) {
-                case PLAYER -> playerStep(step);
+                case PLAYER -> playerStep(step, now.snapshot());
                 case BOSS -> BOSS_GLIDE;
                 default -> ENEMY_GLIDE;
             };
@@ -107,8 +109,14 @@ final class Animation {
     }
 
     /** With Speed Up the steps come faster, so the glide gets shorter instead of falling behind. */
-    private float playerStep(Step step) {
-        facing = step.direction();
+    private float playerStep(Step step, GameSnapshot now) {
+        boolean second = now.sprites().stream().anyMatch(sprite -> sprite.kind() == EntityKind.PLAYER
+                && sprite.position().equals(step.to()) && sprite.isSecondPlayer());
+        if (second) {
+            secondFacing = step.direction();
+        } else {
+            facing = step.direction();
+        }
         float sinceLast = time - lastPlayerStep;
         lastPlayerStep = time;
         return sinceLast < FASTEST_GLIDE ? PLAYER_GLIDE : Math.min(PLAYER_GLIDE, sinceLast);
@@ -118,6 +126,7 @@ final class Animation {
         glides.clear();
         running.clear();
         facing = Direction.DOWN;
+        secondFacing = Direction.DOWN;
     }
 
     private static Optional<Kind> effectOf(Sfx sfx) {
@@ -131,6 +140,11 @@ final class Animation {
 
     Direction facing() {
         return facing;
+    }
+
+    /** The way this player last walked: Deeper, or player 2 in a co-op game (B04). */
+    Direction facing(Sprite player) {
+        return player.isSecondPlayer() ? secondFacing : facing;
     }
 
     List<Effect> effects() {

@@ -7,6 +7,7 @@ import com.nangorblast.engine.CheatStatus;
 import com.nangorblast.engine.GameSnapshot;
 import com.nangorblast.engine.Hud;
 import com.nangorblast.input.Command;
+import com.nangorblast.input.PlayerCommand;
 import com.nangorblast.rules.Cheat;
 import com.nangorblast.rules.Difficulty;
 import com.nangorblast.view.GameProgress;
@@ -38,6 +39,9 @@ final class HudPainter {
     private static final float CHEAT_ROW = 26;
 
     private static final float CHIP_HEIGHT = 44;
+    private static final float COOP_CARD_WIDTH = 380;
+    /** B04: next to each player's detonate key in the co-op card. */
+    static final String DETONATE_LABEL = "detonate";
     private static final float CHIP_Y = BOTTOM + 10;
 
     private HudPainter() {
@@ -48,13 +52,21 @@ final class HudPainter {
         Hud hud = snapshot.hud();
         GameProgress progress = GameProgress.of(snapshot);
         CheatStatus cheat = snapshot.cheat();
-        player(canvas, hud, look);
+        if (snapshot.secondPlayer().isPresent()) {
+            players(canvas, hud, snapshot.secondPlayer().get(), look);
+        } else {
+            player(canvas, hud, look);
+        }
         clock(canvas, progress, time);
         if (!hud.level().isEmpty()) {
             level(canvas, hud.level());
         }
         score(canvas, hud.score());
-        bombTypes(canvas, hud);
+        if (snapshot.secondPlayer().isPresent()) {
+            bombTypes(canvas, hud, snapshot.secondPlayer().get(), look);
+        } else {
+            bombTypes(canvas, hud);
+        }
         goals(canvas, progress, hud, time);
         if (cheat.used()) {
             cheatBadge(canvas);
@@ -140,6 +152,35 @@ final class HudPainter {
                 GuiPalette.INK, 18);
     }
 
+    /**
+     * B04: the same card holds both players, one row each, so the board does not move. Player 2 wears the
+     * next outfit, as on the board. Every key badge is read from KeyBindings for that player, so the card
+     * shows which key places a bomb and which one fires the Remote Bombs for each of them.
+     */
+    private static void players(GuiCanvas canvas, Hud first, Hud second, AvatarLook look) {
+        canvas.block(12, 10, COOP_CARD_WIDTH, 46, 23, GuiPalette.CARD, 6, Look.RESTING);
+        playerRow(canvas, first, look, 22, PlayerCommand.FIRST);
+        playerRow(canvas, second, look.step(1), 44, PlayerCommand.SECOND);
+    }
+
+    private static void playerRow(GuiCanvas canvas, Hud hud, AvatarLook look, float centreY, int player) {
+        canvas.disc(28, centreY, 8, look.coat);
+        for (int life = 0; life < GameConstants.PLAYER_MAX_LIVES; life++) {
+            canvas.icon(life < hud.lives() ? Icon.HEART : Icon.HEART_EMPTY, 42 + life * 19, centreY - 10, 20);
+        }
+        Widgets.smallKey(canvas, 156, centreY, UiText.keysFor(player, Command.PLACE_BOMB), GuiPalette.INK);
+        canvas.icon(Icon.BOMB, 167, centreY - 10, 20);
+        canvas.text(hud.bombCapacity() + "/" + GameConstants.PLAYER_MAX_BOMB_CAPACITY, 190, Widgets.middle(centreY, 14),
+                GuiPalette.INK, 14);
+        canvas.icon(Icon.FLAME, 222, centreY - 10, 20);
+        canvas.text(hud.blastRange() + "/" + GameConstants.PLAYER_MAX_BLAST_RANGE, 245, Widgets.middle(centreY, 14),
+                GuiPalette.INK, 14);
+        boolean remote = hud.remoteUnlocked();
+        Widgets.smallKey(canvas, 292, centreY, UiText.keysFor(player, Command.DETONATE),
+                remote ? GuiPalette.INK : GuiPalette.LOCKED);
+        canvas.text(DETONATE_LABEL, 306, Widgets.middle(centreY, 13), remote ? GuiPalette.INK : GuiPalette.MUTED, 13);
+    }
+
     private static void clock(GuiCanvas canvas, GameProgress progress, float time) {
         boolean low = progress.isTimeLow();
         String shown = UiText.clock(progress.secondsLeft());
@@ -185,6 +226,66 @@ final class HudPainter {
             }
             x += width + 8;
         }
+    }
+
+    /**
+     * B04: the same three chips, each with both players' keys. A key gets a ring in its player's outfit colour
+     * when that player has picked this bomb, so both choices show at once; a chip stands up when anyone picked
+     * it. Remote is grey for a player who has not found the Remote Detonator, and locked only when neither has.
+     */
+    private static void bombTypes(GuiCanvas canvas, Hud first, Hud second, AvatarLook look) {
+        float width = 0;
+        for (BombType type : BombType.values()) {
+            width = Math.max(width, 92 + canvas.width(type.displayName(), 17) + 16);
+        }
+        float x = 12;
+        for (BombType type : BombType.values()) {
+            boolean firstChose = type == first.selectedBomb();
+            boolean secondChose = type == second.selectedBomb();
+            boolean firstLocked = type == BombType.REMOTE && !first.remoteUnlocked();
+            boolean secondLocked = type == BombType.REMOTE && !second.remoteUnlocked();
+            boolean chosen = firstChose || secondChose;
+            boolean locked = firstLocked && secondLocked;
+            Look shown = chosen ? Look.LIT : locked ? Look.OFF : Look.RESTING;
+            canvas.block(x, CHIP_Y, width, CHIP_HEIGHT, 18, chosen ? GuiPalette.SUNNY_SOFT : GuiPalette.CARD, 6, shown); // soft, so the rings show
+            float centreY = (chosen ? CHIP_Y - GuiCanvas.LIFT : CHIP_Y) + CHIP_HEIGHT / 2;
+            if (firstChose) { // a ring in the outfit's colour; the key itself stays dark so its letter reads
+                chosenRing(canvas, x + 21, centreY, look.coat);
+            }
+            Widgets.key(canvas, x + 21, centreY, keyOf(type, PlayerCommand.FIRST), firstLocked);
+            if (secondChose) {
+                chosenRing(canvas, x + 50, centreY, look.step(1).coat);
+            }
+            Widgets.key(canvas, x + 50, centreY, keyOf(type, PlayerCommand.SECOND), secondLocked);
+            canvas.disc(x + 77, centreY, 9, locked ? GuiPalette.LOCKED : bombColour(type));
+            canvas.disc(x + 74, centreY - 3, 3, 0xFFFFFFC0);
+            canvas.text(type.displayName(), x + 92, Widgets.middle(centreY, 17), locked ? GuiPalette.MUTED : GuiPalette.INK, 17);
+            if (locked) {
+                canvas.icon(Icon.LOCK, x + 64, centreY - 13, 25);
+            }
+            x += width + 8;
+        }
+    }
+
+    /**
+     * The ring around a key that a player has picked, in that player's outfit colour. A white gap sits between
+     * the ring and the dark key, so a dark outfit (the Penguin) still shows as a ring and not as a bigger key.
+     */
+    private static void chosenRing(GuiCanvas canvas, float centreX, float centreY, int coat) {
+        canvas.disc(centreX, centreY, 17, coat);
+        canvas.disc(centreX, centreY, 14.5f, GuiPalette.WHITE);
+    }
+
+    private static String keyOf(BombType type, int player) {
+        return UiText.keysFor(player, selectCommand(type));
+    }
+
+    private static Command selectCommand(BombType type) {
+        return switch (type) {
+            case NORMAL -> Command.SELECT_NORMAL_BOMB;
+            case PUMPED -> Command.SELECT_PUMPED_BOMB;
+            case REMOTE -> Command.SELECT_REMOTE_BOMB;
+        };
     }
 
     /** What is left: enemies, Mantis (its vulnerable window spelled out, F05.3.1) and the exit. */

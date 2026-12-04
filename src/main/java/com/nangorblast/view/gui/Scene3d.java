@@ -106,6 +106,7 @@ final class Scene3d implements Disposable {
     private int framedEditorColumns = -1;
     private int framedEditorRows = -1;
     private float playerYaw;
+    private float secondYaw;
     private float mantisYaw;
     private float lastTime;
 
@@ -183,12 +184,10 @@ final class Scene3d implements Disposable {
         }
 
         player.set(columns / 2f, 0, rows / 2f);
-        for (Sprite sprite : snapshot.sprites()) {
-            if (sprite.kind() == EntityKind.PLAYER) {
-                Animation.Motion motion = animation.motion(sprite);
-                player.set(sprite.position().x() + 0.5f + motion.dx(), 0, sprite.position().y() + 0.5f + motion.dy());
-            }
-        }
+        MantisFocus.nearestPlayer(snapshot).ifPresent(sprite -> { // B04: Mantis faces the nearest player
+            Animation.Motion motion = animation.motion(sprite);
+            player.set(sprite.position().x() + 0.5f + motion.dx(), 0, sprite.position().y() + 0.5f + motion.dy());
+        });
         boolean striking = !snapshot.warningTiles().isEmpty();
         for (Sprite sprite : snapshot.sprites()) {
             Animation.Motion motion = animation.motion(sprite);
@@ -200,8 +199,8 @@ final class Scene3d implements Disposable {
                 case BOMB -> bomb(bombType(sprite.variant()), x, 0, z, time);
                 case NORMAL_ENEMY -> enemy(sprite.variant(), motion, x, z, time);
                 case BOSS -> mantis(sprite.variant().equals(Sprite.VULNERABLE), striking, motion, x, z, time, delta);
-                case PLAYER -> deeper(look, sprite.variant().equals(Sprite.INVULNERABLE), motion, animation.facing(),
-                        x, z, time, delta);
+                case PLAYER -> deeper(sprite.isSecondPlayer() ? look.step(1) : look, sprite.isSecondPlayer(),
+                        sprite.isInvulnerablePlayer(), motion, animation.facing(sprite), x, z, time, delta);
             }
         }
         for (Position tile : snapshot.warningTiles()) {
@@ -314,7 +313,7 @@ final class Scene3d implements Disposable {
                 symbol.powerUp().ifPresent(type -> powerUp(type, centreX, centreZ, time));
                 symbol.spawn().ifPresent(spawn -> {
                     switch (spawn) {
-                        case PLAYER -> deeper(look, false, Animation.Motion.STILL, Direction.DOWN, centreX, centreZ, time, 1);
+                        case PLAYER -> deeper(look, false, false, Animation.Motion.STILL, Direction.DOWN, centreX, centreZ, time, 1);
                         case NORMAL_ENEMY -> enemy("", Animation.Motion.STILL, centreX, centreZ, time);
                         case BOSS -> mantis(false, false, Animation.Motion.STILL, centreX, centreZ, time, 1);
                     }
@@ -390,7 +389,7 @@ final class Scene3d implements Disposable {
         shadow(x, 0, z, (hatchling ? 0.42f : 0.62f) * ENEMY_SIZE, 1 - hop);
     }
 
-    /** Mantis turns to face Deeper, raises its scythes before a strike and gets dizzy when vulnerable. */
+    /** Mantis turns to face the nearest player, raises its scythes before a strike and gets dizzy when vulnerable. */
     private void mantis(boolean vulnerable, boolean striking, Animation.Motion motion, float x, float z, float time,
             float delta) {
         float towardsPlayer = MathUtils.atan2(player.x - x, player.z - z) * MathUtils.radiansToDegrees;
@@ -432,9 +431,16 @@ final class Scene3d implements Disposable {
         }
     }
 
-    private void deeper(AvatarLook look, boolean flashing, Animation.Motion motion, Direction facing, float x, float z,
-            float time, float delta) {
-        playerYaw = approach(playerYaw, yaw(facing), delta * PLAYER_TURN);
+    private void deeper(AvatarLook look, boolean second, boolean flashing, Animation.Motion motion, Direction facing,
+            float x, float z, float time, float delta) {
+        float turned;
+        if (second) { // B04: player 2 wears the next outfit and turns on its own
+            secondYaw = approach(secondYaw, yaw(facing), delta * PLAYER_TURN);
+            turned = secondYaw;
+        } else {
+            playerYaw = approach(playerYaw, yaw(facing), delta * PLAYER_TURN);
+            turned = playerYaw;
+        }
         shadow(x, 0, z, 0.55f * DEEPER_SIZE, 1);
         if (flashing && (int) (time * 10) % 2 == 0) {
             return; // F01.2.4: Deeper blinks while it cannot be hurt
@@ -442,7 +448,7 @@ final class Scene3d implements Disposable {
         float arc = motion.moving() ? MathUtils.sin(motion.progress() * MathUtils.PI) : 0;
         float stride = motion.moving() ? MathUtils.sin(motion.progress() * MathUtils.PI2) : 0;
         ModelInstance kid = posed(toys.deeper(look));
-        kid.transform.setToTranslation(x, arc * 0.07f, z).rotate(Vector3.Y, playerYaw)
+        kid.transform.setToTranslation(x, arc * 0.07f, z).rotate(Vector3.Y, turned)
                 .scale(DEEPER_SIZE, DEEPER_SIZE * (1 + 0.015f * MathUtils.sin(time * 3)), DEEPER_SIZE);
         feet(kid, stride);
         rotate(kid, "handL", 0, stride * 35, 0);
